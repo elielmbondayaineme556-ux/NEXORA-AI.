@@ -170,7 +170,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
 
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
-        draw_character(draw, character_profile, 145, 160, scale=1.0, progress=progress,\n                      expression=get_scene_expression(scene))
+        draw_character(draw, character_profile, 145, 160, scale=1.0, progress=progress,
+                      expression=get_scene_expression(scene))
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     center_x = int(500 - progress * 210)
@@ -406,7 +407,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "character_id": character_profile["character_id"],
             "archetype": character_profile["archetype"],
             "label": character_profile["label"],
-            "consistency": character_profile["consistency"],\n            "color_name": character_profile["color_name"],\n            "accessory": character_profile["accessory"],\n            "expressions": sorted({get_scene_expression(scene) for scene in timeline}),
+            "consistency": character_profile["consistency"],
+            "color_name": character_profile["color_name"],
+            "accessory": character_profile["accessory"],
+            "expressions": sorted({get_scene_expression(scene) for scene in timeline}),
         },
         "transition": "fade_to_black",
         "transition_frames": TRANSITION_FRAMES,
