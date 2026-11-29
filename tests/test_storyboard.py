@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 
 from nexora_brain import analyze_idea
 from nexora_scene import create_scene_plan
@@ -116,6 +118,23 @@ class NexoraStoryboardTests(unittest.TestCase):
         manifest = create_render_manifest(self.plan, self.motion, output_format="webm")
         with self.assertRaises(ValueError):
             render_manifest_to_mp4(manifest, "unused.mp4")
+
+    def test_video_renderer_creates_a_real_mp4_file(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        manifest["timeline"] = [dict(manifest["timeline"][0])]
+        manifest["timeline"][0]["start_seconds"] = 0
+        manifest["timeline"][0]["end_seconds"] = 1
+        manifest["duration_seconds"] = 1
+        manifest["scene_count"] = 1
+
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "nexora-test.mp4"
+            result = render_manifest_to_mp4(manifest, output_path)
+            self.assertTrue(output_path.exists())
+            self.assertGreater(output_path.stat().st_size, 0)
+            self.assertEqual(result["render_status"], "completed")
+            self.assertEqual(result["video_type"], "procedural_motion_graphics")
+            self.assertEqual(result["duration_seconds"], 1)
 
     def test_video_renderer_builds_a_frame_at_target_resolution(self):
         manifest = create_render_manifest(self.plan, self.motion)
