@@ -2,12 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V2.7 — Character Renderer
+## Version actuelle : V2.8 — Character Animation
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
-- **NEXORA CHARACTER RENDERER (V2.7)** : enrichit le dessin 2D des personnages avec quatre poses déterministes (debout, marche, désignation et célébration), sélectionnées à partir des indications textuelles de chaque scène. L'identité visuelle reste stable d'une scène à l'autre.
+- **NEXORA CHARACTER ANIMATION (V2.8)** : ajoute une animation procédurale plus fluide des personnages, avec cycles de marche, balancement coordonné des bras, léger mouvement vertical et gestes de célébration. Les mouvements sont déterministes et conservent le même profil visuel entre les scènes.
 - **NEXORA ASSET ENGINE** : construit un catalogue déterministe d'identifiants stables pour les calques de décor, accessoires et sujets, puis associe ces références typées aux scènes et au manifeste de rendu.
 - **NEXORA ASSET RENDERER** : consomme les références typées du catalogue pour dessiner certains accessoires procéduraux (cartes, livres, cristaux, clés, fleurs et lampes) de façon cohérente pendant le rendu MP4. Il ne génère pas d'images par modèle entraîné.
 - **NEXORA WORLD ENGINE** : construit un plan de décor 2D réutilisable avec environnement, palette, calques de profondeur, accessoires suivis et règles de continuité communes aux scènes.
@@ -26,7 +26,7 @@ Le projet transforme une idée en histoire structurée, conserve les repères na
 - **NEXORA AUDIO** : génère une ambiance sonore synthétique originale, adaptée au style visuel, sans utiliser de musique ou d'enregistrement externe.
 - **NEXORA VOICE** : prépare un texte de narration découpé par scène et estime sa durée.
 - **NEXORA SPEECH** : détecte la présence d'un moteur vocal local optionnel (eSpeak NG ou eSpeak). La synthèse française peut utiliser eSpeak NG ou eSpeak lorsqu'un de ces moteurs locaux est installé. Elle reste optionnelle et n'est pas disponible dans tous les environnements.
-- **NEXORA CHARACTER ENGINE** : crée un profil de personnage illustré stable et le réutilise dans toutes les scènes d'une vidéo. Il dessine des personnages 2D simples (explorateur, robot ou personnage principal), avec couleurs de tenue, accessoires, expressions et poses par scène.
+- **NEXORA CHARACTER ENGINE** : crée un profil de personnage illustré stable et le réutilise dans toutes les scènes d'une vidéo. Il dessine des personnages 2D simples (explorateur, robot ou personnage principal), avec couleurs de tenue, accessoires, expressions et poses par scène. L'animation des gestes est pilotée par la progression de chaque scène.
 - **NEXORA VIDEO CORE** : contient le moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes, ajoute les fondus et encode un MP4 avec une piste audio via FFmpeg.
 
 ## Ce que le moteur sait faire maintenant
