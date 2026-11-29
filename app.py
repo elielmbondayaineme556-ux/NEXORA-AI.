@@ -49,7 +49,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V2.3 — World Engine : planification de décors 2D réutilisables et cohérents.</p>
+    <p class="muted">Prototype V2.4 — World Renderer : transforme les plans de monde en décors illustrés réutilisables dans les vidéos.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
