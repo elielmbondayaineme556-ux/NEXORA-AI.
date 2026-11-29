@@ -2,6 +2,7 @@ from flask import Flask, jsonify, render_template_string, request, send_from_dir
 from nexora_brain import analyze_idea
 from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_story_generator import generate_story
+from nexora_memory_engine import create_story_memory, apply_story_memory
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -158,6 +159,19 @@ HTML = """
         synopsis.textContent = data.story.synopsis;
         output.appendChild(synopsis);
 
+        const memoryTitle = document.createElement("h3");
+        memoryTitle.textContent = "NEXORA MEMORY ENGINE — mémoire de l'histoire";
+        output.appendChild(memoryTitle);
+        const memoryInfo = document.createElement("p");
+        memoryInfo.className = "meta";
+        const world = data.story_memory.world_bible;
+        memoryInfo.textContent = [
+          "Sujet : " + (world.main_subjects.join(", ") || "non précisé"),
+          "Décor : " + (world.primary_environment || "non précisé"),
+          "Objets suivis : " + (world.persistent_objects.join(", ") || "aucun détecté")
+        ].join(" · ");
+        output.appendChild(memoryInfo);
+
         const intelligenceTitle = document.createElement("h3");
         intelligenceTitle.textContent = "NEXORA PROMPT INTELLIGENCE — analyse";
         output.appendChild(intelligenceTitle);
@@ -182,7 +196,7 @@ HTML = """
           beat.textContent = scene.story_beat;
           const continuity = document.createElement("p");
           continuity.className = "meta";
-          continuity.textContent = "Continuité : " + (scene.continuity_note || "sujet cohérent");
+          continuity.textContent = "Continuité : " + (scene.continuity_note || "sujet cohérent") + " · Mémoire : " + ((scene.continuity_memory?.persistent_objects || []).join(", ") || "aucun objet");
           const direction = document.createElement("p");
           direction.textContent = "Direction visuelle : " + scene.visual_direction;
           const camera = document.createElement("p");
@@ -298,6 +312,7 @@ def generate():
         idea = data.get("idea", "")
         concept = analyze_idea(idea)
         prompt_analysis = analyze_prompt(idea)
+        story_memory = create_story_memory(idea, prompt_analysis)
         plan = create_scene_plan(concept)
         story = generate_story(idea, prompt_analysis, scene_count=plan["scene_count"])
         for scene, story_scene in zip(plan["scenes"], story["scenes"]):
@@ -310,6 +325,7 @@ def generate():
                 "mood": story_scene["mood"],
             })
         plan["scenes"] = enrich_scenes(plan["scenes"], prompt_analysis)
+        plan["scenes"] = apply_story_memory(plan["scenes"], story_memory)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
         engine_job = prepare_engine_job(render_manifest)
@@ -320,6 +336,7 @@ def generate():
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
+            "story_memory": story_memory,
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
