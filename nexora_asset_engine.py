@@ -89,7 +89,7 @@ def build_asset_catalog(world_blueprint: dict, character_profile: dict | None = 
 
     return {
         "module": "NEXORA ASSET ENGINE",
-        "version": "2.5",
+        "version": "2.7",
         "catalog_id": f"nexora_assets_{_stable_token(world_id)}",
         "world_id": world_id,
         "asset_count": len(assets),
