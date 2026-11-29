@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V1.2 — NEXORA SPEECH
+## Version actuelle : V1.3 — narration synchronisée
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -27,6 +27,8 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - Créer une ambiance sonore synthétique douce et l'intégrer à la piste audio du MP4.
 - Adapter les notes de l'ambiance au style visuel choisi.
 - Préparer un script de narration chronométré pour chaque scène.
+- Synthétiser chaque segment vocal séparément lorsque eSpeak NG ou eSpeak est disponible.
+- Positionner chaque segment vocal sur la chronologie de sa scène et le mélanger à l'ambiance sonore.
 - Traiter jusqu'à cinq scènes et 25 secondes par vidéo.
 - Refuser les manifestes invalides ou trop longs.
 
@@ -59,8 +61,8 @@ python -m unittest discover -s tests
 - `POST /api/voice-script` : prépare le texte de narration sans produire encore de fichier vocal.
 - `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.
 
-Les tests automatisés couvrent le rendu MP4, les transitions, les styles visuels, la création audio WAV et la préparation des scripts de narration.
+Les tests automatisés couvrent le rendu MP4, les transitions, les styles visuels, la création audio WAV, les scripts vocaux et le placement des segments de narration sur la chronologie.
 
 ## Prochain objectif
 
-Améliorer le minutage de la narration scène par scène, puis étudier les pistes d'un véritable modèle génératif vidéo.
+Améliorer la qualité et l'expressivité des voix, puis étudier les pistes d'un véritable modèle génératif vidéo.
