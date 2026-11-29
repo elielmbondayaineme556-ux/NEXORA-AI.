@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V1.4 — environnements visuels
+## Version actuelle : V1.5 — personnages cohérents
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -15,7 +15,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA AUDIO** : génère une ambiance sonore synthétique originale, adaptée au style visuel, sans utiliser de musique ou d'enregistrement externe.
 - **NEXORA VOICE** : prépare un texte de narration découpé par scène et estime sa durée.
 - **NEXORA SPEECH** : détecte la présence d'un moteur vocal local optionnel (eSpeak NG ou eSpeak). La synthèse française peut utiliser eSpeak NG ou eSpeak lorsqu'un de ces moteurs locaux est installé. Elle reste optionnelle et n'est pas disponible dans tous les environnements.
-- **NEXORA VIDEO CORE** : contient le moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes, ajoute les fondus et encode un MP4 avec une piste audio via FFmpeg.
+- **NEXORA CHARACTER ENGINE** : crée un profil de personnage illustré stable et le réutilise dans toutes les scènes d'une vidéo. Il dessine des personnages 2D simples (explorateur, robot ou personnage principal).\n- **NEXORA VIDEO CORE** : contient le moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes, ajoute les fondus et encode un MP4 avec une piste audio via FFmpeg.
 
 ## Ce que le moteur sait faire maintenant
 
@@ -24,7 +24,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - Produire un MP4 en 640×360 à 12 images par seconde.
 - Choisir parmi quatre styles graphiques : cosmique, néon, coucher de soleil et minimaliste.
 - Détecter des thèmes simples dans le texte des scènes et dessiner des environnements illustrés : espace, ville, nature, océan ou désert.
-- Ajouter un mouvement de parallaxe léger aux décors pour renforcer la sensation de déplacement.
+- Ajouter un mouvement de parallaxe léger aux décors pour renforcer la sensation de déplacement.\n- Créer un personnage 2D simple et conserver son profil visuel d'une scène à l'autre.
 - Ajouter un fondu au noir au début et à la fin de chaque scène.
 - Créer une ambiance sonore synthétique douce et l'intégrer à la piste audio du MP4.
 - Adapter les notes de l'ambiance au style visuel choisi.
