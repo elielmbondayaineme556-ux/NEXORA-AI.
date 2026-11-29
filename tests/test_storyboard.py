@@ -6,7 +6,7 @@ from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
 from nexora_video_core import evaluate_video_route, list_video_routes
-from nexora_video_renderer import render_manifest_to_mp4
+from nexora_video_renderer import render_manifest_to_mp4, _make_frame
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -116,6 +116,12 @@ class NexoraStoryboardTests(unittest.TestCase):
         manifest = create_render_manifest(self.plan, self.motion, output_format="webm")
         with self.assertRaises(ValueError):
             render_manifest_to_mp4(manifest, "unused.mp4")
+
+    def test_video_renderer_builds_a_frame_at_target_resolution(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        frame = _make_frame(manifest["timeline"][0], 1, 2, 0, 12)
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
 
 
 if __name__ == "__main__":
