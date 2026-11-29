@@ -45,7 +45,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V1.5 — personnages cohérents entre les scènes.</p>
+    <p class="muted">Prototype V1.6 — Character Studio : couleurs, accessoires et expressions.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
