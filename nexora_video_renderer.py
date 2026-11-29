@@ -15,6 +15,7 @@ from pathlib import Path
 import imageio_ffmpeg
 from nexora_audio import create_ambient_track
 from nexora_speech_engine import synthesize_narration
+from nexora_character_engine import create_character_profile, draw_character
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -150,7 +151,8 @@ def _draw_scene_environment(draw: ImageDraw.ImageDraw, theme: str,
 
 
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
-                frames_in_scene: int, style: str = "cosmic") -> Image.Image:
+                frames_in_scene: int, style: str = "cosmic",
+                character_profile: dict | None = None) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     deep, accent = _scene_palette(scene, style)
     image = Image.new("RGB", (WIDTH, HEIGHT), deep)
@@ -165,6 +167,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A simple environment gives each scene a recognizable visual identity.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
+
+    # A recurring illustrated character remains visually consistent across scenes.
+    if character_profile is not None:
+        draw_character(draw, character_profile, 145, 160, scale=1.0, progress=progress)
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     center_x = int(500 - progress * 210)
@@ -263,6 +269,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     if expected_start != total_duration:
         raise ValueError("La durée totale ne correspond pas à la chronologie.")
 
+    character_profile = create_character_profile(timeline)
+
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
@@ -358,7 +366,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             frame_count = max(1, int(round(duration * FPS)))
             for frame_index in range(frame_count):
                 frame = _make_frame(scene, scene_index, len(timeline),
-                                    frame_index, frame_count, style=style)
+                                    frame_index, frame_count, style=style,
+                                    character_profile=character_profile)
                 frame = _apply_scene_fade(frame, frame_index, frame_count)
                 if process.stdin is None:
                     raise RuntimeError("Le flux vidéo n'est pas disponible.")
@@ -393,6 +402,12 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "video_type": "procedural_motion_graphics",
         "visual_style": style,
         "visual_style_label": VISUAL_STYLES[style]["label"],
+        "character": {
+            "character_id": character_profile["character_id"],
+            "archetype": character_profile["archetype"],
+            "label": character_profile["label"],
+            "consistency": character_profile["consistency"],
+        },
         "transition": "fade_to_black",
         "transition_frames": TRANSITION_FRAMES,
         "audio": audio_info,
