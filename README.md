@@ -9,7 +9,7 @@ Cette version transforme une idée écrite en storyboard vidéo structuré.
 ### Modules
 - **NEXORA BRAIN** : normalise et analyse le texte, puis repère les éléments narratifs.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
-- **NEXORA MOTION** : prévu pour une prochaine version.
+- **NEXORA MOTION** : propose des mouvements de caméra et de sujet sous forme de consignes structurées.
 - **NEXORA RENDER** : prévu pour une prochaine version.
 
 > Limite actuelle : le prototype utilise des règles Python simples. Il ne s'agit pas encore d'un modèle entraîné et il ne génère pas de fichier vidéo.
@@ -35,4 +35,4 @@ L'API de vérification est disponible sur `/health`. L'API de storyboard utilise
 
 ## Prochain objectif
 
-Développer NEXORA MOTION comme module de planification de mouvements, avant d'étudier l'intégration d'un moteur vidéo existant.
+Étudier l'intégration d'un moteur vidéo existant pour transformer les storyboards et consignes de mouvement en séquences visuelles.
