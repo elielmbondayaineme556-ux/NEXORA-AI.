@@ -13,6 +13,7 @@ import subprocess
 from pathlib import Path
 
 import imageio_ffmpeg
+from nexora_audio import create_ambient_track
 from PIL import Image, ImageDraw, ImageFont
 
 
