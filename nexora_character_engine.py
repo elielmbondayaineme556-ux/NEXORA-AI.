@@ -74,7 +74,7 @@ def get_scene_expression(scene: dict) -> str:
 
 def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    scale: float = 1.0, progress: float = 0.0,
-                   expression: str = "neutral") -> None:
+                   expression: str = "neutral", pose: str = "standing") -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -84,6 +84,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         raise ValueError("L'échelle doit être positive.")
     if expression not in {"neutral", "happy", "surprised", "concerned"}:
         raise ValueError("Expression de personnage inconnue.")
+    if pose not in {"standing", "walking", "pointing", "celebrating"}:
+        raise ValueError("Pose de personnage inconnue.")
     suit, accent = tuple(profile["suit_color"]), tuple(profile["accent_color"])
     bob = int(3 * math.sin(progress * math.tau))
     y += bob
@@ -139,12 +141,36 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         draw.rounded_rectangle((x + 13*scale, y - 22*scale, x + 24*scale, y + 10*scale),
                                radius=max(2, int(3*scale)), fill=accent + (255,))
     limb = max(2, int(5*scale))
-    stride = int(5*scale * math.sin(progress * math.tau))
-    draw.line((x - 9*scale, y + 12*scale, x - 12*scale - stride, y + 35*scale),
-              fill=suit + (255,), width=limb)
-    draw.line((x + 9*scale, y + 12*scale, x + 12*scale + stride, y + 35*scale),
-              fill=suit + (255,), width=limb)
-    draw.line((x - 14*scale, y - 18*scale, x - 25*scale, y - 2*scale),
-              fill=accent + (255,), width=limb)
-    draw.line((x + 14*scale, y - 18*scale, x + 25*scale, y - 2*scale),
-              fill=accent + (255,), width=limb)
+    stride = int(6*scale * math.sin(progress * math.tau)) if pose == "walking" else 0
+    left_foot = (x - 12*scale - stride, y + 34*scale)
+    right_foot = (x + 12*scale + stride, y + 34*scale)
+    draw.line((x - 9*scale, y + 12*scale, *left_foot), fill=suit + (255,), width=limb)
+    draw.line((x + 9*scale, y + 12*scale, *right_foot), fill=suit + (255,), width=limb)
+    if pose == "celebrating":
+        left_hand, right_hand = (x - 30*scale, y - 42*scale), (x + 30*scale, y - 42*scale)
+    elif pose == "pointing":
+        left_hand, right_hand = (x - 25*scale, y - 2*scale), (x + 34*scale, y - 27*scale)
+    else:
+        left_hand, right_hand = (x - 25*scale, y - 2*scale), (x + 25*scale, y - 2*scale)
+    draw.line((x - 14*scale, y - 18*scale, *left_hand), fill=accent + (255,), width=limb)
+    draw.line((x + 14*scale, y - 18*scale, *right_hand), fill=accent + (255,), width=limb)
+    for hand_x, hand_y in (left_hand, right_hand):
+        draw.ellipse((hand_x - 3*scale, hand_y - 3*scale,
+                      hand_x + 3*scale, hand_y + 3*scale), fill=accent + (255,))
+
+
+def get_scene_pose(scene: dict) -> str:
+    """Choose a deterministic body pose from explicit scene wording."""
+    if not isinstance(scene, dict):
+        raise TypeError("La scène doit être un objet.")
+    text = " ".join(str(scene.get(key, "")) for key in
+                    ("title", "story_beat", "visual_prompt", "visual_direction")).lower()
+    cues = (
+        ("celebrating", ("célèbre", "célébration", "victoire", "triomphe", "fête")),
+        ("pointing", ("montre", "désigne", "pointe", "indique", "observe au loin")),
+        ("walking", ("marche", "avance", "court", "voyage", "se déplace", "explore")),
+    )
+    for pose, words in cues:
+        if any(word in text for word in words):
+            return pose
+    return "standing"
