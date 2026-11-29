@@ -106,7 +106,8 @@ def get_scene_emotion_plan(scene: dict) -> dict:
 def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    scale: float = 1.0, progress: float = 0.0,
                    expression: str = "neutral", pose: str = "standing",
-                   interaction: dict | None = None) -> None:
+                   interaction: dict | None = None,
+                   gesture: str | None = None) -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -124,6 +125,22 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
             "hold", "show", "inspect", "touch"
         } or not isinstance(interaction.get("name"), str):
             raise ValueError("Interaction de personnage invalide.")
+    gesture_aliases = {
+        "hold": "hold_prop", "show": "present_prop",
+        "inspect": "inspect_prop", "touch": "reach_to_prop",
+    }
+    if gesture is None:
+        gesture = gesture_aliases.get(interaction["action"], "idle") if interaction else {
+            "walking": "walk_cycle", "pointing": "point",
+            "celebrating": "celebrate", "standing": "idle",
+        }[pose]
+    if gesture not in {"idle", "walk_cycle", "point", "celebrate",
+                       "hold_prop", "present_prop", "inspect_prop", "reach_to_prop"}:
+        raise ValueError("Geste de personnage inconnu.")
+    if interaction is not None and gesture not in {
+        "hold_prop", "present_prop", "inspect_prop", "reach_to_prop"
+    }:
+        raise ValueError("Le geste ne correspond pas à l'interaction avec l'objet.")
     suit, accent = tuple(profile["suit_color"]), tuple(profile["accent_color"])
     phase = (progress % 1.0) * math.tau * 2
     bob_amount = 3.0 if pose == "walking" else 1.5
@@ -216,7 +233,19 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         lift = 3.0 * scale * math.sin(phase)
         left_hand = (x - 30*scale, y - 42*scale - lift)
         right_hand = (x + 30*scale, y - 42*scale - lift)
-    elif pose == "pointing" or interaction is not None:
+    elif interaction is not None:
+        gesture_wave = math.sin(phase) * 2.5 * scale
+        gesture_reach = 5.0 * scale * math.sin(phase * 0.5)
+        left_hand = (x - 25*scale, y - 2*scale + arm_swing * 0.2)
+        if gesture == "present_prop":
+            right_hand = (x + 39*scale, y - 37*scale - gesture_wave)
+        elif gesture == "inspect_prop":
+            right_hand = (x + 32*scale, y - 43*scale + gesture_wave)
+        elif gesture == "reach_to_prop":
+            right_hand = (x + 31*scale + gesture_reach, y - 14*scale - gesture_wave)
+        else:
+            right_hand = (x + 36*scale, y - 27*scale + gesture_wave * 0.25)
+    elif pose == "pointing":
         left_hand = (x - 25*scale, y - 2*scale + arm_swing * 0.35)
         right_hand = (x + 36*scale, y - 27*scale)
     else:
@@ -226,7 +255,7 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     draw.line((x - 14*scale, y - 18*scale, *left_hand), fill=accent + (255,), width=limb)
     draw.line((x + 14*scale, y - 18*scale, *right_hand), fill=accent + (255,), width=limb)
     if interaction is not None:
-        px, py = x + 44*scale, y - 34*scale
+        px, py = right_hand[0] + 8*scale, right_hand[1] - 4*scale
         name = interaction["name"].lower()
         if any(word in name for word in ("carte", "livre", "carnet")):
             draw.rectangle((px - 9*scale, py - 7*scale, px + 9*scale, py + 7*scale),
