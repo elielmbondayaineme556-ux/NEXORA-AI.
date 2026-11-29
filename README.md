@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V0.7 — NEXORA VISUAL STUDIO
+## Version actuelle : V0.8 — NEXORA TRANSITIONS
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -18,7 +18,9 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 
 - Accepter un storyboard NEXORA.
 - Créer une animation graphique avec des formes en mouvement et du texte.
-- Produire un MP4 en 640×360 à 12 images par seconde.\n- Choisir parmi quatre styles graphiques : cosmique, néon, coucher de soleil et minimaliste.
+- Produire un MP4 en 640×360 à 12 images par seconde.
+- Choisir parmi quatre styles graphiques : cosmique, néon, coucher de soleil et minimaliste.
+- Ajouter un fondu au noir au début et à la fin de chaque scène.
 - Traiter jusqu'à cinq scènes et 25 secondes par vidéo.
 - Refuser les manifestes invalides ou trop longs.
 
@@ -47,7 +49,9 @@ python -m unittest discover -s tests
 - `GET /api/video-core` : options techniques évaluées.
 - `POST /api/generate` : storyboard, mouvements et manifeste.
 - `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE.
-- `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.\n\nLe test automatisé inclut un rendu MP4 court de bout en bout ainsi que des vérifications des styles visuels.
+- `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.
+
+Le test automatisé inclut un rendu MP4 court de bout en bout ainsi que des vérifications des styles visuels.
 
 ## Prochain objectif
 
