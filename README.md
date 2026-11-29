@@ -10,7 +10,8 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA BRAIN** : normalise et analyse le texte, puis repère les éléments narratifs.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
-- **NEXORA DIRECTOR ENGINE** : coordonne le rythme des scènes, les mouvements de caméra, les transitions et les expressions des personnages avec un plan de production déterministe.\n- **NEXORA CAMERA ENGINE** : convertit ces indications en zooms, panoramiques et travellings légers, avec interpolation fluide et cadrage constant.
+- **NEXORA DIRECTOR ENGINE** : coordonne le rythme des scènes, les mouvements de caméra, les transitions et les expressions des personnages avec un plan de production déterministe.
+- **NEXORA CAMERA ENGINE** : convertit ces indications en zooms, panoramiques et travellings légers, avec interpolation fluide et cadrage constant.
 - **NEXORA TRANSITION ENGINE** : assemble les scènes avec fondus enchaînés, fondus, balayages et glissements.
 - **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste chronologique.
 - **NEXORA ENGINE** : valide et prépare les tâches de rendu.
