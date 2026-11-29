@@ -36,7 +36,7 @@ HTML = """
     .scene p { margin: 6px 0; line-height: 1.45; }
     .error { color: #ffb4ab; }
     .meta { color: #bac5d8; font-size: .9rem; }
-    .notice { margin-top: 22px; font-size: .88rem; color: #bac5d8; }
+    video { display: block; width: 100%; max-width: 640px; margin-top: 12px; border-radius: 12px; background: #050914; }\n    .notice { margin-top: 22px; font-size: .88rem; color: #bac5d8; }
   </style>
 </head>
 <body>
@@ -98,7 +98,7 @@ HTML = """
         const note = document.createElement("p");
         note.className = "meta";
         note.textContent = data.video.note;
-        output.append(result, link, note);
+        output.append(result, player, link, note);
       } catch (error) {
         output.textContent = error.message;
         output.className = "error";
