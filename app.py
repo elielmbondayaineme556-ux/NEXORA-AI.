@@ -43,7 +43,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V0.7 — crée une vidéo MP4 avec quatre styles visuels.</p>
+    <p class="muted">Prototype V0.9 — crée une vidéo MP4 avec transitions et ambiance sonore originale.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -98,7 +98,8 @@ HTML = """
         result.textContent =
           "Vidéo créée : " + data.video.width + "×" + data.video.height +
           " · " + data.video.fps + " images/s · " + data.video.duration_seconds + " secondes" +
-          " · Style : " + data.video.visual_style_label;
+          " · Style : " + data.video.visual_style_label +
+          " · Audio : ambiance " + data.video.audio.style;
         const player = document.createElement("video");
         player.controls = true;
         player.playsInline = true;
@@ -231,7 +232,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "0.7",
+        "version": "0.9",
         "engine": get_engine_status(),
         "local_renderer": {
             "name": "NEXORA VIDEO CORE",
@@ -262,7 +263,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "0.8",
+            "version": "0.9",
             "type": "original_procedural_video_renderer",
             "plan": plan,
             "motion": motion,
