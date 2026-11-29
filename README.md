@@ -4,23 +4,35 @@ NEXORA AI est un projet expérimental de création vidéo assistée par intellig
 
 ## Version actuelle : V0.1
 
-Cette première version transforme une idée écrite en un plan de scènes vidéo structuré.
+Cette version transforme une idée écrite en storyboard vidéo structuré.
 
 ### Modules
-- **NEXORA BRAIN** : analyse le texte de l'idée.
-- **NEXORA SCENE** : construit un plan de scènes.
+- **NEXORA BRAIN** : normalise et analyse le texte, puis repère les éléments narratifs.
+- **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : prévu pour une prochaine version.
 - **NEXORA RENDER** : prévu pour une prochaine version.
 
-> Important : V0.1 est un prototype basé sur des règles simples. Il ne génère pas encore de fichiers vidéo.
+> Limite actuelle : le prototype utilise des règles Python simples. Il ne s'agit pas encore d'un modèle entraîné et il ne génère pas de fichier vidéo.
 
-## Lancer le projet
+## Lancer dans GitHub Codespaces
 
-1. Installer Python 3.10 ou plus récent.
-2. Installer les dépendances : `pip install -r requirements.txt`
-3. Lancer l'application : `python app.py`
-4. Ouvrir `http://127.0.0.1:5000` dans un navigateur.
+Dans le terminal du Codespace :
+
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Ouvre ensuite l'onglet **Ports**, puis le lien associé au port **5000**.
+
+## Vérifier le prototype
+
+```bash
+python -m unittest discover -s tests
+```
+
+L'API de vérification est disponible sur `/health`. L'API de storyboard utilise `POST /api/generate` avec un JSON contenant le champ `idea`.
 
 ## Prochain objectif
 
-Améliorer l'analyse des idées et préparer l'architecture de NEXORA MOTION.
+Développer NEXORA MOTION comme module de planification de mouvements, avant d'étudier l'intégration d'un moteur vidéo existant.
