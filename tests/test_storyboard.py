@@ -317,6 +317,44 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(get_scene_pose({"story_beat": "Elle avance."}),
                          get_scene_pose({"story_beat": "Elle avance."}))
 
+    def test_character_interaction_detects_explicit_prop_actions(self):
+        from nexora_character_engine import get_scene_interaction
+        scene = {
+            "story_beat": "L'exploratrice tient une carte ancienne.",
+            "asset_refs": [
+                {"asset_id": "asset_map", "category": "prop", "name": "carte"},
+                {"asset_id": "asset_key", "category": "prop", "name": "clé"}
+            ]
+        }
+        interaction = get_scene_interaction(scene)
+        self.assertEqual(interaction["action"], "hold")
+        self.assertEqual(interaction["asset_id"], "asset_map")
+        self.assertEqual(interaction["side"], "right")
+        self.assertEqual(interaction, get_scene_interaction(scene))
+        self.assertIsNone(get_scene_interaction({
+            "story_beat": "L'exploratrice marche dans la forêt.",
+            "asset_refs": scene["asset_refs"]
+        }))
+
+    def test_character_interaction_renders_object_in_hand(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice."}])
+        plain = Image.new("RGBA", (180, 180), (0, 0, 0, 0))
+        with_object = Image.new("RGBA", (180, 180), (0, 0, 0, 0))
+        draw_character(ImageDraw.Draw(plain, "RGBA"), profile, 80, 90)
+        draw_character(ImageDraw.Draw(with_object, "RGBA"), profile, 80, 90,
+                       interaction={"action": "hold", "asset_id": "asset_map",
+                                    "name": "carte"})
+        self.assertNotEqual(plain.tobytes(), with_object.tobytes())
+
+    def test_character_interaction_rejects_invalid_descriptor(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice."}])
+        image = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            draw_character(ImageDraw.Draw(image, "RGBA"), profile, 80, 80,
+                           interaction={"action": "fly", "name": "carte"})
+
     def test_character_animation_changes_frames_smoothly(self):
         from nexora_character_engine import create_character_profile, draw_character
         profile = create_character_profile([{"story_beat": "Une exploratrice marche."}])
@@ -665,6 +703,17 @@ class NexoraStoryboardTests(unittest.TestCase):
         drawn = _draw_catalog_assets(draw, scene, (100, 150, 230), 0.5)
         self.assertEqual(drawn, ["asset_map", "asset_crystal"])
         self.assertNotEqual(image.getbbox(), None)
+
+    def test_asset_renderer_skips_prop_attached_to_character_hand(self):
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        scene = {"asset_refs": [
+            {"asset_id": "asset_map", "category": "prop", "name": "carte"},
+            {"asset_id": "asset_crystal", "category": "prop", "name": "cristal"}
+        ]}
+        drawn = _draw_catalog_assets(draw, scene, (100, 150, 230), 0.5,
+                                     skip_asset_ids={"asset_map"})
+        self.assertEqual(drawn, ["asset_crystal"])
 
     def test_render_manifest_preserves_typed_asset_references(self):
         scenes = [{
