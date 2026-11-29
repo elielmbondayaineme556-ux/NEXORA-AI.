@@ -38,6 +38,10 @@ def prepare_engine_job(render_manifest: dict) -> dict:
     if render_manifest.get("render_status") != "not_rendered":
         raise ValueError("Le manifeste doit être en attente de rendu.")
 
+    output = render_manifest.get("output")
+    if not isinstance(output, dict) or output.get("format") not in {"mp4", "webm"}:
+        raise ValueError("Le format de sortie du manifeste est invalide.")
+
     jobs = []
     expected_start = 0
 
@@ -75,7 +79,7 @@ def prepare_engine_job(render_manifest: dict) -> dict:
         "project": "NEXORA AI",
         "engine": get_engine_status(),
         "job_status": "prepared_waiting_for_provider",
-        "output_format": render_manifest.get("output", {}).get("format", "mp4"),
+        "output_format": output["format"],
         "duration_seconds": expected_start,
         "scene_count": len(jobs),
         "scenes": jobs,
