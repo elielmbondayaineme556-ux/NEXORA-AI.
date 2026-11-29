@@ -1,30 +1,28 @@
 # NEXORA AI
 
-NEXORA AI est un projet expérimental de création vidéo assistée par intelligence artificielle.
+NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V0.4 — évaluation des routes vidéo
+## Version actuelle : V0.5 — premier moteur vidéo original
 
-Cette version transforme une idée écrite en storyboard, ajoute des consignes de mouvement, construit une chronologie, prépare une tâche moteur et évalue les options techniques sans lancer de génération externe.
+Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
 - **NEXORA BRAIN** : normalise et analyse le texte, puis repère les éléments narratifs.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
-- **NEXORA MOTION** : propose des mouvements de caméra et de sujet sous forme de consignes structurées.
-- **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste JSON chronologique.
-- **NEXORA ENGINE** : valide le manifeste et prépare une tâche neutre pour un futur fournisseur vidéo.
-- **NEXORA VIDEO CORE** : compare les voies techniques possibles et recommande une route sans appeler de service externe ni dépenser de crédits.
+- **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
+- **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste chronologique.
+- **NEXORA ENGINE** : valide et prépare les tâches de rendu.
+- **NEXORA VIDEO CORE** : contient le premier moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes et encode un véritable fichier MP4 avec FFmpeg.
 
-## État du choix vidéo
+## Ce que le moteur sait faire maintenant
 
-- **Wan 2.2 sur GPU distant** : candidat open-weight. Le dépôt officiel indique une licence Apache 2.0 et décrit un modèle TI2V-5B pouvant produire du texte ou image vers vidéo en 720p. Il nécessite toutefois une machine avec GPU adapté ; ce n'est pas un modèle à exécuter sur le téléphone.
-  - Dépôt officiel : https://github.com/Wan-Video/Wan2.2
-- **API vidéo hébergée** : peut effectuer le calcul à distance, mais son prix dépend du modèle, de la résolution et de la durée. Il faut vérifier les tarifs et conditions au moment de l'intégration.
-  - Exemple de documentation tarifaire : https://docs.dev.runwayml.com/guides/pricing/
-- **Calcul sur le téléphone** : non retenu pour l'appareil actuel, qui dispose de 2 Go de RAM.
+- Accepter un storyboard NEXORA.
+- Créer une animation graphique avec des formes en mouvement et du texte.
+- Produire un MP4 en 640×360 à 12 images par seconde.
+- Traiter jusqu'à cinq scènes et 25 secondes par vidéo.
+- Refuser les manifestes invalides ou trop longs.
 
-**Décision provisoire pour le projet à budget nul :** conserver le prototype sans génération payante. Wan 2.2 sur une infrastructure distante reste une piste de recherche, pas un service connecté. Les démonstrations publiques peuvent être limitées, mises en attente ou modifier leurs conditions ; elles ne constituent pas une infrastructure garantie.
-
-> Limite actuelle : aucun fournisseur vidéo n'est connecté. NEXORA VIDEO CORE ne lance aucune génération, ne télécharge aucun modèle et ne dépense aucun crédit. Les modules actuels préparent et valident les instructions ; ils ne produisent pas encore de vidéo.
+**Limite importante :** ce premier moteur produit une vidéo animée de type motion design. Il ne génère pas encore des personnages, paysages ou scènes photoréalistes à partir du texte. Ce n'est pas encore un modèle d'IA vidéo entraîné. Le développement d'un tel modèle nécessitera des données, des expériences et des ressources de calcul beaucoup plus importantes. Le téléphone Android de 2 Go de RAM sert à piloter le projet, pas à entraîner ou exécuter un grand modèle vidéo.
 
 ## Lancer dans GitHub Codespaces
 
@@ -35,7 +33,9 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Ouvre ensuite l'onglet **Ports**, puis le lien associé au port **5000**.
+Ouvre ensuite l'onglet **Ports**, puis le lien associé au port **5000**. Écris une idée puis utilise **Créer une vidéo animée test**.
+
+Les vidéos créées sont enregistrées dans `generated_videos/` et sont accessibles par le lien renvoyé par l'application.
 
 ## Vérifier le prototype
 
@@ -43,8 +43,12 @@ Ouvre ensuite l'onglet **Ports**, puis le lien associé au port **5000**.
 python -m unittest discover -s tests
 ```
 
-- `GET /health` : état général et configuration du moteur.
-- `GET /api/video-core` : options vidéo et recommandation technique.
-- `POST /api/generate` : storyboard, mouvements, manifeste de rendu et tâche moteur.
+- `GET /health` : état général du projet.
+- `GET /api/video-core` : options techniques évaluées.
+- `POST /api/generate` : storyboard, mouvements et manifeste.
+- `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE.
+- `GET /videos/<nom-du-fichier>` : récupère un MP4 créé.
 
-La réponse de `POST /api/generate` inclut aussi `video_core`, qui expose la recommandation calculée pour le prototype à budget nul.
+## Prochain objectif
+
+Améliorer les animations, ajouter des transitions et des éléments visuels plus riches, puis étudier séparément les techniques nécessaires à un véritable modèle génératif vidéo.
