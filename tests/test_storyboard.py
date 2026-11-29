@@ -208,6 +208,55 @@ class NexoraStoryboardTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 synthesize_narration(None, Path(directory) / "voice.wav")
 
+    def test_video_renderer_places_narration_on_scene_timeline(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        manifest["timeline"] = [dict(manifest["timeline"][0])]
+        manifest["timeline"][0]["start_seconds"] = 0
+        manifest["timeline"][0]["end_seconds"] = 1
+        manifest["duration_seconds"] = 1
+        manifest["scene_count"] = 1
+
+        def fake_synthesis(text, output_path):
+            with wave.open(str(output_path), "wb") as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(22050)
+                wav_file.writeframes(b"\\x00\\x00" * 22050)
+            return {"speech_status": "completed", "engine": "test-voice",
+                    "file": Path(output_path).name, "note": "test"}
+
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "timed-voice.mp4"
+            with patch("nexora_video_renderer.synthesize_narration", side_effect=fake_synthesis):
+                result = render_manifest_to_mp4(
+                    manifest, output_path,
+                    narration_segments=[{
+                        "scene": 1, "start_seconds": 0.25,
+                        "end_seconds": 0.75, "text": "Bonjour."
+                    }]
+                )
+            self.assertTrue(output_path.exists())
+            self.assertEqual(result["speech"]["speech_status"], "completed")
+            self.assertEqual(result["speech"]["segments_completed"], 1)
+            self.assertEqual(result["speech"]["segments"][0]["start_seconds"], 0.25)
+
+    def test_video_renderer_rejects_invalid_narration_segment(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        manifest["timeline"] = [dict(manifest["timeline"][0])]
+        manifest["timeline"][0]["start_seconds"] = 0
+        manifest["timeline"][0]["end_seconds"] = 1
+        manifest["duration_seconds"] = 1
+        manifest["scene_count"] = 1
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                render_manifest_to_mp4(
+                    manifest, Path(directory) / "invalid-voice.mp4",
+                    narration_segments=[{
+                        "scene": 1, "start_seconds": 2,
+                        "end_seconds": 3, "text": "Trop tard."
+                    }]
+                )
+
     def test_video_renderer_supports_visual_styles(self):
         manifest = create_render_manifest(self.plan, self.motion)
         cosmic = _make_frame(manifest["timeline"][0], 1, 2, 0, 12, style="cosmic")
