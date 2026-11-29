@@ -15,7 +15,7 @@ from pathlib import Path
 import imageio_ffmpeg
 from nexora_audio import create_ambient_track
 from nexora_speech_engine import synthesize_narration
-from nexora_character_engine import create_character_profile, draw_character, get_scene_expression
+from nexora_character_engine import create_character_profile, draw_character, get_scene_expression, get_scene_pose
 from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from nexora_director_engine import create_director_plan, validate_director_plan
@@ -246,7 +246,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
         draw_character(draw, character_profile, 145, 160, scale=1.0, progress=progress,
-                      expression=get_scene_expression(scene))
+                      expression=get_scene_expression(scene),
+                      pose=get_scene_pose(scene))
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     center_x = int(500 - progress * 210)
