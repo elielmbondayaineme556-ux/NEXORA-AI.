@@ -14,6 +14,7 @@ from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_sc
 from nexora_audio import create_ambient_track
 from nexora_voice import create_narration_script
 from nexora_speech_engine import get_speech_engine_status, synthesize_narration
+from nexora_director_engine import create_director_plan, validate_director_plan
 from unittest.mock import patch
 
 
@@ -141,6 +142,8 @@ class NexoraStoryboardTests(unittest.TestCase):
             self.assertEqual(result["render_status"], "completed")
             self.assertEqual(result["video_type"], "procedural_motion_graphics")
             self.assertEqual(result["duration_seconds"], 1)
+            self.assertEqual(result["director"]["module"], "NEXORA DIRECTOR")
+            self.assertTrue(validate_director_plan(result["director"]))
             self.assertEqual(result["audio"]["audio_status"], "completed")
             self.assertEqual(result["audio"]["audio_type"], "original_procedural_ambient_tone")
 
@@ -407,6 +410,41 @@ class NexoraStoryboardTests(unittest.TestCase):
         image = Image.new("RGB", (4, 4), (255, 255, 255))
         faded = apply_fade_out(image, 11, 12, 3)
         self.assertLess(faded.getpixel((0, 0))[0], 255)
+
+
+    def test_director_engine_coordinates_each_scene(self):
+        scenes = [
+            {"title": "Départ", "story_beat": "Une exploratrice avance rapidement.",
+             "camera_motion": "rapprochement_lent", "start_seconds": 0, "end_seconds": 3},
+            {"title": "Découverte", "story_beat": "Elle contemple calmement la planète.",
+             "camera_motion": "panoramique", "start_seconds": 3, "end_seconds": 10},
+        ]
+        plan = create_director_plan(scenes)
+        self.assertEqual(plan["module"], "NEXORA DIRECTOR")
+        self.assertEqual(plan["scene_count"], 2)
+        self.assertEqual(plan["sequence"][0]["camera_motion"], "zoom_in")
+        self.assertEqual(plan["sequence"][0]["pacing"], "fast")
+        self.assertEqual(plan["sequence"][1]["pacing"], "slow")
+        self.assertEqual(plan["sequence"][1]["transition"], "fade")
+        self.assertTrue(validate_director_plan(plan))
+
+    def test_director_engine_is_deterministic(self):
+        scenes = [{"title": "Une scène calme", "story_beat": "Une forêt paisible."}]
+        self.assertEqual(create_director_plan(scenes), create_director_plan(scenes))
+
+    def test_director_engine_rejects_invalid_inputs(self):
+        with self.assertRaises(ValueError):
+            create_director_plan([])
+        with self.assertRaises(TypeError):
+            create_director_plan([None])
+        with self.assertRaises(ValueError):
+            create_director_plan([{"title": "A"}, {"title": "B"}], [{"camera_motion": "static"}])
+
+    def test_director_engine_rejects_out_of_order_plan(self):
+        plan = create_director_plan([{"title": "A"}, {"title": "B"}])
+        plan["sequence"][1]["scene"] = 3
+        with self.assertRaises(ValueError):
+            validate_director_plan(plan)
 
 if __name__ == "__main__":
     unittest.main()
