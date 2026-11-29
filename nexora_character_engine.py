@@ -87,7 +87,11 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     if pose not in {"standing", "walking", "pointing", "celebrating"}:
         raise ValueError("Pose de personnage inconnue.")
     suit, accent = tuple(profile["suit_color"]), tuple(profile["accent_color"])
-    bob = int(3 * math.sin(progress * math.tau))
+    phase = (progress % 1.0) * math.tau * 2
+    bob_amount = 3.0 if pose == "walking" else 1.5
+    if pose == "celebrating":
+        bob_amount = 2.5
+    bob = int(round(bob_amount * math.sin(phase)))
     y += bob
     head = (x - 15*scale, y - 58*scale, x + 15*scale, y - 28*scale)
     if profile["archetype"] == "robot":
@@ -141,17 +145,23 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         draw.rounded_rectangle((x + 13*scale, y - 22*scale, x + 24*scale, y + 10*scale),
                                radius=max(2, int(3*scale)), fill=accent + (255,))
     limb = max(2, int(5*scale))
-    stride = int(6*scale * math.sin(progress * math.tau)) if pose == "walking" else 0
-    left_foot = (x - 12*scale - stride, y + 34*scale)
-    right_foot = (x + 12*scale + stride, y + 34*scale)
+    stride = 7.0 * scale * math.sin(phase) if pose == "walking" else 0.0
+    left_foot = (x - 12*scale - stride, y + 34*scale + max(0, stride * 0.35))
+    right_foot = (x + 12*scale + stride, y + 34*scale + max(0, -stride * 0.35))
     draw.line((x - 9*scale, y + 12*scale, *left_foot), fill=suit + (255,), width=limb)
     draw.line((x + 9*scale, y + 12*scale, *right_foot), fill=suit + (255,), width=limb)
+    arm_swing = 5.0 * scale * math.sin(phase)
     if pose == "celebrating":
-        left_hand, right_hand = (x - 30*scale, y - 42*scale), (x + 30*scale, y - 42*scale)
+        lift = 3.0 * scale * math.sin(phase)
+        left_hand = (x - 30*scale, y - 42*scale - lift)
+        right_hand = (x + 30*scale, y - 42*scale - lift)
     elif pose == "pointing":
-        left_hand, right_hand = (x - 25*scale, y - 2*scale), (x + 34*scale, y - 27*scale)
+        left_hand = (x - 25*scale, y - 2*scale + arm_swing * 0.35)
+        right_hand = (x + 34*scale, y - 27*scale)
     else:
-        left_hand, right_hand = (x - 25*scale, y - 2*scale), (x + 25*scale, y - 2*scale)
+        swing = arm_swing if pose == "walking" else 0.0
+        left_hand = (x - 25*scale, y - 2*scale - swing)
+        right_hand = (x + 25*scale, y - 2*scale + swing)
     draw.line((x - 14*scale, y - 18*scale, *left_hand), fill=accent + (255,), width=limb)
     draw.line((x + 14*scale, y - 18*scale, *right_hand), fill=accent + (255,), width=limb)
     for hand_x, hand_y in (left_hand, right_hand):
