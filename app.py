@@ -36,7 +36,7 @@ HTML = """
     .scene p { margin: 6px 0; line-height: 1.45; }
     .error { color: #ffb4ab; }
     .meta { color: #bac5d8; font-size: .9rem; }
-    video { display: block; width: 100%; max-width: 640px; margin-top: 12px; border-radius: 12px; background: #050914; }\n    video { display: block; width: 100%; max-width: 640px; margin-top: 12px; border-radius: 12px; background: #050914; }
+    video { display: block; width: 100%; max-width: 640px; margin-top: 12px; border-radius: 12px; background: #050914; }
     .notice { margin-top: 22px; font-size: .88rem; color: #bac5d8; }
   </style>
 </head>
@@ -262,7 +262,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "0.5",
+            "version": "0.8",
             "type": "original_procedural_video_renderer",
             "plan": plan,
             "motion": motion,
