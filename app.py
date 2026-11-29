@@ -3,6 +3,7 @@ from nexora_brain import analyze_idea
 from nexora_scene import create_scene_plan
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 HTML = """
 <!doctype html>
@@ -10,40 +11,87 @@ HTML = """
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NEXORA AI</title>
+  <meta name="theme-color" content="#101522">
+  <title>NEXORA AI — Storyboard</title>
   <style>
-    body { max-width: 760px; margin: 36px auto; padding: 0 16px; font-family: Arial, sans-serif; background: #101522; color: #f4f6fb; }
-    h1 { color: #8bb7ff; } textarea { width: 100%; min-height: 130px; padding: 12px; box-sizing: border-box; border-radius: 8px; }
-    button { margin-top: 12px; padding: 12px 18px; border: 0; border-radius: 8px; background: #3978e8; color: white; font-weight: bold; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #1b2435; padding: 16px; border-radius: 8px; }
-    .muted { color: #bac5d8; }
+    * { box-sizing: border-box; }
+    body { max-width: 820px; margin: 0 auto; padding: 28px 16px 48px; font-family: Arial, sans-serif; background: #101522; color: #f4f6fb; }
+    header { margin-bottom: 26px; }
+    h1 { color: #8bb7ff; margin-bottom: 6px; }
+    .muted { color: #bac5d8; line-height: 1.5; }
+    textarea { width: 100%; min-height: 145px; padding: 13px; border: 1px solid #46536a; border-radius: 10px; background: #1b2435; color: white; font: inherit; resize: vertical; }
+    button { margin-top: 12px; padding: 12px 18px; border: 0; border-radius: 8px; background: #3978e8; color: white; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #output { margin-top: 20px; display: grid; gap: 12px; }
+    .scene { background: #1b2435; border: 1px solid #34435c; border-radius: 10px; padding: 14px; }
+    .scene h3 { margin: 0 0 8px; color: #9fc2ff; }
+    .scene p { margin: 6px 0; line-height: 1.45; }
+    .error { color: #ffb4ab; }
+    .meta { color: #bac5d8; font-size: .9rem; }
+    .notice { margin-top: 22px; font-size: .88rem; color: #bac5d8; }
   </style>
 </head>
 <body>
-  <h1>NEXORA AI</h1>
-  <p class="muted">Prototype V0.1 — transforme une idée en plan de scènes vidéo.</p>
+  <header>
+    <h1>NEXORA AI</h1>
+    <p class="muted">Prototype V0.1 — transforme une idée en storyboard vidéo structuré.</p>
+  </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
-    <textarea id="idea" required placeholder="Exemple : Un explorateur découvre une cité futuriste..."></textarea>
-    <button type="submit">Créer le scénario</button>
+    <textarea id="idea" maxlength="4000" required minlength="8" placeholder="Exemple : Une exploratrice arrive sur une planète inconnue. Elle découvre une ville lumineuse."></textarea>
+    <div class="meta"><span id="counter">0</span>/4000 caractères</div>
+    <button id="submit" type="submit">Créer le storyboard</button>
   </form>
-  <h2>Résultat</h2>
-  <pre id="output">Le scénario apparaîtra ici.</pre>
+  <section aria-live="polite">
+    <h2>Résultat</h2>
+    <div id="output" class="muted">Ton storyboard apparaîtra ici.</div>
+  </section>
+  <p class="notice">Cette version prépare le scénario. Elle ne génère pas encore de fichier vidéo.</p>
   <script>
-    document.getElementById("idea-form").addEventListener("submit", async (event) => {
+    const form = document.getElementById("idea-form");
+    const idea = document.getElementById("idea");
+    const output = document.getElementById("output");
+    const submit = document.getElementById("submit");
+    idea.addEventListener("input", () => {
+      document.getElementById("counter").textContent = idea.value.length;
+    });
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const output = document.getElementById("output");
-      output.textContent = "Création en cours...";
+      submit.disabled = true;
+      output.textContent = "Création du storyboard...";
+      output.className = "muted";
       try {
         const response = await fetch("/api/generate", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({idea: document.getElementById("idea").value})
+          body: JSON.stringify({idea: idea.value})
         });
         const data = await response.json();
-        output.textContent = JSON.stringify(data, null, 2);
+        if (!response.ok) throw new Error(data.error || "Une erreur est survenue.");
+        output.replaceChildren();
+        const summary = document.createElement("p");
+        summary.className = "meta";
+        summary.textContent = data.plan.scene_count + " scènes · " + data.plan.total_duration_seconds + " secondes";
+        output.appendChild(summary);
+        data.plan.scenes.forEach((scene) => {
+          const card = document.createElement("article");
+          card.className = "scene";
+          const title = document.createElement("h3");
+          title.textContent = "Scène " + scene.scene + " — " + scene.title;
+          const beat = document.createElement("p");
+          beat.textContent = scene.story_beat;
+          const direction = document.createElement("p");
+          direction.textContent = "Direction visuelle : " + scene.visual_direction;
+          const camera = document.createElement("p");
+          camera.textContent = "Caméra : " + scene.camera_suggestion;
+          card.append(title, beat, direction, camera);
+          output.appendChild(card);
+        });
       } catch (error) {
-        output.textContent = "Erreur : " + error.message;
+        output.textContent = error.message;
+        output.className = "error";
+      } finally {
+        submit.disabled = false;
       }
     });
   </script>
@@ -51,24 +99,39 @@ HTML = """
 </html>
 """
 
+
 @app.get("/")
 def home():
     return render_template_string(HTML)
 
+
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok", "project": "NEXORA AI", "version": "0.1"})
+
+
 @app.post("/api/generate")
 def generate():
-    data = request.get_json(silent=True) or {}
-    idea = str(data.get("idea", "")).strip()
-    if not idea:
-        return jsonify({"error": "Écris une idée de vidéo."}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Envoie une requête JSON valide."}), 400
 
-    concept = analyze_idea(idea)
-    return jsonify({
-        "project": "NEXORA AI",
-        "version": "0.1",
-        "type": "prototype",
-        "plan": create_scene_plan(concept)
-    })
+    try:
+        concept = analyze_idea(data.get("idea", ""))
+        return jsonify({
+            "project": "NEXORA AI",
+            "version": "0.1",
+            "type": "rule_based_prototype",
+            "plan": create_scene_plan(concept)
+        })
+    except (TypeError, ValueError) as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"error": "La requête est trop volumineuse."}), 413
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
