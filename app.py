@@ -48,7 +48,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V2.1 — Story Generator : construction d'une progression narrative et continuité entre les scènes.</p>
+    <p class="muted">Prototype V2.2 — Memory Engine : suivi des sujets, décors et objets pour renforcer la continuité.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -279,7 +279,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "2.1",
+        "version": "2.2",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
