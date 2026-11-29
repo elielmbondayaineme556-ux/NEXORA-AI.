@@ -43,12 +43,19 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V0.5 — crée une première vidéo MP4 avec le moteur graphique NEXORA.</p>
+    <p class="muted">Prototype V0.7 — crée une vidéo MP4 avec quatre styles visuels.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
     <textarea id="idea" maxlength="4000" required minlength="8" placeholder="Exemple : Une exploratrice arrive sur une planète inconnue. Elle découvre une ville lumineuse."></textarea>
     <div class="meta"><span id="counter">0</span>/4000 caractères</div>
+    <label for="visual-style">Style visuel de la vidéo :</label>
+    <select id="visual-style" style="display:block;width:100%;margin-top:8px;padding:12px;border-radius:8px;background:#1b2435;color:white;border:1px solid #46536a;font:inherit;">
+      <option value="cosmic">Cosmique</option>
+      <option value="neon">Néon</option>
+      <option value="sunset">Coucher de soleil</option>
+      <option value="minimal">Minimaliste</option>
+    </select>
     <button id="submit" type="submit">Créer le storyboard</button>
     <button id="render-video" type="button">Créer une vidéo animée test</button>
   </form>
@@ -63,6 +70,7 @@ HTML = """
     const output = document.getElementById("output");
     const submit = document.getElementById("submit");
     const renderVideoButton = document.getElementById("render-video");
+    const visualStyle = document.getElementById("visual-style");
     idea.addEventListener("input", () => {
       document.getElementById("counter").textContent = idea.value.length;
     });
@@ -80,7 +88,7 @@ HTML = """
         const response = await fetch("/api/render", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({idea: idea.value})
+          body: JSON.stringify({idea: idea.value, style: visualStyle.value})
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "La création vidéo a échoué.");
@@ -89,7 +97,8 @@ HTML = """
         result.className = "meta";
         result.textContent =
           "Vidéo créée : " + data.video.width + "×" + data.video.height +
-          " · " + data.video.fps + " images/s · " + data.video.duration_seconds + " secondes";
+          " · " + data.video.fps + " images/s · " + data.video.duration_seconds + " secondes" +
+          " · Style : " + data.video.visual_style_label;
         const player = document.createElement("video");
         player.controls = true;
         player.playsInline = true;
@@ -222,7 +231,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "0.5",
+        "version": "0.7",
         "engine": get_engine_status(),
         "local_renderer": {
             "name": "NEXORA VIDEO CORE",
@@ -280,7 +289,7 @@ def render_video():
         filename = f"nexora_{uuid4().hex}.mp4"
         VIDEO_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         output_path = VIDEO_OUTPUT_DIR / filename
-        video = render_manifest_to_mp4(manifest, output_path)
+        video = render_manifest_to_mp4(manifest, output_path, style=data.get("style", "cosmic"))
         return jsonify({
             "project": "NEXORA AI",
             "video": video,
