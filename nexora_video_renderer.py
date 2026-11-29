@@ -82,7 +82,12 @@ def _scene_palette(scene: dict, style: str = "cosmic") -> tuple[tuple[int, int, 
 
 
 def _scene_theme(scene: dict) -> str:
-    """Infer a lightweight illustrated environment from scene text."""
+    """Use the planned world environment, falling back to scene text."""
+    world_design = scene.get("world_design")
+    if isinstance(world_design, dict):
+        planned = world_design.get("environment")
+        if planned in {"space", "city", "nature", "ocean", "desert", "village"}:
+            return planned
     text = " ".join(str(scene.get(key, "")) for key in
                     ("title", "story_beat", "visual_prompt", "visual_direction")).lower()
     themes = {
@@ -146,6 +151,19 @@ def _draw_scene_environment(draw: ImageDraw.ImageDraw, theme: str,
         draw.polygon([(220, 190), (430 - shift, 82), (640, 190)],
                      fill=(170, 105, 70, 225))
         draw.line((0, 185, WIDTH, 185), fill=accent + (120,), width=2)
+    elif theme == "village":
+        draw.ellipse((475 - shift, 30, 555 - shift, 110),
+                     fill=(255, 205, 130, 220))
+        for x, y, width, height in ((65, 120, 92, 76), (205, 95, 112, 101),
+                                    (385, 125, 105, 71), (525, 105, 80, 91)):
+            x -= shift // 3
+            draw.rectangle((x, y, x + width, y + height),
+                           fill=(116, 77, 58, 235), outline=accent + (210,), width=2)
+            draw.polygon([(x - 8, y), (x + width // 2, y - 42),
+                          (x + width + 8, y)], fill=(78, 54, 52, 245))
+            draw.rectangle((x + width // 2 - 10, y + 34,
+                            x + width // 2 + 10, y + height), fill=(45, 37, 42, 230))
+        draw.rectangle((0, 190, WIDTH, 205), fill=(48, 91, 59, 230))
     else:
         for ring in range(4):
             inset = ring * 18
@@ -170,6 +188,25 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A simple environment gives each scene a recognizable visual identity.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
+
+    # Small reusable props are drawn from the world continuity ledger.
+    world_design = scene.get("world_design")
+    if isinstance(world_design, dict):
+        prop_ids = world_design.get("object_ids", [])
+        prop_labels = [str(value).split("_", 2)[-1] for value in prop_ids[:3]]
+        for index, label in enumerate(prop_labels):
+            px, py = 540 + index * 24, 160 + (index % 2) * 18
+            if "cristal" in label:
+                draw.polygon([(px, py - 10), (px + 8, py), (px, py + 12),
+                              (px - 8, py)], fill=accent + (210,),
+                             outline=(245, 248, 255, 230))
+            elif "carte" in label or "livre" in label or "carnet" in label:
+                draw.rectangle((px - 9, py - 8, px + 9, py + 9),
+                               fill=(205, 177, 125, 235), outline=accent + (230,))
+                draw.line((px, py - 6, px, py + 7), fill=(80, 58, 42, 230), width=1)
+            else:
+                draw.ellipse((px - 7, py - 7, px + 7, py + 7),
+                             outline=accent + (230,), width=2)
 
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
