@@ -62,9 +62,12 @@ def get_scene_expression(scene: dict) -> str:
     text = " ".join(str(scene.get(key, "")) for key in
                     ("title", "story_beat", "visual_prompt", "visual_direction")).lower()
     expressions = {
-        "happy": ("heureux", "heureuse", "joie", "sourit", "sourire", "content", "contente"),
-        "surprised": ("surpris", "surprise", "étonné", "étonnée", "découvre", "découverte"),
-        "concerned": ("inquiet", "inquiète", "peur", "danger", "problème", "triste"),
+        "happy": ("heureux", "heureuse", "joie", "sourit", "sourire", "content", "contente", "ravi"),
+        "surprised": ("surpris", "surprise", "étonné", "étonnée", "découvre", "découverte", "incroyable"),
+        "concerned": ("inquiet", "inquiète", "peur", "danger", "problème", "triste", "préoccupé"),
+        "curious": ("curieux", "curieuse", "se demande", "cherche à comprendre", "intrigué", "intriguée"),
+        "determined": ("déterminé", "déterminée", "courage", "résolu", "résolue", "décide d'avancer"),
+        "calm": ("calme", "paisible", "serein", "sereine", "tranquille", "apaisé", "apaisée"),
     }
     for expression, words in expressions.items():
         if any(word in text for word in words):
@@ -83,7 +86,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         raise ValueError("Profil de personnage NEXORA invalide.")
     if scale <= 0:
         raise ValueError("L'échelle doit être positive.")
-    if expression not in {"neutral", "happy", "surprised", "concerned"}:
+    if expression not in {"neutral", "happy", "surprised", "concerned",
+                          "curious", "determined", "calm"}:
         raise ValueError("Expression de personnage inconnue.")
     if pose not in {"standing", "walking", "pointing", "celebrating"}:
         raise ValueError("Pose de personnage inconnue.")
@@ -120,11 +124,28 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         draw.ellipse(head, fill=accent + (255,),
                      outline=(235, 240, 255, 255), width=max(1, int(2*scale)))
         eye_y = y - 45*scale
+        eye_radius = 2.3 if expression in {"surprised", "curious"} else 1.8
+        eye_offset = 1.0*scale if expression == "curious" else 0.0
         for eye_x in (x - 6*scale, x + 6*scale):
-            draw.ellipse((eye_x - 1.8*scale, eye_y - 1.8*scale,
-                          eye_x + 1.8*scale, eye_y + 1.8*scale),
+            draw.ellipse((eye_x - eye_radius*scale, eye_y - eye_radius*scale - eye_offset,
+                          eye_x + eye_radius*scale, eye_y + eye_radius*scale - eye_offset),
                          fill=(25, 32, 48, 255))
         mouth_y = y - 37*scale
+        if expression == "curious":
+            draw.line((x - 10*scale, eye_y - 7*scale, x - 3*scale, eye_y - 8*scale),
+                      fill=(65, 48, 45, 255), width=max(1, int(2*scale)))
+            draw.line((x + 3*scale, eye_y - 5*scale, x + 10*scale, eye_y - 7*scale),
+                      fill=(65, 48, 45, 255), width=max(1, int(2*scale)))
+        elif expression == "determined":
+            draw.line((x - 10*scale, eye_y - 5*scale, x - 3*scale, eye_y - 2*scale),
+                      fill=(65, 48, 45, 255), width=max(1, int(2*scale)))
+            draw.line((x + 3*scale, eye_y - 2*scale, x + 10*scale, eye_y - 5*scale),
+                      fill=(65, 48, 45, 255), width=max(1, int(2*scale)))
+        elif expression == "calm":
+            draw.arc((x - 10*scale, eye_y - 3*scale, x - 2*scale, eye_y + 3*scale),
+                     10, 170, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
+            draw.arc((x + 2*scale, eye_y - 3*scale, x + 10*scale, eye_y + 3*scale),
+                     10, 170, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
         if expression == "happy":
             draw.arc((x - 6*scale, mouth_y - 3*scale, x + 6*scale, mouth_y + 5*scale),
                      5, 175, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
@@ -134,6 +155,12 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         elif expression == "concerned":
             draw.arc((x - 6*scale, mouth_y, x + 6*scale, mouth_y + 8*scale),
                      185, 350, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
+        elif expression == "determined":
+            draw.line((x - 5*scale, mouth_y + 3*scale, x + 5*scale, mouth_y + 3*scale),
+                      fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
+        elif expression == "calm":
+            draw.arc((x - 5*scale, mouth_y - 1*scale, x + 5*scale, mouth_y + 5*scale),
+                     5, 175, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
         else:
             draw.line((x - 4*scale, mouth_y + 2*scale, x + 4*scale, mouth_y + 2*scale),
                       fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
