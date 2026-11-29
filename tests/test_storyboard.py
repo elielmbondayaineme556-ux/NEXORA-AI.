@@ -4,6 +4,7 @@ from nexora_brain import analyze_idea
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
+from nexora_engine import get_engine_status, prepare_engine_job
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -51,6 +52,32 @@ class NexoraStoryboardTests(unittest.TestCase):
     def test_rejects_unsupported_output_format(self):
         with self.assertRaises(ValueError):
             create_render_manifest(self.plan, self.motion, output_format="avi")
+
+    def test_engine_prepares_job_without_claiming_to_render(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        job = prepare_engine_job(manifest)
+        self.assertEqual(job["job_status"], "prepared_waiting_for_provider")
+        self.assertEqual(job["scene_count"], 2)
+        self.assertEqual(job["scenes"][0]["start_seconds"], 0)
+        self.assertFalse(job["engine"]["can_render_video"])
+
+    def test_engine_status_does_not_expose_provider_credentials(self):
+        status = get_engine_status()
+        self.assertEqual(status["state"], "unconfigured")
+        self.assertIsNone(status["provider"])
+        self.assertNotIn("api_key", status)
+
+    def test_engine_rejects_invalid_timeline(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        manifest["timeline"][1]["start_seconds"] = 99
+        with self.assertRaises(ValueError):
+            prepare_engine_job(manifest)
+
+    def test_engine_rejects_wrong_project(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        manifest["project"] = "OTHER"
+        with self.assertRaises(ValueError):
+            prepare_engine_job(manifest)
 
 
 if __name__ == "__main__":
