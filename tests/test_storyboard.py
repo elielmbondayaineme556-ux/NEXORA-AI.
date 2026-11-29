@@ -1,4 +1,5 @@
 import unittest
+from PIL import Image
 import tempfile
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
 from nexora_video_core import evaluate_video_route, list_video_routes
-from nexora_video_renderer import render_manifest_to_mp4, _make_frame
+from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -141,6 +142,15 @@ class NexoraStoryboardTests(unittest.TestCase):
         cosmic = _make_frame(manifest["timeline"][0], 1, 2, 0, 12, style="cosmic")
         neon = _make_frame(manifest["timeline"][0], 1, 2, 0, 12, style="neon")
         self.assertNotEqual(cosmic.getpixel((10, 10)), neon.getpixel((10, 10)))
+
+    def test_video_renderer_applies_fades_at_scene_boundaries(self):
+        image = Image.new("RGB", (4, 4), (255, 255, 255))
+        first = _apply_scene_fade(image, 0, 12)
+        middle = _apply_scene_fade(image, 5, 12)
+        last = _apply_scene_fade(image, 11, 12)
+        self.assertLess(first.getpixel((0, 0))[0], middle.getpixel((0, 0))[0])
+        self.assertLess(last.getpixel((0, 0))[0], middle.getpixel((0, 0))[0])
+        self.assertEqual(middle.getpixel((0, 0)), (255, 255, 255))
 
     def test_video_renderer_rejects_unknown_visual_style(self):
         manifest = create_render_manifest(self.plan, self.motion)
