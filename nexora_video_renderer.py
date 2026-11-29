@@ -14,6 +14,7 @@ from pathlib import Path
 
 import imageio_ffmpeg
 from nexora_audio import create_ambient_track
+from nexora_speech_engine import synthesize_narration
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -148,7 +149,7 @@ def _apply_scene_fade(image: Image.Image, frame_index: int, frames_in_scene: int
 
 
 def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
-                           style: str = "cosmic") -> dict:
+                           style: str = "cosmic", narration_text: str | None = None) -> dict:
     """Render a small MP4 motion-graphics video using a selected visual style."""
     if style not in VISUAL_STYLES:
         raise ValueError("Style visuel inconnu. Choisis cosmic, neon, sunset ou minimal.")
@@ -189,18 +190,32 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     destination.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     audio_path = destination.with_suffix(".audio.wav")
+    voice_path = destination.with_suffix(".voice.wav")
     audio_info = create_ambient_track(audio_path, total_duration, style=style)
+    speech_info = {"speech_status": "not_requested", "engine": None, "file": None,
+                   "note": "Aucune narration vocale demandée."}
+    if narration_text is not None:
+        speech_info = synthesize_narration(narration_text, voice_path)
     command = [
         ffmpeg, "-y", "-loglevel", "error",
         "-f", "rawvideo", "-vcodec", "rawvideo",
         "-s", f"{WIDTH}x{HEIGHT}", "-pix_fmt", "rgb24",
         "-r", str(FPS), "-i", "-", "-i", str(audio_path),
-        "-map", "0:v:0", "-map", "1:a:0",
+    ]
+    if speech_info["speech_status"] == "completed":
+        command.extend([
+            "-i", str(voice_path),
+            "-filter_complex", "[1:a]volume=0.32[bg];[2:a]volume=1.0[voice];[bg][voice]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "-map", "0:v:0", "-map", "[aout]",
+        ])
+    else:
+        command.extend(["-map", "0:v:0", "-map", "1:a:0"])
+    command.extend([
         "-c:v", VIDEO_CODEC, "-preset", "ultrafast",
         "-c:a", "aac", "-b:a", "96k", "-shortest",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart",
         str(destination)
-    ]
+    ])
 
     process = subprocess.Popen(command, stdin=subprocess.PIPE,
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -228,9 +243,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         process.wait()
         destination.unlink(missing_ok=True)
         audio_path.unlink(missing_ok=True)
+        voice_path.unlink(missing_ok=True)
         raise
     finally:
         audio_path.unlink(missing_ok=True)
+        voice_path.unlink(missing_ok=True)
 
     if not destination.exists() or destination.stat().st_size == 0:
         raise RuntimeError("Le fichier vidéo n'a pas été créé correctement.")
@@ -244,6 +261,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "transition": "fade_to_black",
         "transition_frames": TRANSITION_FRAMES,
         "audio": audio_info,
+        "speech": speech_info,
         "file": destination.name,
         "width": WIDTH,
         "height": HEIGHT,
