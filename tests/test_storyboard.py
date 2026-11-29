@@ -8,6 +8,7 @@ from nexora_brain import analyze_idea
 from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_story_generator import generate_story
 from nexora_memory_engine import create_story_memory, apply_story_memory
+from nexora_world_engine import build_world, apply_world_to_scenes
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -498,6 +499,41 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(len(result), 2)
         self.assertEqual(result[0]["continuity_memory"], result[1]["continuity_memory"])
         self.assertNotIn("continuity_memory", scenes[0])
+
+    def test_world_engine_builds_environment_blueprint_from_prompt(self):
+        prompt = "Un robot traverse une ville lumineuse la nuit."
+        analysis = analyze_prompt(prompt)
+        memory = create_story_memory(prompt, analysis)
+        world = build_world(prompt, analysis, memory)
+        self.assertEqual(world["module"], "NEXORA WORLD ENGINE")
+        self.assertEqual(world["environment"], "city")
+        self.assertEqual(world["environment_label"], "Ville")
+        self.assertGreaterEqual(len(world["background_layers"]), 3)
+        self.assertEqual(world["capability"], "2d_environment_blueprint_only")
+
+    def test_world_engine_reuses_same_world_across_scenes(self):
+        prompt = "Une exploratrice découvre une forêt mystérieuse avec une carte."
+        analysis = analyze_prompt(prompt)
+        memory = create_story_memory(prompt, analysis)
+        world = build_world(prompt, analysis, memory)
+        scenes = [{"title": "Départ"}, {"title": "Découverte"}]
+        result = apply_world_to_scenes(scenes, world)
+        self.assertEqual(result[0]["world_design"], result[1]["world_design"])
+        self.assertEqual(result[0]["world_design"]["world_id"], world["world_id"])
+        self.assertNotIn("world_design", scenes[0])
+
+    def test_world_engine_is_deterministic_and_validates_inputs(self):
+        prompt = "Un bateau avance sur l'océan."
+        analysis = analyze_prompt(prompt)
+        self.assertEqual(build_world(prompt, analysis), build_world(prompt, analysis))
+        with self.assertRaises(TypeError):
+            build_world(None)
+        with self.assertRaises(ValueError):
+            build_world("   ")
+        with self.assertRaises(TypeError):
+            build_world("Une histoire.", [])
+        with self.assertRaises(ValueError):
+            apply_world_to_scenes([], {})
 
     def test_memory_engine_validates_inputs(self):
         with self.assertRaises(TypeError):
