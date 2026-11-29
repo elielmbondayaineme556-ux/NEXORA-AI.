@@ -301,13 +301,13 @@ def render_video():
         filename = f"nexora_{uuid4().hex}.mp4"
         VIDEO_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         output_path = VIDEO_OUTPUT_DIR / filename
-        narration_text = None
+        narration_segments = None
         if data.get("include_voice") is True:
             narration = create_narration_script(plan["scenes"])
-            narration_text = narration["full_text"]
+            narration_segments = narration["narration"]
         video = render_manifest_to_mp4(
             manifest, output_path, style=data.get("style", "cosmic"),
-            narration_text=narration_text
+            narration_segments=narration_segments
         )
         return jsonify({
             "project": "NEXORA AI",
