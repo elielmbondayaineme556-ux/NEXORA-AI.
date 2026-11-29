@@ -464,7 +464,7 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(story, generate_story("Un robot traverse une ville.", analyze_prompt("Un robot traverse une ville."), 3))
 
     def test_story_generator_supports_two_to_five_scenes(self):
-        for count in range(2, 6):
+        for count in range(1, 6):
             self.assertEqual(len(generate_story("Une histoire simple.", scene_count=count)["scenes"]), count)
         with self.assertRaises(ValueError):
             generate_story("Une histoire simple.", scene_count=6)
