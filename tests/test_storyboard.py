@@ -13,7 +13,7 @@ from nexora_video_core import evaluate_video_route, list_video_routes
 from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade
 from nexora_audio import create_ambient_track
 from nexora_voice import create_narration_script
-from nexora_speech_engine import get_speech_engine_status
+from nexora_speech_engine import get_speech_engine_status, synthesize_narration
 from unittest.mock import patch
 
 
@@ -193,6 +193,20 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(status["state"], "available")
         self.assertEqual(status["engine"], "espeak-ng")
         self.assertTrue(status["can_synthesize_speech"])
+
+    def test_speech_synthesis_returns_unavailable_without_engine(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("nexora_speech_engine.shutil.which", return_value=None):
+                result = synthesize_narration("Bonjour, bienvenue.", Path(directory) / "voice.wav")
+        self.assertEqual(result["speech_status"], "unavailable")
+        self.assertIsNone(result["file"])
+
+    def test_speech_synthesis_validates_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                synthesize_narration("   ", Path(directory) / "voice.wav")
+            with self.assertRaises(TypeError):
+                synthesize_narration(None, Path(directory) / "voice.wav")
 
     def test_video_renderer_supports_visual_styles(self):
         manifest = create_render_manifest(self.plan, self.motion)
