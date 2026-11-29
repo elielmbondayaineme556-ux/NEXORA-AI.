@@ -42,7 +42,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V0.4 — prépare un storyboard et évalue les futures options vidéo.</p>
+    <p class="muted">Prototype V0.5 — crée une première vidéo MP4 avec le moteur graphique NEXORA.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -216,7 +216,12 @@ def health():
         "status": "ok",
         "project": "NEXORA AI",
         "version": "0.5",
-        "engine": get_engine_status()
+        "engine": get_engine_status(),
+        "local_renderer": {
+            "name": "NEXORA VIDEO CORE",
+            "can_render_video": True,
+            "type": "procedural_motion_graphics"
+        }
     })
 
 
