@@ -2,9 +2,19 @@ import unittest
 
 from nexora_brain import analyze_idea
 from nexora_scene import create_scene_plan
+from nexora_motion import create_motion_plan
+from nexora_render import create_render_manifest
 
 
 class NexoraStoryboardTests(unittest.TestCase):
+    def setUp(self):
+        concept = analyze_idea(
+            "Une exploratrice arrive sur une planète inconnue. "
+            "Elle découvre une cité lumineuse au loin."
+        )
+        self.plan = create_scene_plan(concept)
+        self.motion = create_motion_plan(self.plan["scenes"])
+
     def test_rejects_empty_or_too_short_idea(self):
         with self.assertRaises(ValueError):
             analyze_idea("   ")
@@ -14,15 +24,33 @@ class NexoraStoryboardTests(unittest.TestCase):
             analyze_idea(None)
 
     def test_builds_scene_plan_from_two_story_beats(self):
-        concept = analyze_idea(
-            "Une exploratrice arrive sur une planète inconnue. "
-            "Elle découvre une cité lumineuse au loin."
-        )
-        plan = create_scene_plan(concept)
-        self.assertEqual(plan["scene_count"], 2)
-        self.assertEqual(len(plan["scenes"]), 2)
-        self.assertEqual(plan["status"], "storyboard_only")
-        self.assertGreater(plan["total_duration_seconds"], 0)
+        self.assertEqual(self.plan["scene_count"], 2)
+        self.assertEqual(len(self.plan["scenes"]), 2)
+        self.assertEqual(self.plan["status"], "storyboard_only")
+        self.assertGreater(self.plan["total_duration_seconds"], 0)
+
+    def test_builds_motion_plan_for_each_scene(self):
+        self.assertEqual(len(self.motion), len(self.plan["scenes"]))
+        self.assertEqual(self.motion[0]["scene"], 1)
+        self.assertTrue(self.motion[0]["camera_motion"])
+
+    def test_builds_chronological_render_manifest(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        self.assertEqual(manifest["render_status"], "not_rendered")
+        self.assertEqual(manifest["scene_count"], 2)
+        self.assertEqual(manifest["timeline"][0]["start_seconds"], 0)
+        self.assertEqual(manifest["timeline"][0]["end_seconds"], 5)
+        self.assertEqual(manifest["timeline"][1]["start_seconds"], 5)
+        self.assertEqual(manifest["duration_seconds"], 10)
+        self.assertIsNone(manifest["output"]["file"])
+
+    def test_rejects_motion_count_mismatch(self):
+        with self.assertRaises(ValueError):
+            create_render_manifest(self.plan, self.motion[:1])
+
+    def test_rejects_unsupported_output_format(self):
+        with self.assertRaises(ValueError):
+            create_render_manifest(self.plan, self.motion, output_format="avi")
 
 
 if __name__ == "__main__":
