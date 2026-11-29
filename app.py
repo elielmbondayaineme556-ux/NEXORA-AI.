@@ -148,6 +148,22 @@ HTML = """
         summary.className = "meta";
         summary.textContent = data.plan.scene_count + " scènes · " + data.plan.total_duration_seconds + " secondes";
         output.appendChild(summary);
+
+        const intelligenceTitle = document.createElement("h3");
+        intelligenceTitle.textContent = "NEXORA PROMPT INTELLIGENCE — analyse";
+        output.appendChild(intelligenceTitle);
+        const intelligenceInfo = document.createElement("p");
+        intelligenceInfo.className = "meta";
+        const intelligence = data.prompt_intelligence;
+        intelligenceInfo.textContent = [
+          "Sujets : " + (intelligence.subjects.join(", ") || "non détectés"),
+          "Environnements : " + (intelligence.environments.join(", ") || "non détectés"),
+          "Actions : " + (intelligence.actions.join(", ") || "non détectées"),
+          "Ambiances : " + (intelligence.moods.join(", ") || "non détectées"),
+          "Styles : " + (intelligence.visual_styles.join(", ") || "non détectés")
+        ].join(" · ");
+        output.appendChild(intelligenceInfo);
+
         data.plan.scenes.forEach((scene) => {
           const card = document.createElement("article");
           card.className = "scene";
