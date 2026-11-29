@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V0.5 — premier moteur vidéo original
+## Version actuelle : V0.6 — aperçu vidéo et test d'encodage
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -35,7 +35,7 @@ python app.py
 
 Ouvre ensuite l'onglet **Ports**, puis le lien associé au port **5000**. Écris une idée puis utilise **Créer une vidéo animée test**.
 
-Les vidéos créées sont enregistrées dans `generated_videos/` et sont accessibles par le lien renvoyé par l'application.
+Les vidéos créées sont enregistrées dans `generated_videos/`, peuvent être prévisualisées directement dans la page et sont accessibles par le lien de téléchargement.
 
 ## Vérifier le prototype
 
@@ -47,7 +47,7 @@ python -m unittest discover -s tests
 - `GET /api/video-core` : options techniques évaluées.
 - `POST /api/generate` : storyboard, mouvements et manifeste.
 - `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE.
-- `GET /videos/<nom-du-fichier>` : récupère un MP4 créé.
+- `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.\n\nLe test automatisé inclut maintenant un rendu MP4 court de bout en bout afin de vérifier qu'un vrai fichier est encodé.
 
 ## Prochain objectif
 
