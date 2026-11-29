@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, render_template_string, request
 from nexora_brain import analyze_idea
 from nexora_scene import create_scene_plan
+from nexora_motion import create_motion_plan
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -122,7 +123,8 @@ def generate():
             "project": "NEXORA AI",
             "version": "0.1",
             "type": "rule_based_prototype",
-            "plan": create_scene_plan(concept)
+            "plan": create_scene_plan(concept),
+            "motion": create_motion_plan(create_scene_plan(concept)["scenes"])
         })
     except (TypeError, ValueError) as error:
         return jsonify({"error": str(error)}), 400
