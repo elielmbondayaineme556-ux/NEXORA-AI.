@@ -308,6 +308,22 @@ class NexoraStoryboardTests(unittest.TestCase):
                        expression="happy")
         self.assertIsNotNone(image.getbbox())
 
+    def test_character_engine_selects_deterministic_scene_poses(self):
+        from nexora_character_engine import get_scene_pose
+        self.assertEqual(get_scene_pose({"story_beat": "Elle avance vers la cité."}), "walking")
+        self.assertEqual(get_scene_pose({"story_beat": "Elle montre une étoile."}), "pointing")
+        self.assertEqual(get_scene_pose({"story_beat": "Ils célèbrent leur victoire."}), "celebrating")
+        self.assertEqual(get_scene_pose({"story_beat": "Elle attend calmement."}), "standing")
+        self.assertEqual(get_scene_pose({"story_beat": "Elle avance."}),
+                         get_scene_pose({"story_beat": "Elle avance."}))
+
+    def test_character_engine_rejects_unknown_pose(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice."}])
+        image = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            draw_character(ImageDraw.Draw(image, "RGBA"), profile, 70, 70, pose="flying")
+
     def test_character_engine_rejects_empty_scene_list(self):
         from nexora_character_engine import create_character_profile
         with self.assertRaises(ValueError):
