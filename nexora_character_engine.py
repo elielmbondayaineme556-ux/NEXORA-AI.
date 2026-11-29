@@ -74,7 +74,8 @@ def get_scene_expression(scene: dict) -> str:
 
 def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    scale: float = 1.0, progress: float = 0.0,
-                   expression: str = "neutral", pose: str = "standing") -> None:
+                   expression: str = "neutral", pose: str = "standing",
+                   interaction: dict | None = None) -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -86,6 +87,11 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         raise ValueError("Expression de personnage inconnue.")
     if pose not in {"standing", "walking", "pointing", "celebrating"}:
         raise ValueError("Pose de personnage inconnue.")
+    if interaction is not None:
+        if not isinstance(interaction, dict) or interaction.get("action") not in {
+            "hold", "show", "inspect", "touch"
+        } or not isinstance(interaction.get("name"), str):
+            raise ValueError("Interaction de personnage invalide.")
     suit, accent = tuple(profile["suit_color"]), tuple(profile["accent_color"])
     phase = (progress % 1.0) * math.tau * 2
     bob_amount = 3.0 if pose == "walking" else 1.5
@@ -155,15 +161,44 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         lift = 3.0 * scale * math.sin(phase)
         left_hand = (x - 30*scale, y - 42*scale - lift)
         right_hand = (x + 30*scale, y - 42*scale - lift)
-    elif pose == "pointing":
+    elif pose == "pointing" or interaction is not None:
         left_hand = (x - 25*scale, y - 2*scale + arm_swing * 0.35)
-        right_hand = (x + 34*scale, y - 27*scale)
+        right_hand = (x + 36*scale, y - 27*scale)
     else:
         swing = arm_swing if pose == "walking" else 0.0
         left_hand = (x - 25*scale, y - 2*scale - swing)
         right_hand = (x + 25*scale, y - 2*scale + swing)
     draw.line((x - 14*scale, y - 18*scale, *left_hand), fill=accent + (255,), width=limb)
     draw.line((x + 14*scale, y - 18*scale, *right_hand), fill=accent + (255,), width=limb)
+    if interaction is not None:
+        px, py = x + 44*scale, y - 34*scale
+        name = interaction["name"].lower()
+        if any(word in name for word in ("carte", "livre", "carnet")):
+            draw.rectangle((px - 9*scale, py - 7*scale, px + 9*scale, py + 7*scale),
+                           fill=(205, 177, 125, 255), outline=accent + (255,))
+            draw.line((px, py - 5*scale, px, py + 5*scale),
+                      fill=(80, 58, 42, 255), width=max(1, int(scale)))
+        elif any(word in name for word in ("cristal", "gemme")):
+            draw.polygon([(px, py - 10*scale), (px + 7*scale, py),
+                          (px, py + 10*scale), (px - 7*scale, py)],
+                         fill=accent + (255,), outline=(245, 248, 255, 255))
+        elif any(word in name for word in ("cle", "clé")):
+            draw.ellipse((px - 6*scale, py - 6*scale, px + 6*scale, py + 6*scale),
+                         outline=(235, 210, 135, 255), width=max(2, int(3*scale)))
+            draw.line((px + 5*scale, py, px + 14*scale, py),
+                      fill=(235, 210, 135, 255), width=max(2, int(3*scale)))
+        elif "fleur" in name:
+            draw.ellipse((px - 5*scale, py - 9*scale, px + 5*scale, py + 1*scale),
+                         fill=(238, 140, 175, 255))
+            draw.ellipse((px - 9*scale, py - 4*scale, px + 1*scale, py + 6*scale),
+                         fill=(238, 140, 175, 255))
+            draw.ellipse((px + 1*scale, py - 4*scale, px + 9*scale, py + 6*scale),
+                         fill=(238, 140, 175, 255))
+            draw.ellipse((px - 3*scale, py - 3*scale, px + 3*scale, py + 3*scale),
+                         fill=(255, 220, 120, 255))
+        else:
+            draw.ellipse((px - 7*scale, py - 7*scale, px + 7*scale, py + 7*scale),
+                         fill=accent + (255,), outline=(245, 248, 255, 255))
     for hand_x, hand_y in (left_hand, right_hand):
         draw.ellipse((hand_x - 3*scale, hand_y - 3*scale,
                       hand_x + 3*scale, hand_y + 3*scale), fill=accent + (255,))
@@ -184,3 +219,41 @@ def get_scene_pose(scene: dict) -> str:
         if any(word in text for word in words):
             return pose
     return "standing"
+
+
+def get_scene_interaction(scene: dict) -> dict | None:
+    """Plan a deterministic character/prop interaction from explicit scene cues."""
+    if not isinstance(scene, dict):
+        raise TypeError("La scène doit être un objet.")
+    text = " ".join(str(scene.get(key, "")) for key in
+                    ("title", "story_beat", "visual_prompt", "visual_direction")).lower()
+    action_cues = (
+        ("hold", ("tient", "porte", "saisit", "garde dans ses mains", "prend")),
+        ("show", ("montre", "présente", "presente", "brandit")),
+        ("inspect", ("regarde", "observe", "examine", "contemple")),
+        ("touch", ("touche", "effleure")),
+    )
+    action = next((name for name, cues in action_cues
+                   if any(cue in text for cue in cues)), None)
+    if action is None:
+        return None
+    references = scene.get("asset_refs", [])
+    if not isinstance(references, list):
+        return None
+    object_cues = {
+        "carte": ("carte", "map"), "livre": ("livre", "book"),
+        "carnet": ("carnet", "notebook"), "cristal": ("cristal", "gemme", "crystal"),
+        "clé": ("clé", "cle", "key"), "fleur": ("fleur", "flower"),
+        "lampe": ("lampe", "lumière", "lumiere", "light"),
+    }
+    for asset in references:
+        if not isinstance(asset, dict) or asset.get("category") != "prop":
+            continue
+        asset_id, name = asset.get("asset_id"), asset.get("name")
+        if not isinstance(asset_id, str) or not isinstance(name, str):
+            continue
+        label = name.lower()
+        if any(cue in text for cue in object_cues.get(label, (label,))):
+            return {"action": action, "asset_id": asset_id, "name": name,
+                    "side": "right", "module": "NEXORA CHARACTER INTERACTION"}
+    return None
