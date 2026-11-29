@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, render_template_string, request, send_from_directory
 from nexora_brain import analyze_idea
+from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -45,7 +46,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V1.9 — Director Engine : coordination du rythme, de la caméra et des transitions.</p>
+    <p class="muted">Prototype V2.0 — Prompt Intelligence : analyse structurée des descriptions et préparation des scènes.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -266,16 +267,20 @@ def generate():
         return jsonify({"error": "Envoie une requête JSON valide."}), 400
 
     try:
-        concept = analyze_idea(data.get("idea", ""))
+        idea = data.get("idea", "")
+        concept = analyze_idea(idea)
+        prompt_analysis = analyze_prompt(idea)
         plan = create_scene_plan(concept)
+        plan["scenes"] = enrich_scenes(plan["scenes"], prompt_analysis)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
         engine_job = prepare_engine_job(render_manifest)
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "1.8",
+            "version": "2.0",
             "type": "original_procedural_video_renderer",
+            "prompt_intelligence": prompt_analysis,
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
