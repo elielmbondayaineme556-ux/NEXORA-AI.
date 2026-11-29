@@ -253,7 +253,9 @@ def get_scene_interaction(scene: dict) -> dict | None:
         if not isinstance(asset_id, str) or not isinstance(name, str):
             continue
         label = name.lower()
-        if any(cue in text for cue in object_cues.get(label, (label,))):
+        cues = next((values for key, values in object_cues.items()
+                     if key in label or label in key), (label,))
+        if any(cue in text for cue in cues):
             return {"action": action, "asset_id": asset_id, "name": name,
                     "side": "right", "module": "NEXORA CHARACTER INTERACTION"}
     return None
