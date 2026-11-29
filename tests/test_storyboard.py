@@ -5,6 +5,7 @@ import wave
 from pathlib import Path
 
 from nexora_brain import analyze_idea
+from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
