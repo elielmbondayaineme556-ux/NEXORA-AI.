@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V1.6 — Character Studio
+## Version actuelle : V1.9 — Director Engine
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -10,7 +10,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA BRAIN** : normalise et analyse le texte, puis repère les éléments narratifs.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
-- **NEXORA CAMERA ENGINE** : convertit ces indications en zooms, panoramiques et travellings légers, avec interpolation fluide et cadrage constant.
+- **NEXORA DIRECTOR ENGINE** : coordonne le rythme des scènes, les mouvements de caméra, les transitions et les expressions des personnages avec un plan de production déterministe.\n- **NEXORA CAMERA ENGINE** : convertit ces indications en zooms, panoramiques et travellings légers, avec interpolation fluide et cadrage constant.
 - **NEXORA TRANSITION ENGINE** : assemble les scènes avec fondus enchaînés, fondus, balayages et glissements.
 - **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste chronologique.
 - **NEXORA ENGINE** : valide et prépare les tâches de rendu.
@@ -71,7 +71,7 @@ python -m unittest discover -s tests
 - `POST /api/voice-script` : prépare le texte de narration sans produire encore de fichier vocal.
 - `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.
 
-Les tests automatisés couvrent le rendu MP4, les transitions, les styles visuels, la création audio WAV, les scripts vocaux et le placement des segments de narration sur la chronologie.
+Les tests automatisés couvrent la planification du réalisateur, le rendu MP4, les transitions, les styles visuels, la création audio WAV, les scripts vocaux et le placement des segments de narration sur la chronologie.
 
 ## Prochain objectif
 
