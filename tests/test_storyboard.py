@@ -1,5 +1,5 @@
 import unittest
-from PIL import Image
+from PIL import Image, ImageDraw
 import tempfile
 import wave
 from pathlib import Path
@@ -256,6 +256,30 @@ class NexoraStoryboardTests(unittest.TestCase):
                         "end_seconds": 3, "text": "Trop tard."
                     }]
                 )
+
+    def test_character_engine_keeps_profile_consistent_across_scenes(self):
+        from nexora_character_engine import create_character_profile
+        scenes = [
+            {"title": "Introduction", "story_beat": "Une exploratrice arrive."},
+            {"title": "Découverte", "story_beat": "L'exploratrice avance vers la cité."},
+        ]
+        profile = create_character_profile(scenes)
+        self.assertEqual(profile["archetype"], "explorer")
+        self.assertEqual(profile["consistency"], "same_profile_all_scenes")
+        self.assertEqual(profile, create_character_profile(scenes))
+
+    def test_character_engine_detects_robot_and_draws_character(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        robot = create_character_profile([{"story_beat": "Un robot accompagne l'équipe."}])
+        self.assertEqual(robot["archetype"], "robot")
+        image = Image.new("RGBA", (120, 120), (0, 0, 0, 0))
+        draw_character(ImageDraw.Draw(image, "RGBA"), robot, 60, 65)
+        self.assertIsNotNone(image.getbbox())
+
+    def test_character_engine_rejects_empty_scene_list(self):
+        from nexora_character_engine import create_character_profile
+        with self.assertRaises(ValueError):
+            create_character_profile([])
 
     def test_video_renderer_detects_scene_environment_themes(self):
         from nexora_video_renderer import _scene_theme
