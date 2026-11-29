@@ -7,6 +7,7 @@ from pathlib import Path
 from nexora_brain import analyze_idea
 from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_story_generator import generate_story
+from nexora_memory_engine import create_story_memory, apply_story_memory
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -478,6 +479,37 @@ class NexoraStoryboardTests(unittest.TestCase):
             generate_story("Une histoire.", scene_count="3")
         with self.assertRaises(TypeError):
             generate_story("Une histoire.", prompt_analysis=[])
+
+
+    def test_memory_engine_tracks_explicit_world_details(self):
+        analysis = {"subjects": ["robot"], "environments": ["city", "space"], "moods": ["mysterious"]}
+        memory = create_story_memory("Un robot trouve une carte et un cristal dans la ville.", analysis)
+        world = memory["world_bible"]
+        self.assertEqual(world["main_subjects"], ["robot"])
+        self.assertEqual(world["primary_environment"], "city")
+        self.assertEqual(world["persistent_objects"], ["carte", "cristal"])
+        self.assertEqual(memory["memory_policy"], "explicit_prompt_cues_only")
+
+    def test_memory_engine_applies_same_ledger_to_every_scene(self):
+        scenes = [{"title": "Départ"}, {"title": "Découverte"}]
+        memory = create_story_memory("Une exploratrice garde un carnet dans la forêt.",
+                                     {"subjects": ["explorer"], "environments": ["nature"]})
+        result = apply_story_memory(scenes, memory)
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["continuity_memory"], result[1]["continuity_memory"])
+        self.assertNotIn("continuity_memory", scenes[0])
+
+    def test_memory_engine_validates_inputs(self):
+        with self.assertRaises(TypeError):
+            create_story_memory(None)
+        with self.assertRaises(ValueError):
+            create_story_memory("   ")
+        with self.assertRaises(TypeError):
+            create_story_memory("Une histoire.", [])
+        with self.assertRaises(ValueError):
+            apply_story_memory([], {})
+        with self.assertRaises(TypeError):
+            apply_story_memory([None], {})
 
 if __name__ == "__main__":
     unittest.main()
