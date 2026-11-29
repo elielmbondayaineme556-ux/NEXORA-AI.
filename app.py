@@ -45,7 +45,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V1.8 — Transition Engine : fondus, balayages et glissements.</p>
+    <p class="muted">Prototype V1.9 — Director Engine : coordination du rythme, de la caméra et des transitions.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -236,7 +236,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "1.8",
+        "version": "1.9",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
