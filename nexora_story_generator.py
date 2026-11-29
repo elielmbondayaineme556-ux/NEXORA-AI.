@@ -5,6 +5,9 @@ from __future__ import annotations
 MAX_PROMPT_LENGTH = 4000
 
 _ARCS = {
+    1: [
+        ("opening", "Scène unique", "Présenter l’idée principale dans une image complète."),
+    ],
     2: [
         ("opening", "Mise en place", "Présenter le sujet et le point de départ."),
         ("resolution", "Aboutissement", "Montrer le résultat ou une image de conclusion."),
@@ -43,7 +46,7 @@ def generate_story(prompt: str, prompt_analysis: dict | None = None,
     if isinstance(scene_count, bool) or not isinstance(scene_count, int):
         raise TypeError("Le nombre de scènes doit être un entier.")
     if scene_count not in _ARCS:
-        raise ValueError("Le générateur accepte de 2 à 5 scènes.")
+        raise ValueError("Le générateur accepte de 1 à 5 scènes.")
     if prompt_analysis is not None and not isinstance(prompt_analysis, dict):
         raise TypeError("L'analyse du prompt doit être un objet.")
 
