@@ -372,7 +372,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "2.5",
+            "version": "2.6",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
@@ -422,7 +422,7 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "2.5",
+            "version": "2.6",
             "world": world_blueprint,
             "assets": asset_catalog,
             "video": video,
