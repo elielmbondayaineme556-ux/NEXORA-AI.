@@ -4,6 +4,7 @@ from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
+from nexora_video_core import evaluate_video_route
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -37,7 +38,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V0.3 — prépare un storyboard et une tâche pour un futur moteur vidéo.</p>
+    <p class="muted">Prototype V0.4 — prépare un storyboard et évalue les futures options vidéo.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -151,9 +152,15 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "0.3",
+        "version": "0.4",
         "engine": get_engine_status()
     })
+
+
+@app.get("/api/video-core")
+def video_core():
+    """Return route evaluation only; never starts a paid generation."""
+    return jsonify(evaluate_video_route(device_ram_gb=2, budget_usd=0))
 
 
 @app.post("/api/generate")
