@@ -3,6 +3,7 @@ from nexora_brain import analyze_idea
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
+from nexora_engine import get_engine_status, prepare_engine_job
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -112,6 +113,21 @@ HTML = """
         renderNote.className = "meta";
         renderNote.textContent = data.render_manifest.note;
         output.appendChild(renderNote);
+
+        const engineTitle = document.createElement("h3");
+        engineTitle.textContent = "NEXORA ENGINE — état du moteur";
+        output.appendChild(engineTitle);
+        const engineInfo = document.createElement("p");
+        engineInfo.className = "meta";
+        engineInfo.textContent =
+          "État : " + data.engine_job.engine.state +
+          " · Fournisseur : non connecté" +
+          " · Tâche : " + data.engine_job.job_status;
+        output.appendChild(engineInfo);
+        const engineNote = document.createElement("p");
+        engineNote.className = "meta";
+        engineNote.textContent = data.engine_job.message;
+        output.appendChild(engineNote);
       } catch (error) {
         output.textContent = error.message;
         output.className = "error";
@@ -132,7 +148,12 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "ok", "project": "NEXORA AI", "version": "0.1"})
+    return jsonify({
+        "status": "ok",
+        "project": "NEXORA AI",
+        "version": "0.2",
+        "engine": get_engine_status()
+    })
 
 
 @app.post("/api/generate")
@@ -146,13 +167,15 @@ def generate():
         plan = create_scene_plan(concept)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
+        engine_job = prepare_engine_job(render_manifest)
         return jsonify({
             "project": "NEXORA AI",
             "version": "0.1",
             "type": "rule_based_prototype",
             "plan": plan,
             "motion": motion,
-            "render_manifest": render_manifest
+            "render_manifest": render_manifest,
+            "engine_job": engine_job
         })
     except (TypeError, ValueError) as error:
         return jsonify({"error": str(error)}), 400
