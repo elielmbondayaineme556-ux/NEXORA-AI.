@@ -274,7 +274,7 @@ def render_video():
             "video": video,
             "video_url": f"/videos/{filename}"
         })
-    except (TypeError, ValueError, RuntimeError) as error:
+    except (TypeError, ValueError, RuntimeError, OSError) as error:
         return jsonify({"error": str(error)}), 400
 
 
