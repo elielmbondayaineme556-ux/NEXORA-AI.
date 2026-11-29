@@ -255,7 +255,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if character_profile is not None:
         draw_character(draw, character_profile, 145, 160, scale=1.0, progress=progress,
                       expression=emotion_plan["emotion"],
-                      pose=emotion_plan["pose"], interaction=interaction)
+                      pose=emotion_plan["pose"], interaction=interaction,
+                      gesture=emotion_plan["gesture"])
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     center_x = int(500 - progress * 210)
@@ -514,7 +515,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "expressions": sorted({get_scene_emotion_plan(scene)["emotion"] for scene in timeline}),
             "emotion_plans": [
                 {"scene": index + 1, "emotion": plan["emotion"],
-                 "pose": plan["pose"], "gesture": plan["gesture"]}
+                 "pose": plan["pose"], "gesture": plan["gesture"],
+                 "gesture_module": "NEXORA CHARACTER GESTURE ENGINE"}
                 for index, scene in enumerate(timeline)
                 if (plan := get_scene_emotion_plan(scene)) is not None
             ],
@@ -524,6 +526,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 if (plan := get_scene_emotion_plan(scene))["interaction"] is not None
             ],
             "emotion_module": "NEXORA CHARACTER EMOTION ENGINE",
+            "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
             "interaction_module": "NEXORA CHARACTER INTERACTION",
         },
         "director": director_plan,
