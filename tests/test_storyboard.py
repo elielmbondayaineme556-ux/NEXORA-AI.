@@ -14,7 +14,7 @@ from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
 from nexora_video_core import evaluate_video_route, list_video_routes
-from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade
+from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade, _scene_theme
 from nexora_audio import create_ambient_track
 from nexora_voice import create_narration_script
 from nexora_speech_engine import get_speech_engine_status, synthesize_narration
