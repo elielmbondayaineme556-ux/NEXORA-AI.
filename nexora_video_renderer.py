@@ -17,7 +17,8 @@ from nexora_audio import create_ambient_track
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
-                                      get_scene_interaction, get_scene_emotion_plan,\n                                      get_scene_interaction_plan)
+                                      get_scene_interaction, get_scene_emotion_plan,
+                                      get_scene_interaction_plan)
 from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from nexora_director_engine import create_director_plan, validate_director_plan
