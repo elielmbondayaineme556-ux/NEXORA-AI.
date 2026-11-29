@@ -378,5 +378,35 @@ class NexoraStoryboardTests(unittest.TestCase):
             self.assertEqual(frame.mode, "RGB")
 
 
+    def test_transition_engine_normalizes_transition_names(self):
+        from nexora_transition_engine import normalize_transition
+        self.assertEqual(normalize_transition("fondu"), "crossfade")
+        self.assertEqual(normalize_transition("glissement_gauche"), "slide_left")
+        self.assertEqual(normalize_transition("unsupported"), "crossfade")
+
+    def test_transition_engine_blends_and_preserves_dimensions(self):
+        from nexora_transition_engine import apply_transition
+        previous = Image.new("RGB", (20, 10), (0, 0, 0))
+        current = Image.new("RGB", (20, 10), (255, 255, 255))
+        for kind in ("crossfade", "fade", "wipe_left", "wipe_right", "slide_left", "slide_right", "cut"):
+            result = apply_transition(previous, current, kind, 0.5)
+            self.assertEqual(result.size, (20, 10))
+            self.assertEqual(result.mode, "RGB")
+        self.assertEqual(apply_transition(previous, current, "crossfade", 0).getpixel((0, 0)), (0, 0, 0))
+        self.assertEqual(apply_transition(previous, current, "crossfade", 1).getpixel((0, 0)), (255, 255, 255))
+
+    def test_transition_engine_rejects_incompatible_frames(self):
+        from nexora_transition_engine import apply_transition
+        previous = Image.new("RGB", (20, 10), (0, 0, 0))
+        current = Image.new("RGB", (10, 10), (255, 255, 255))
+        with self.assertRaises(ValueError):
+            apply_transition(previous, current, "crossfade", 0.5)
+
+    def test_transition_engine_fades_final_frame_to_black(self):
+        from nexora_transition_engine import apply_fade_out
+        image = Image.new("RGB", (4, 4), (255, 255, 255))
+        faded = apply_fade_out(image, 11, 12, 3)
+        self.assertLess(faded.getpixel((0, 0))[0], 255)
+
 if __name__ == "__main__":
     unittest.main()
