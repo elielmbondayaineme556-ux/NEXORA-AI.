@@ -257,6 +257,25 @@ class NexoraStoryboardTests(unittest.TestCase):
                     }]
                 )
 
+    def test_video_renderer_detects_scene_environment_themes(self):
+        from nexora_video_renderer import _scene_theme
+        self.assertEqual(_scene_theme({"story_beat": "Une planète inconnue apparaît."}), "space")
+        self.assertEqual(_scene_theme({"title": "La ville lumineuse"}), "city")
+        self.assertEqual(_scene_theme({"visual_direction": "Une forêt tropicale"}), "nature")
+        self.assertEqual(_scene_theme({"story_beat": "Les vagues de l'océan"}), "ocean")
+        self.assertEqual(_scene_theme({"title": "Traversée du désert"}), "desert")
+        self.assertEqual(_scene_theme({"title": "Une idée abstraite"}), "abstract")
+
+    def test_video_renderer_draws_multiple_environment_themes(self):
+        scenes = [
+            {"title": "Ville", "story_beat": "Une grande ville"},
+            {"title": "Océan", "story_beat": "Une vague sur la mer"},
+        ]
+        city = _make_frame(scenes[0], 1, 2, 3, 12, style="cosmic")
+        ocean = _make_frame(scenes[1], 2, 2, 3, 12, style="cosmic")
+        self.assertEqual(city.size, (640, 360))
+        self.assertNotEqual(city.tobytes(), ocean.tobytes())
+
     def test_video_renderer_supports_visual_styles(self):
         manifest = create_render_manifest(self.plan, self.motion)
         cosmic = _make_frame(manifest["timeline"][0], 1, 2, 0, 12, style="cosmic")
