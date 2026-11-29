@@ -10,6 +10,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA BRAIN** : normalise et analyse le texte, puis repère les éléments narratifs.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
+- **NEXORA CAMERA ENGINE** : convertit ces indications en zooms, panoramiques et travellings légers, avec interpolation fluide et cadrage constant.
 - **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste chronologique.
 - **NEXORA ENGINE** : valide et prépare les tâches de rendu.
 - **NEXORA AUDIO** : génère une ambiance sonore synthétique originale, adaptée au style visuel, sans utiliser de musique ou d'enregistrement externe.
@@ -26,6 +27,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - Choisir parmi quatre styles graphiques : cosmique, néon, coucher de soleil et minimaliste.
 - Détecter des thèmes simples dans le texte des scènes et dessiner des environnements illustrés : espace, ville, nature, océan ou désert.
 - Ajouter un mouvement de parallaxe léger aux décors pour renforcer la sensation de déplacement.
+- Appliquer des mouvements de caméra calculés : zoom avant/arrière, panoramique gauche/droite et travelling avant/arrière, avec progression adoucie et résolution constante.
 - Créer un personnage 2D simple et conserver son profil visuel d'une scène à l'autre.
 - Personnaliser certaines couleurs de tenue avec des mots-clés (rouge, bleu, vert, orange, violet, noir, rose ou jaune).
 - Ajouter des accessoires simples (sac à dos, chapeau ou antenne) et adapter l'expression du personnage au contenu de chaque scène.
