@@ -18,6 +18,7 @@ from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import create_character_profile, draw_character, get_scene_expression
 from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
+from nexora_director_engine import create_director_plan, validate_director_plan
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -272,6 +273,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     if expected_start != total_duration:
         raise ValueError("La durée totale ne correspond pas à la chronologie.")
 
+    director_plan = create_director_plan(timeline)
+    validate_director_plan(director_plan)
     character_profile = create_character_profile(timeline)
 
     destination = Path(output_path)
@@ -366,13 +369,14 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     try:
         previous_frame = None
         for scene_index, scene in enumerate(timeline, start=1):
+            director_scene = director_plan["sequence"][scene_index - 1]
             duration = scene["end_seconds"] - scene["start_seconds"]
             frame_count = max(1, int(round(duration * FPS)))
             for frame_index in range(frame_count):
                 frame = _make_frame(scene, scene_index, len(timeline),
                                     frame_index, frame_count, style=style,
                                     character_profile=character_profile)
-                camera_motion = scene.get('camera_motion', 'static')
+                camera_motion = director_scene["camera_motion"]
                 camera_transform = get_camera_transform(
                     camera_motion, frame_index / max(frame_count - 1, 1)
                 )
@@ -380,7 +384,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 if scene_index == 1:
                     frame = _apply_scene_fade(frame, frame_index, frame_count)
                 elif frame_index < TRANSITION_FRAMES:
-                    transition_kind = normalize_transition(scene.get('transition', 'crossfade'))
+                    transition_kind = director_scene["transition"]
                     frame = apply_transition(previous_frame, frame, transition_kind,
                                              (frame_index + 1) / TRANSITION_FRAMES)
                 if scene_index == len(timeline):
@@ -428,6 +432,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "accessory": character_profile["accessory"],
             "expressions": sorted({get_scene_expression(scene) for scene in timeline}),
         },
+        "director": director_plan,
         "transition": "scene_specific",
         "transition_types": [normalize_transition(scene.get("transition", "crossfade")) for scene in timeline],
         "transition_frames": TRANSITION_FRAMES,
