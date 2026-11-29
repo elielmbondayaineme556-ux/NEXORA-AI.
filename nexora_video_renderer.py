@@ -15,7 +15,9 @@ from pathlib import Path
 import imageio_ffmpeg
 from nexora_audio import create_ambient_track
 from nexora_speech_engine import synthesize_narration
-from nexora_character_engine import create_character_profile, draw_character, get_scene_expression, get_scene_pose
+from nexora_character_engine import (create_character_profile, draw_character,
+                                      get_scene_expression, get_scene_pose,
+                                      get_scene_interaction)
 from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from nexora_director_engine import create_director_plan, validate_director_plan
@@ -172,7 +174,8 @@ def _draw_scene_environment(draw: ImageDraw.ImageDraw, theme: str,
 
 
 def _draw_catalog_assets(draw: ImageDraw.ImageDraw, scene: dict,
-                         accent: tuple[int, int, int], progress: float) -> list[str]:
+                         accent: tuple[int, int, int], progress: float,
+                         skip_asset_ids: set[str] | None = None) -> list[str]:
     """Draw simple props using typed references supplied by NEXORA ASSET ENGINE."""
     references = scene.get("asset_refs", [])
     if not isinstance(references, list):
@@ -184,6 +187,8 @@ def _draw_catalog_assets(draw: ImageDraw.ImageDraw, scene: dict,
             continue
         asset_id = asset.get("asset_id")
         name = asset.get("name")
+        if isinstance(skip_asset_ids, set) and asset_id in skip_asset_ids:
+            continue
         if not isinstance(asset_id, str) or not isinstance(name, str):
             continue
         label = name.lower()
@@ -240,14 +245,16 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
 
-    # Reusable props are now drawn from typed ASSET ENGINE references.
-    _draw_catalog_assets(draw, scene, accent, progress)
+    # The selected prop is attached to the character hand instead of being duplicated.
+    interaction = get_scene_interaction(scene)
+    skip_ids = {interaction["asset_id"]} if interaction else set()
+    _draw_catalog_assets(draw, scene, accent, progress, skip_asset_ids=skip_ids)
 
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
         draw_character(draw, character_profile, 145, 160, scale=1.0, progress=progress,
                       expression=get_scene_expression(scene),
-                      pose=get_scene_pose(scene))
+                      pose=get_scene_pose(scene), interaction=interaction)
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     center_x = int(500 - progress * 210)
@@ -504,6 +511,12 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "color_name": character_profile["color_name"],
             "accessory": character_profile["accessory"],
             "expressions": sorted({get_scene_expression(scene) for scene in timeline}),
+            "interactions": [
+                {"scene": index + 1, **interaction}
+                for index, scene in enumerate(timeline)
+                if (interaction := get_scene_interaction(scene)) is not None
+            ],
+            "interaction_module": "NEXORA CHARACTER INTERACTION",
         },
         "director": director_plan,
         "transition": "scene_specific",
