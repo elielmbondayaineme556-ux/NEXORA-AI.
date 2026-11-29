@@ -44,7 +44,8 @@ def create_render_manifest(plan: dict, motion_plan: list[dict], output_format: s
             "subject_motion": motion.get("subject_motion", ""),
             "motion_description": motion.get("description", ""),
             "world_design": dict(scene.get("world_design", {})) if isinstance(scene.get("world_design"), dict) else {},
-            "asset_ids": list(scene.get("asset_ids", [])) if isinstance(scene.get("asset_ids"), list) else []
+            "asset_ids": list(scene.get("asset_ids", [])) if isinstance(scene.get("asset_ids"), list) else [],
+            "asset_refs": [dict(asset) for asset in scene.get("asset_refs", []) if isinstance(asset, dict)] if isinstance(scene.get("asset_refs"), list) else []
         })
         cursor = end
 
