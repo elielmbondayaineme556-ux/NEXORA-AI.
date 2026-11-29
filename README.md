@@ -11,6 +11,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
 - **NEXORA CAMERA ENGINE** : convertit ces indications en zooms, panoramiques et travellings légers, avec interpolation fluide et cadrage constant.
+- **NEXORA TRANSITION ENGINE** : assemble les scènes avec fondus enchaînés, fondus, balayages et glissements.
 - **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste chronologique.
 - **NEXORA ENGINE** : valide et prépare les tâches de rendu.
 - **NEXORA AUDIO** : génère une ambiance sonore synthétique originale, adaptée au style visuel, sans utiliser de musique ou d'enregistrement externe.
@@ -31,7 +32,8 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - Créer un personnage 2D simple et conserver son profil visuel d'une scène à l'autre.
 - Personnaliser certaines couleurs de tenue avec des mots-clés (rouge, bleu, vert, orange, violet, noir, rose ou jaune).
 - Ajouter des accessoires simples (sac à dos, chapeau ou antenne) et adapter l'expression du personnage au contenu de chaque scène.
-- Ajouter un fondu au noir au début et à la fin de chaque scène.
+- Ajouter des transitions entre scènes : fondu enchaîné, fondu, balayage gauche/droite et glissement gauche/droite.
+- Appliquer un fondu de sortie en fin de vidéo.
 - Créer une ambiance sonore synthétique douce et l'intégrer à la piste audio du MP4.
 - Adapter les notes de l'ambiance au style visuel choisi.
 - Préparer un script de narration chronométré pour chaque scène.
