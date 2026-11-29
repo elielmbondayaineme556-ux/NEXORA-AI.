@@ -89,6 +89,29 @@ HTML = """
           card.append(title, beat, direction, camera);
           output.appendChild(card);
         });
+
+        const renderTitle = document.createElement("h3");
+        renderTitle.textContent = "NEXORA RENDER — préparation du rendu";
+        output.appendChild(renderTitle);
+        const renderInfo = document.createElement("p");
+        renderInfo.className = "meta";
+        renderInfo.textContent =
+          "Statut : " + data.render_manifest.render_status +
+          " · Durée : " + data.render_manifest.duration_seconds + " secondes" +
+          " · Format prévu : " + data.render_manifest.output.format.toUpperCase();
+        output.appendChild(renderInfo);
+        data.render_manifest.timeline.forEach((item) => {
+          const line = document.createElement("p");
+          line.className = "meta";
+          line.textContent =
+            "Scène " + item.scene + " : " + item.start_seconds + "s → " +
+            item.end_seconds + "s · Caméra : " + item.camera_motion;
+          output.appendChild(line);
+        });
+        const renderNote = document.createElement("p");
+        renderNote.className = "meta";
+        renderNote.textContent = data.render_manifest.note;
+        output.appendChild(renderNote);
       } catch (error) {
         output.textContent = error.message;
         output.className = "error";
