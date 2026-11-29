@@ -353,6 +353,40 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(get_scene_pose({"story_beat": "Elle avance."}),
                          get_scene_pose({"story_beat": "Elle avance."}))
 
+    def test_character_emotion_engine_coordinates_emotion_pose_and_gesture(self):
+        from nexora_character_engine import get_scene_emotion_plan
+        cases = [
+            ({"story_beat": "Elle tient une carte et reste curieuse.",
+              "asset_refs": [{"asset_id": "map-1", "category": "prop", "name": "carte"}]},
+             ("curious", "standing", "hold_prop")),
+            ({"story_beat": "Elle montre une fleur avec joie.",
+              "asset_refs": [{"asset_id": "flower-1", "category": "prop", "name": "fleur"}]},
+             ("happy", "pointing", "present_prop")),
+            ({"story_beat": "Elle examine un cristal avec étonnement.",
+              "asset_refs": [{"asset_id": "crystal-1", "category": "prop", "name": "cristal"}]},
+             ("surprised", "standing", "inspect_prop")),
+            ({"story_beat": "Elle touche une clé calmement.",
+              "asset_refs": [{"asset_id": "key-1", "category": "prop", "name": "clé"}]},
+             ("calm", "standing", "reach_to_prop")),
+            ({"story_beat": "Elle avance avec détermination."},
+             ("determined", "walking", "walk_cycle")),
+        ]
+        for scene, expected in cases:
+            with self.subTest(scene=scene):
+                plan = get_scene_emotion_plan(scene)
+                self.assertEqual((plan["emotion"], plan["pose"], plan["gesture"]), expected)
+                self.assertEqual(plan, get_scene_emotion_plan(scene))
+        self.assertEqual(get_scene_emotion_plan(None)["gesture"], "idle")
+
+    def test_character_emotion_plan_does_not_mutate_scene(self):
+        from copy import deepcopy
+        from nexora_character_engine import get_scene_emotion_plan
+        scene = {"story_beat": "Elle observe une carte.",
+                 "asset_refs": [{"asset_id": "map-1", "category": "prop", "name": "carte"}]}
+        original = deepcopy(scene)
+        get_scene_emotion_plan(scene)
+        self.assertEqual(scene, original)
+
     def test_character_interaction_detects_explicit_prop_actions(self):
         from nexora_character_engine import get_scene_interaction
         scene = {
