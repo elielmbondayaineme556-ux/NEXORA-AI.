@@ -118,7 +118,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path) -> dict:
         raise TypeError("Le manifeste de rendu doit être un objet.")
     if manifest.get("project") != "NEXORA AI":
         raise ValueError("Le manifeste ne provient pas de NEXORA AI.")
-    if manifest.get("output", {}).get("format") != "mp4":
+    output_settings = manifest.get("output")
+    if not isinstance(output_settings, dict) or output_settings.get("format") != "mp4":
         raise ValueError("Le moteur vidéo prototype prend actuellement en charge MP4 uniquement.")
 
     timeline = manifest.get("timeline")
