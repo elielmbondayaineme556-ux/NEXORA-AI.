@@ -75,6 +75,34 @@ def get_scene_expression(scene: dict) -> str:
     return "neutral"
 
 
+
+def get_scene_emotion_plan(scene: dict) -> dict:
+    """Coordinate a scene's facial emotion, body pose and prop gesture."""
+    if not isinstance(scene, dict):
+        return {"emotion": "neutral", "pose": "standing", "gesture": "idle",
+                "interaction": None, "module": "NEXORA CHARACTER EMOTION ENGINE"}
+    emotion = get_scene_expression(scene)
+    pose = get_scene_pose(scene)
+    interaction = get_scene_interaction(scene)
+    gesture_by_action = {
+        "hold": "hold_prop", "show": "present_prop",
+        "inspect": "inspect_prop", "touch": "reach_to_prop",
+    }
+    if interaction is not None:
+        gesture = gesture_by_action[interaction["action"]]
+    else:
+        gesture = {
+            "walking": "walk_cycle", "pointing": "point",
+            "celebrating": "celebrate", "standing": "idle",
+        }[pose]
+    return {
+        "emotion": emotion, "pose": pose, "gesture": gesture,
+        "interaction": interaction,
+        "module": "NEXORA CHARACTER EMOTION ENGINE",
+    }
+
+
+
 def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    scale: float = 1.0, progress: float = 0.0,
                    expression: str = "neutral", pose: str = "standing",
