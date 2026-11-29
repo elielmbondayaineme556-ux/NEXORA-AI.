@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V0.8 — NEXORA TRANSITIONS
+## Version actuelle : V0.9 — NEXORA AUDIO
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -12,7 +12,8 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
 - **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste chronologique.
 - **NEXORA ENGINE** : valide et prépare les tâches de rendu.
-- **NEXORA VIDEO CORE** : contient le premier moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes et encode un véritable fichier MP4 avec FFmpeg.
+- **NEXORA AUDIO** : génère une ambiance sonore synthétique originale, adaptée au style visuel, sans utiliser de musique ou d'enregistrement externe.
+- **NEXORA VIDEO CORE** : contient le moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes, ajoute les fondus et encode un MP4 avec une piste audio via FFmpeg.
 
 ## Ce que le moteur sait faire maintenant
 
@@ -21,6 +22,8 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - Produire un MP4 en 640×360 à 12 images par seconde.
 - Choisir parmi quatre styles graphiques : cosmique, néon, coucher de soleil et minimaliste.
 - Ajouter un fondu au noir au début et à la fin de chaque scène.
+- Créer une ambiance sonore synthétique douce et l'intégrer à la piste audio du MP4.
+- Adapter les notes de l'ambiance au style visuel choisi.
 - Traiter jusqu'à cinq scènes et 25 secondes par vidéo.
 - Refuser les manifestes invalides ou trop longs.
 
@@ -51,8 +54,8 @@ python -m unittest discover -s tests
 - `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE.
 - `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.
 
-Le test automatisé inclut un rendu MP4 court de bout en bout ainsi que des vérifications des styles visuels.
+Les tests automatisés couvrent le rendu MP4, les transitions, les styles visuels et la création d'une piste audio WAV.
 
 ## Prochain objectif
 
-Améliorer les animations, ajouter des transitions et des éléments visuels plus riches, puis étudier séparément les techniques nécessaires à un véritable modèle génératif vidéo.
+Améliorer le design sonore et les animations, puis étudier séparément les techniques nécessaires à un véritable modèle génératif vidéo.
