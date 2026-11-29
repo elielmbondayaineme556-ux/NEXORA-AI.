@@ -276,6 +276,30 @@ class NexoraStoryboardTests(unittest.TestCase):
         draw_character(ImageDraw.Draw(image, "RGBA"), robot, 60, 65)
         self.assertIsNotNone(image.getbbox())
 
+    def test_character_studio_customizes_color_and_accessory(self):
+        from nexora_character_engine import create_character_profile
+        profile = create_character_profile([
+            {"story_beat": "Une exploratrice en combinaison bleue avec un sac à dos."}
+        ])
+        self.assertEqual(profile["color_name"], "bleu")
+        self.assertEqual(profile["suit_color"], (65, 112, 190))
+        self.assertEqual(profile["accessory"], "backpack")
+
+    def test_character_studio_selects_scene_expressions(self):
+        from nexora_character_engine import get_scene_expression
+        self.assertEqual(get_scene_expression({"story_beat": "Elle sourit avec joie."}), "happy")
+        self.assertEqual(get_scene_expression({"story_beat": "Elle découvre une cité."}), "surprised")
+        self.assertEqual(get_scene_expression({"story_beat": "Un danger approche."}), "concerned")
+        self.assertEqual(get_scene_expression({"story_beat": "Elle marche."}), "neutral")
+
+    def test_character_studio_draws_expression(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice sourit."}])
+        image = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
+        draw_character(ImageDraw.Draw(image, "RGBA"), profile, 70, 70,
+                       expression="happy")
+        self.assertIsNotNone(image.getbbox())
+
     def test_character_engine_rejects_empty_scene_list(self):
         from nexora_character_engine import create_character_profile
         with self.assertRaises(ValueError):
