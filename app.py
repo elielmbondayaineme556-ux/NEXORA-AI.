@@ -50,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V2.5 — Asset Engine : organise les décors, objets et personnages en références réutilisables.</p>
+    <p class="muted">Prototype V2.6 — Asset Renderer : utilise les références du catalogue pour dessiner des accessoires cohérents.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -192,6 +192,22 @@ HTML = """
         worldNote.textContent = worldBlueprint.note;
         output.appendChild(worldNote);
 
+        const assetsTitle = document.createElement("h3");
+        assetsTitle.textContent = "NEXORA ASSET ENGINE — catalogue utilisé par le rendu";
+        output.appendChild(assetsTitle);
+        const assetsInfo = document.createElement("p");
+        assetsInfo.className = "meta";
+        const assetCatalog = data.assets;
+        assetsInfo.textContent = assetCatalog.asset_count + " références réutilisables · " +
+          assetCatalog.assets.filter((asset) => asset.category === "background").length + " calques · " +
+          assetCatalog.assets.filter((asset) => asset.category === "prop").length + " objets · " +
+          assetCatalog.assets.filter((asset) => asset.category === "character").length + " sujets";
+        output.appendChild(assetsInfo);
+        const assetsNote = document.createElement("p");
+        assetsNote.className = "meta";
+        assetsNote.textContent = "Les objets référencés sont dessinés par le moteur procédural ; les références ne sont pas des images générées par IA.";
+        output.appendChild(assetsNote);
+
         const intelligenceTitle = document.createElement("h3");
         intelligenceTitle.textContent = "NEXORA PROMPT INTELLIGENCE — analyse";
         output.appendChild(intelligenceTitle);
@@ -299,7 +315,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "2.5",
+        "version": "2.6",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
