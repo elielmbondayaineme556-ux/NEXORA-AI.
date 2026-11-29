@@ -5,6 +5,7 @@ from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
+from nexora_video_core import evaluate_video_route, list_video_routes
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -78,6 +79,25 @@ class NexoraStoryboardTests(unittest.TestCase):
         manifest["project"] = "OTHER"
         with self.assertRaises(ValueError):
             prepare_engine_job(manifest)
+
+    def test_video_core_recommends_prototype_for_zero_budget(self):
+        result = evaluate_video_route(device_ram_gb=2, budget_usd=0)
+        self.assertEqual(result["recommended_route"], "prototype_only")
+        self.assertFalse(result["local_video_generation_feasible"])
+        self.assertFalse(result["generation_started"])
+
+    def test_video_core_lists_research_routes(self):
+        routes = list_video_routes()
+        self.assertIn("wan22_cloud", [route["id"] for route in routes])
+        self.assertIn("hosted_video_api", [route["id"] for route in routes])
+
+    def test_video_core_rejects_invalid_budget(self):
+        with self.assertRaises(ValueError):
+            evaluate_video_route(device_ram_gb=2, budget_usd=-1)
+
+    def test_video_core_rejects_invalid_ram(self):
+        with self.assertRaises(ValueError):
+            evaluate_video_route(device_ram_gb=0, budget_usd=0)
 
 
 if __name__ == "__main__":
