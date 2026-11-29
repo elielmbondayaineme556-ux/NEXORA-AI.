@@ -77,6 +77,78 @@ def _scene_palette(scene: dict, style: str = "cosmic") -> tuple[tuple[int, int, 
     return deep, accent
 
 
+def _scene_theme(scene: dict) -> str:
+    """Infer a lightweight illustrated environment from scene text."""
+    text = " ".join(str(scene.get(key, "")) for key in
+                    ("title", "story_beat", "visual_prompt", "visual_direction")).lower()
+    themes = {
+        "space": ("planète", "planet", "espace", "étoile", "galaxie", "cosmos", "astronaute"),
+        "city": ("ville", "cité", "immeuble", "rue", "urbain", "building", "city"),
+        "nature": ("forêt", "arbre", "jungle", "montagne", "prairie", "nature", "fleur"),
+        "ocean": ("océan", "mer", "plage", "vague", "bateau", "sous-marin", "eau"),
+        "desert": ("désert", "sable", "dune", "canyon", "aride"),
+    }
+    for theme, keywords in themes.items():
+        if any(keyword in text for keyword in keywords):
+            return theme
+    return "abstract"
+
+
+def _draw_scene_environment(draw: ImageDraw.ImageDraw, theme: str,
+                            accent: tuple[int, int, int], progress: float) -> None:
+    """Draw a compact, theme-specific illustrated environment above the title panel."""
+    shift = int(progress * 34)
+    if theme == "space":
+        draw.ellipse((390 - shift, 24, 540 - shift, 174),
+                     fill=(95, 111, 165, 230), outline=accent + (230,), width=3)
+        draw.arc((360 - shift, 65, 565 - shift, 145), 180, 355,
+                 fill=accent + (220,), width=4)
+        for x, y in ((90, 45), (180, 110), (570, 38), (310, 75)):
+            draw.ellipse((x, y, x + 4, y + 4), fill=(240, 244, 255, 220))
+    elif theme == "city":
+        skyline = [(25, 112, 82, 205), (92, 75, 153, 205), (165, 125, 220, 205),
+                   (235, 92, 288, 205), (305, 48, 375, 205), (395, 105, 450, 205),
+                   (470, 70, 535, 205), (550, 120, 615, 205)]
+        for index, (x1, y1, x2, y2) in enumerate(skyline):
+            x1 -= shift // 2
+            x2 -= shift // 2
+            draw.rectangle((x1, y1, x2, y2), fill=(13, 20, 39, 235),
+                           outline=accent + (130,), width=1)
+            for wx in range(x1 + 9, x2 - 5, 16):
+                for wy in range(y1 + 12, y2 - 8, 22):
+                    draw.rectangle((wx, wy, wx + 4, wy + 7), fill=accent + (150,))
+    elif theme == "nature":
+        draw.ellipse((390 - shift, 34, 510 - shift, 154),
+                     fill=(95, 145, 100, 210), outline=accent + (180,), width=2)
+        draw.polygon([(0, 190), (110 - shift, 75), (225 - shift, 190)],
+                     fill=(35, 85, 72, 230))
+        draw.polygon([(180, 190), (360 - shift, 92), (520 - shift, 190)],
+                     fill=(48, 105, 80, 230))
+        draw.rectangle((0, 178, WIDTH, 205), fill=(25, 65, 55, 220))
+    elif theme == "ocean":
+        draw.ellipse((445 - shift, 28, 535 - shift, 118),
+                     fill=(255, 190, 115, 230))
+        for row in range(4):
+            y = 118 + row * 19
+            points = []
+            for x in range(-20, WIDTH + 30, 20):
+                points.append((x, y + int(5 * math.sin((x + shift + row * 17) / 42))))
+            draw.line(points, fill=accent + (190 - row * 20,), width=3)
+    elif theme == "desert":
+        draw.ellipse((455 - shift, 28, 525 - shift, 98),
+                     fill=(255, 190, 120, 225))
+        draw.polygon([(0, 190), (150 - shift, 100), (330 - shift, 190)],
+                     fill=(135, 82, 65, 235))
+        draw.polygon([(220, 190), (430 - shift, 82), (640, 190)],
+                     fill=(170, 105, 70, 225))
+        draw.line((0, 185, WIDTH, 185), fill=accent + (120,), width=2)
+    else:
+        for ring in range(4):
+            inset = ring * 18
+            draw.arc((250 + inset - shift, 15 + inset, 390 + inset - shift,
+                      155 + inset), 190, 350, fill=accent + (100,), width=2)
+
+
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
                 frames_in_scene: int, style: str = "cosmic") -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
@@ -90,7 +162,11 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         shade = tuple(min(255, channel + band // 2) for channel in deep)
         draw.rectangle((0, y0, WIDTH, y0 + 20), fill=shade + (255,))
 
-    # Abstract moving subject and orbit create a simple camera-motion illusion.
+    # A simple environment gives each scene a recognizable visual identity.
+    theme = _scene_theme(scene)
+    _draw_scene_environment(draw, theme, accent, progress)
+
+    # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     center_x = int(500 - progress * 210)
     center_y = int(125 + math.sin(progress * math.tau) * 24)
     radius = 48 + int(7 * math.sin(progress * math.tau))
