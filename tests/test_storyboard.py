@@ -351,5 +351,32 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(frame.mode, "RGB")
 
 
+    def test_camera_engine_maps_motion_presets_to_render_moves(self):
+        from nexora_camera_engine import normalize_camera_motion
+        self.assertEqual(normalize_camera_motion("rapprochement_lent"), "zoom_in")
+        self.assertEqual(normalize_camera_motion("panoramique"), "pan_right")
+        self.assertEqual(normalize_camera_motion("plan_fixe"), "static")
+        self.assertEqual(normalize_camera_motion("unknown"), "static")
+
+    def test_camera_engine_produces_smooth_bounded_transforms(self):
+        from nexora_camera_engine import get_camera_transform
+        start = get_camera_transform("zoom_in", 0)
+        end = get_camera_transform("zoom_in", 1)
+        self.assertEqual(start["scale"], 1.0)
+        self.assertGreater(end["scale"], start["scale"])
+        self.assertEqual(get_camera_transform("pan_left", 1)["offset_x"], 24.0)
+        with self.assertRaises(ValueError):
+            get_camera_transform("zoom_in", 1.5)
+
+    def test_camera_engine_preserves_frame_dimensions(self):
+        from nexora_camera_engine import apply_camera_transform, get_camera_transform
+        image = Image.new("RGB", (640, 360), (12, 24, 36))
+        for motion in ("zoom_in", "zoom_out", "pan_left", "pan_right",
+                       "travel_forward", "travel_backward", "static"):
+            frame = apply_camera_transform(image, get_camera_transform(motion, 0.7))
+            self.assertEqual(frame.size, (640, 360))
+            self.assertEqual(frame.mode, "RGB")
+
+
 if __name__ == "__main__":
     unittest.main()
