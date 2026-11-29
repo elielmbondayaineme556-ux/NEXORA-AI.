@@ -300,6 +300,42 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(get_scene_expression({"story_beat": "Un danger approche."}), "concerned")
         self.assertEqual(get_scene_expression({"story_beat": "Elle marche."}), "neutral")
 
+    def test_character_expression_planner_detects_context(self):
+        from nexora_character_engine import get_scene_expression
+        cases = [
+            ("Une exploratrice est curieuse devant la carte.", "curious"),
+            ("Le robot reste déterminé et avance.", "determined"),
+            ("La voyageuse profite d'un moment paisible.", "calm"),
+            ("La voyageuse sourit de joie.", "happy"),
+            ("Le robot découvre une planète incroyable.", "surprised"),
+            ("Le personnage est inquiet face au problème.", "concerned"),
+            ("Le personnage attend.", "neutral"),
+        ]
+        for story_beat, expected in cases:
+            with self.subTest(story_beat=story_beat):
+                scene = {"story_beat": story_beat}
+                self.assertEqual(get_scene_expression(scene), expected)
+                self.assertEqual(get_scene_expression(scene), expected)
+
+    def test_character_expression_styles_render_distinct_faces(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice."}])
+        rendered = []
+        for expression in ("neutral", "curious", "determined", "calm"):
+            frame = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+            draw_character(ImageDraw.Draw(frame, "RGBA"), profile, 80, 90,
+                           expression=expression)
+            rendered.append(frame.tobytes())
+        self.assertEqual(len(set(rendered)), len(rendered))
+
+    def test_character_engine_rejects_unknown_expression(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice."}])
+        image = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            draw_character(ImageDraw.Draw(image, "RGBA"), profile, 70, 70,
+                           expression="angry")
+
     def test_character_studio_draws_expression(self):
         from nexora_character_engine import create_character_profile, draw_character
         profile = create_character_profile([{"story_beat": "Une exploratrice sourit."}])
