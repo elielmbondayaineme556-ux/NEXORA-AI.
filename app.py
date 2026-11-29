@@ -36,7 +36,8 @@ HTML = """
     .scene p { margin: 6px 0; line-height: 1.45; }
     .error { color: #ffb4ab; }
     .meta { color: #bac5d8; font-size: .9rem; }
-    video { display: block; width: 100%; max-width: 640px; margin-top: 12px; border-radius: 12px; background: #050914; }\n    .notice { margin-top: 22px; font-size: .88rem; color: #bac5d8; }
+    video { display: block; width: 100%; max-width: 640px; margin-top: 12px; border-radius: 12px; background: #050914; }\n    video { display: block; width: 100%; max-width: 640px; margin-top: 12px; border-radius: 12px; background: #050914; }
+    .notice { margin-top: 22px; font-size: .88rem; color: #bac5d8; }
   </style>
 </head>
 <body>
@@ -89,9 +90,15 @@ HTML = """
         result.textContent =
           "Vidéo créée : " + data.video.width + "×" + data.video.height +
           " · " + data.video.fps + " images/s · " + data.video.duration_seconds + " secondes";
+        const player = document.createElement("video");
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = "metadata";
+        player.src = data.video_url;
         const link = document.createElement("a");
         link.href = data.video_url;
-        link.textContent = "Ouvrir la vidéo MP4";
+        link.download = "nexora-video.mp4";
+        link.textContent = "Télécharger la vidéo MP4";
         link.style.color = "#9fc2ff";
         link.style.fontWeight = "bold";
         link.style.padding = "12px 0";
@@ -288,8 +295,8 @@ def download_video(filename):
     if not filename.endswith(".mp4") or "/" in filename or "\\" in filename:
         return jsonify({"error": "Nom de fichier invalide."}), 400
     return send_from_directory(
-        VIDEO_OUTPUT_DIR, filename, as_attachment=True,
-        download_name="nexora-video.mp4"
+        VIDEO_OUTPUT_DIR, filename, as_attachment=False,
+        download_name="nexora-video.mp4", mimetype="video/mp4"
     )
 
 
