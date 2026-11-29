@@ -15,7 +15,7 @@ from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
 from nexora_video_core import evaluate_video_route, list_video_routes
-from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade, _scene_theme
+from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade, _scene_theme, _draw_catalog_assets
 from nexora_audio import create_ambient_track
 from nexora_voice import create_narration_script
 from nexora_speech_engine import get_speech_engine_status, synthesize_narration
@@ -596,7 +596,9 @@ class NexoraStoryboardTests(unittest.TestCase):
         catalog = build_asset_catalog(world)
         annotated = apply_asset_catalog_to_scenes(scenes, catalog)
         self.assertEqual(annotated[0]["asset_ids"], annotated[1]["asset_ids"])
+        self.assertEqual(annotated[0]["asset_refs"], annotated[1]["asset_refs"])
         self.assertTrue(annotated[0]["asset_ids"])
+        self.assertTrue(all(ref["category"] for ref in annotated[0]["asset_refs"]))
         manifest = create_render_manifest(
             {"scenes": annotated}, create_motion_plan(annotated)
         )
@@ -611,6 +613,28 @@ class NexoraStoryboardTests(unittest.TestCase):
             apply_asset_catalog_to_scenes([{"scene": 1}], {})
         with self.assertRaises(ValueError):
             apply_asset_catalog_to_scenes([], {"module": "NEXORA ASSET ENGINE", "assets": []})
+
+
+    def test_asset_renderer_draws_props_from_typed_catalog_references(self):
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        scene = {"asset_refs": [
+            {"asset_id": "asset_map", "category": "prop", "name": "carte"},
+            {"asset_id": "asset_crystal", "category": "prop", "name": "cristal"},
+            {"asset_id": "asset_character", "category": "character", "name": "robot"},
+            {"asset_id": "asset_layer", "category": "background", "name": "sky"}
+        ]}
+        drawn = _draw_catalog_assets(draw, scene, (100, 150, 230), 0.5)
+        self.assertEqual(drawn, ["asset_map", "asset_crystal"])
+        self.assertNotEqual(image.getbbox(), None)
+
+    def test_render_manifest_preserves_typed_asset_references(self):
+        scenes = [{
+            "scene": 1, "asset_ids": ["asset_book"],
+            "asset_refs": [{"asset_id": "asset_book", "category": "prop", "name": "livre"}]
+        }]
+        manifest = create_render_manifest({"scenes": scenes}, create_motion_plan(scenes))
+        self.assertEqual(manifest["timeline"][0]["asset_refs"][0]["asset_id"], "asset_book")
 
 if __name__ == "__main__":
     unittest.main()
