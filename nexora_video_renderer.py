@@ -187,12 +187,16 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    audio_path = destination.with_suffix(".audio.wav")
+    audio_info = create_ambient_track(audio_path, total_duration, style=style)
     command = [
         ffmpeg, "-y", "-loglevel", "error",
         "-f", "rawvideo", "-vcodec", "rawvideo",
         "-s", f"{WIDTH}x{HEIGHT}", "-pix_fmt", "rgb24",
-        "-r", str(FPS), "-i", "-", "-an",
+        "-r", str(FPS), "-i", "-", "-i", str(audio_path),
+        "-map", "0:v:0", "-map", "1:a:0",
         "-c:v", VIDEO_CODEC, "-preset", "ultrafast",
+        "-c:a", "aac", "-b:a", "96k", "-shortest",
         "-pix_fmt", "yuv420p", "-movflags", "+faststart",
         str(destination)
     ]
@@ -222,7 +226,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             process.kill()
         process.wait()
         destination.unlink(missing_ok=True)
+        audio_path.unlink(missing_ok=True)
         raise
+    finally:
+        audio_path.unlink(missing_ok=True)
 
     if not destination.exists() or destination.stat().st_size == 0:
         raise RuntimeError("Le fichier vidéo n'a pas été créé correctement.")
