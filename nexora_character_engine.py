@@ -343,3 +343,44 @@ def get_scene_interaction(scene: dict) -> dict | None:
             return {"action": action, "asset_id": asset_id, "name": name,
                     "side": "right", "module": "NEXORA CHARACTER INTERACTION"}
     return None
+
+
+def get_scene_interaction_plan(scene: dict) -> dict:
+    """Coordinate a grounded interaction with a catalog prop or known environment."""
+    empty = {"target_type": "none", "action": "none", "target_id": None,
+             "target_name": None, "gesture": "idle", "focus_hint": "none",
+             "module": "NEXORA CHARACTER SCENE INTERACTION"}
+    if not isinstance(scene, dict):
+        return empty.copy()
+    prop = get_scene_interaction(scene)
+    if prop is not None:
+        gesture = {"hold": "hold_prop", "show": "present_prop",
+                   "inspect": "inspect_prop", "touch": "reach_to_prop"}[prop["action"]]
+        return {"target_type": "prop", "action": prop["action"],
+                "target_id": prop["asset_id"], "target_name": prop["name"],
+                "gesture": gesture, "focus_hint": "character_hand",
+                "module": "NEXORA CHARACTER SCENE INTERACTION"}
+    text = " ".join(str(scene.get(key, "")) for key in
+                    ("title", "story_beat", "visual_prompt", "visual_direction")).lower()
+    world = scene.get("world_design")
+    if not isinstance(world, dict):
+        return empty.copy()
+    world_id = world.get("world_id")
+    world_name = world.get("environment_label") or world.get("environment")
+    if not isinstance(world_id, str) or not isinstance(world_name, str):
+        return empty.copy()
+    observe = ("observe le paysage", "regarde le paysage", "admire le paysage",
+               "regarde le ciel", "observe le ciel", "admire la ville",
+               "regarde l'océan", "regarde l ocean", "observe l'océan",
+               "contemple la forêt", "contemple la foret", "observe les montagnes")
+    approach = ("s'approche du décor", "s'approche du paysage",
+                "avance vers le décor", "avance vers le paysage")
+    action = ("approach" if any(cue in text for cue in approach) else
+              "observe" if any(cue in text for cue in observe) else None)
+    if action is None:
+        return empty.copy()
+    return {"target_type": "environment", "action": action,
+            "target_id": world_id, "target_name": world_name,
+            "gesture": "point" if action == "observe" else "walk_cycle",
+            "focus_hint": "environment_center",
+            "module": "NEXORA CHARACTER SCENE INTERACTION"}
