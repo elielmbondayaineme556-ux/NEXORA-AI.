@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V3.2 — Character Gesture Engine
+## Version actuelle : V3.3 — Character Scene Interaction
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -100,4 +100,4 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 
 ## Prochain objectif
 
-Développer des interactions plus riches entre personnages, accessoires et événements narratifs, puis améliorer la composition des plans et la diversité visuelle.
+Améliorer la composition des plans et la diversité visuelle, puis développer des interactions temporelles plus riches entre personnages et environnements.
