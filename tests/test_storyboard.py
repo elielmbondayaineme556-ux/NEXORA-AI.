@@ -136,6 +136,17 @@ class NexoraStoryboardTests(unittest.TestCase):
             self.assertEqual(result["video_type"], "procedural_motion_graphics")
             self.assertEqual(result["duration_seconds"], 1)
 
+    def test_video_renderer_supports_visual_styles(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        cosmic = _make_frame(manifest["timeline"][0], 1, 2, 0, 12, style="cosmic")
+        neon = _make_frame(manifest["timeline"][0], 1, 2, 0, 12, style="neon")
+        self.assertNotEqual(cosmic.getpixel((10, 10)), neon.getpixel((10, 10)))
+
+    def test_video_renderer_rejects_unknown_visual_style(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        with self.assertRaises(ValueError):
+            render_manifest_to_mp4(manifest, "unused.mp4", style="unknown")
+
     def test_video_renderer_builds_a_frame_at_target_resolution(self):
         manifest = create_render_manifest(self.plan, self.motion)
         frame = _make_frame(manifest["timeline"][0], 1, 2, 0, 12)
