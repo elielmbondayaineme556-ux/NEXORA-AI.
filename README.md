@@ -2,12 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V2.5 — Asset Engine
+## Version actuelle : V2.6 — Asset Renderer
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
-- **NEXORA ASSET ENGINE** : construit un catalogue déterministe d'identifiants stables pour les calques de décor, accessoires et sujets, puis associe ces références aux scènes et au manifeste de rendu. Il organise des assets procéduraux ; il ne crée pas de fichiers image.
+- **NEXORA ASSET ENGINE** : construit un catalogue déterministe d'identifiants stables pour les calques de décor, accessoires et sujets, puis associe ces références typées aux scènes et au manifeste de rendu.
+- **NEXORA ASSET RENDERER** : consomme les références typées du catalogue pour dessiner certains accessoires procéduraux (cartes, livres, cristaux, clés, fleurs et lampes) de façon cohérente pendant le rendu MP4. Il ne génère pas d'images par modèle entraîné.
 - **NEXORA WORLD ENGINE** : construit un plan de décor 2D réutilisable avec environnement, palette, calques de profondeur, accessoires suivis et règles de continuité communes aux scènes.
 - **NEXORA WORLD RENDERER** : transmet le monde au moteur vidéo, dessine les environnements illustrés (dont le village) et représente certains accessoires suivis dans les images rendues. Le rendu reste procédural, pas généré par un modèle entraîné.
 - **NEXORA BRAIN** : normalise le texte et prépare le résumé narratif.
@@ -33,6 +34,7 @@ Le projet transforme une idée en histoire structurée, conserve les repères na
 - Construire un plan de monde 2D déterministe avec calques de fond, palette et accessoires réutilisables entre les scènes.
 - Transmettre les plans de monde au manifeste vidéo et dessiner les décors ainsi que certains accessoires suivis pendant le rendu MP4.
 - Construire un catalogue d'assets réutilisables avec des identifiants stables, puis relier les références de décors, objets et personnages à chaque scène et à la chronologie du rendu.
+- Transmettre les références typées jusqu'au moteur vidéo et dessiner les accessoires reconnus à partir de ces références plutôt que de relire directement les identifiants du monde.
 - Construire une progression narrative cohérente de 2 à 5 scènes avec NEXORA STORY GENERATOR.
 - Maintenir des notes de continuité pour conserver le même sujet d'une scène à l'autre.
 - Analyser une description et extraire des indices visuels structurés avec NEXORA PROMPT INTELLIGENCE.
@@ -90,4 +92,4 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 
 ## Prochain objectif
 
-Faire consommer les références du catalogue par les routines de dessin du moteur vidéo, puis préparer des descriptions d'assets plus riches pour de futurs modèles spécialisés.
+Étendre les formes procédurales des assets et améliorer leur placement dans les scènes, puis préparer des descriptions plus riches pour de futurs modèles spécialisés.
