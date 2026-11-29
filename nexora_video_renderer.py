@@ -246,7 +246,7 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     _draw_scene_environment(draw, theme, accent, progress)
 
     # The selected prop is attached to the character hand instead of being duplicated.
-    interaction = get_scene_interaction(scene)
+    interaction = get_scene_interaction(scene) if character_profile is not None else None
     skip_ids = {interaction["asset_id"]} if interaction else set()
     _draw_catalog_assets(draw, scene, accent, progress, skip_asset_ids=skip_ids)
 
