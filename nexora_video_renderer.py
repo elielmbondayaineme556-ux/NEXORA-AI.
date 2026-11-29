@@ -1,0 +1,205 @@
+"""NEXORA VIDEO CORE: original, lightweight procedural motion-graphics renderer.
+
+This first renderer creates a real MP4 from storyboard scenes using animated graphic
+elements and typography. It is not a learned text-to-video model and does not create
+photorealistic AI imagery.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import subprocess
+from pathlib import Path
+
+import imageio_ffmpeg
+from PIL import Image, ImageDraw, ImageFont
+
+
+WIDTH = 640
+HEIGHT = 360
+FPS = 12
+MAX_SCENES = 5
+MAX_DURATION_SECONDS = 25
+VIDEO_CODEC = "libx264"
+
+
+def _font(size: int):
+    """Load a common system font, falling back to Pillow's built-in font."""
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+    ]
+    for candidate in candidates:
+        if Path(candidate).exists():
+            return ImageFont.truetype(candidate, size=size)
+    return ImageFont.load_default()
+
+
+def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_width: int) -> list[str]:
+    words = str(text or "").split()
+    if not words:
+        return ["Une nouvelle scène"]
+    lines = []
+    current = words[0]
+    for word in words[1:]:
+        candidate = current + " " + word
+        if draw.textbbox((0, 0), candidate, font=font)[2] <= max_width:
+            current = candidate
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines[:4]
+
+
+def _scene_palette(scene: dict) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    seed = str(scene.get("title", "")) + str(scene.get("visual_prompt", ""))
+    digest = hashlib.sha256(seed.encode("utf-8")).digest()
+    accent = (70 + digest[0] % 120, 90 + digest[1] % 120, 150 + digest[2] % 100)
+    deep = (9 + digest[3] % 12, 14 + digest[4] % 18, 30 + digest[5] % 25)
+    return deep, accent
+
+
+def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
+                frames_in_scene: int) -> Image.Image:
+    progress = frame_index / max(frames_in_scene - 1, 1)
+    deep, accent = _scene_palette(scene)
+    image = Image.new("RGB", (WIDTH, HEIGHT), deep)
+    draw = ImageDraw.Draw(image, "RGBA")
+
+    # Subtle layered background.
+    for band in range(18):
+        y0 = band * 20
+        shade = tuple(min(255, channel + band // 2) for channel in deep)
+        draw.rectangle((0, y0, WIDTH, y0 + 20), fill=shade + (255,))
+
+    # Abstract moving subject and orbit create a simple camera-motion illusion.
+    center_x = int(500 - progress * 210)
+    center_y = int(125 + math.sin(progress * math.tau) * 24)
+    radius = 48 + int(7 * math.sin(progress * math.tau))
+    draw.ellipse((center_x - 85, center_y - 85, center_x + 85, center_y + 85),
+                 outline=accent + (100,), width=2)
+    draw.ellipse((center_x - radius, center_y - radius,
+                  center_x + radius, center_y + radius),
+                 fill=accent + (210,))
+    draw.ellipse((center_x - radius // 2, center_y - radius // 2,
+                  center_x + radius // 2, center_y + radius // 2),
+                 fill=(235, 242, 255, 230))
+
+    for star in range(18):
+        x = (star * 97 + frame_index * (2 + star % 3)) % WIDTH
+        y = (star * 53 + 29) % HEIGHT
+        draw.ellipse((x, y, x + 2, y + 2), fill=(220, 232, 255, 150))
+
+    # Bottom panel and readable scene text.
+    draw.rounded_rectangle((24, 205, 616, 336), radius=18, fill=(5, 10, 22, 220),
+                           outline=accent + (180,), width=2)
+    small_font = _font(15)
+    title_font = _font(25)
+    body_font = _font(17)
+    draw.text((46, 220), f"NEXORA AI  /  SCÈNE {scene_number:02d} SUR {scene_count:02d}",
+              font=small_font, fill=accent + (255,))
+    title = str(scene.get("title") or "Scène NEXORA")[:70]
+    draw.text((46, 244), title, font=title_font, fill=(248, 250, 255, 255))
+
+    description = str(scene.get("visual_prompt") or scene.get("visual_direction") or "")
+    lines = _wrap_text(draw, description, body_font, 540)
+    for line_index, line in enumerate(lines[:3]):
+        draw.text((46, 282 + line_index * 19), line, font=body_font,
+                  fill=(205, 216, 235, 255))
+
+    return image
+
+
+def render_manifest_to_mp4(manifest: dict, output_path: str | Path) -> dict:
+    """Render a small MP4 motion-graphics video from a NEXORA render manifest."""
+    if not isinstance(manifest, dict):
+        raise TypeError("Le manifeste de rendu doit être un objet.")
+    if manifest.get("project") != "NEXORA AI":
+        raise ValueError("Le manifeste ne provient pas de NEXORA AI.")
+    if manifest.get("output", {}).get("format") != "mp4":
+        raise ValueError("Le moteur vidéo prototype prend actuellement en charge MP4 uniquement.")
+
+    timeline = manifest.get("timeline")
+    if not isinstance(timeline, list) or not timeline:
+        raise ValueError("Le manifeste doit contenir au moins une scène.")
+    if len(timeline) > MAX_SCENES:
+        raise ValueError("Le prototype accepte au maximum cinq scènes.")
+
+    total_duration = manifest.get("duration_seconds")
+    if (not isinstance(total_duration, (int, float)) or isinstance(total_duration, bool)
+            or total_duration <= 0 or total_duration > MAX_DURATION_SECONDS):
+        raise ValueError("La durée doit être comprise entre 0 et 25 secondes.")
+
+    expected_start = 0
+    for scene in timeline:
+        if not isinstance(scene, dict):
+            raise TypeError("Chaque scène doit être un objet.")
+        start = scene.get("start_seconds")
+        end = scene.get("end_seconds")
+        if (not isinstance(start, (int, float)) or isinstance(start, bool)
+                or not isinstance(end, (int, float)) or isinstance(end, bool)
+                or start != expected_start or end <= start):
+            raise ValueError("La chronologie des scènes est invalide.")
+        expected_start = end
+    if expected_start != total_duration:
+        raise ValueError("La durée totale ne correspond pas à la chronologie.")
+
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    command = [
+        ffmpeg, "-y", "-loglevel", "error",
+        "-f", "rawvideo", "-vcodec", "rawvideo",
+        "-s", f"{WIDTH}x{HEIGHT}", "-pix_fmt", "rgb24",
+        "-r", str(FPS), "-i", "-", "-an",
+        "-c:v", VIDEO_CODEC, "-preset", "ultrafast",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        str(destination)
+    ]
+
+    process = subprocess.Popen(command, stdin=subprocess.PIPE,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        for scene_index, scene in enumerate(timeline, start=1):
+            duration = scene["end_seconds"] - scene["start_seconds"]
+            frame_count = max(1, int(round(duration * FPS)))
+            for frame_index in range(frame_count):
+                frame = _make_frame(scene, scene_index, len(timeline),
+                                    frame_index, frame_count)
+                if process.stdin is None:
+                    raise RuntimeError("Le flux vidéo n'est pas disponible.")
+                process.stdin.write(frame.tobytes())
+        if process.stdin:
+            process.stdin.close()
+        error_output = process.stderr.read() if process.stderr else b""
+        return_code = process.wait()
+        if return_code != 0:
+            raise RuntimeError("Échec de l'encodage vidéo : " +
+                               error_output.decode("utf-8", errors="replace")[-500:])
+    except Exception:
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+        destination.unlink(missing_ok=True)
+        raise
+
+    if not destination.exists() or destination.stat().st_size == 0:
+        raise RuntimeError("Le fichier vidéo n'a pas été créé correctement.")
+
+    return {
+        "render_status": "completed",
+        "renderer": "NEXORA VIDEO CORE",
+        "video_type": "procedural_motion_graphics",
+        "file": destination.name,
+        "width": WIDTH,
+        "height": HEIGHT,
+        "fps": FPS,
+        "duration_seconds": total_duration,
+        "note": (
+            "Vidéo MP4 créée par le moteur graphique original NEXORA. "
+            "Ce prototype anime des formes et du texte ; ce n'est pas encore "
+            "un modèle IA qui génère des scènes photoréalistes."
+        )
+    }
