@@ -6,6 +6,7 @@ from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
 from nexora_video_core import evaluate_video_route, list_video_routes
+from nexora_video_renderer import render_manifest_to_mp4
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -98,6 +99,23 @@ class NexoraStoryboardTests(unittest.TestCase):
     def test_video_core_rejects_invalid_ram(self):
         with self.assertRaises(ValueError):
             evaluate_video_route(device_ram_gb=0, budget_usd=0)
+
+    def test_video_renderer_rejects_wrong_project(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        manifest["project"] = "OTHER"
+        with self.assertRaises(ValueError):
+            render_manifest_to_mp4(manifest, "unused.mp4")
+
+    def test_video_renderer_rejects_duration_over_limit(self):
+        manifest = create_render_manifest(self.plan, self.motion)
+        manifest["duration_seconds"] = 26
+        with self.assertRaises(ValueError):
+            render_manifest_to_mp4(manifest, "unused.mp4")
+
+    def test_video_renderer_requires_mp4(self):
+        manifest = create_render_manifest(self.plan, self.motion, output_format="webm")
+        with self.assertRaises(ValueError):
+            render_manifest_to_mp4(manifest, "unused.mp4")
 
 
 if __name__ == "__main__":
