@@ -2,13 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V2.1 — Story Generator
+## Version actuelle : V2.2 — Memory Engine
 
-Le projet transforme une idée en histoire structurée, storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
+Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
 - **NEXORA BRAIN** : normalise le texte et prépare le résumé narratif.
-- **NEXORA STORY GENERATOR** : organise le récit en introduction, déclencheur, progression, moment fort et conclusion selon le nombre de scènes ; maintient la continuité du sujet principal avec des règles déterministes.
+- **NEXORA MEMORY ENGINE** : construit un registre narratif des sujets, décors, ambiances et objets explicitement présents dans le prompt, puis l'applique à chaque scène pour renforcer la continuité.\n- **NEXORA STORY GENERATOR** : organise le récit en introduction, déclencheur, progression, moment fort et conclusion selon le nombre de scènes ; maintient la continuité du sujet principal avec des règles déterministes.
 - **NEXORA PROMPT INTELLIGENCE** : détecte par règles explicables les sujets, environnements, actions, ambiances, styles visuels, éclairages et indications de caméra, puis enrichit les scènes.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
@@ -25,7 +25,7 @@ Le projet transforme une idée en histoire structurée, storyboard, prépare les
 
 ## Ce que le moteur sait faire maintenant
 
-- Construire une progression narrative cohérente de 2 à 5 scènes avec NEXORA STORY GENERATOR.
+- Construire une mémoire de continuité commune aux scènes, sans inventer de détails absents du prompt.\n- Construire une progression narrative cohérente de 2 à 5 scènes avec NEXORA STORY GENERATOR.
 - Maintenir des notes de continuité pour conserver le même sujet d'une scène à l'autre.
 - Analyser une description et extraire des indices visuels structurés avec NEXORA PROMPT INTELLIGENCE.
 - Enrichir chaque scène avec les environnements, ambiances, styles et éclairages détectés.
