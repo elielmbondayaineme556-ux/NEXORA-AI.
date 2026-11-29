@@ -22,6 +22,7 @@ FPS = 12
 MAX_SCENES = 5
 MAX_DURATION_SECONDS = 25
 VIDEO_CODEC = "libx264"
+TRANSITION_FRAMES = 3
 
 
 def _font(size: int):
@@ -130,6 +131,21 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     return image
 
 
+
+def _apply_scene_fade(image: Image.Image, frame_index: int, frames_in_scene: int,
+                      transition_frames: int = TRANSITION_FRAMES) -> Image.Image:
+    """Apply a short fade from/to black at each scene boundary."""
+    if frames_in_scene <= 0 or transition_frames <= 0:
+        raise ValueError("Les paramètres de transition doivent être positifs.")
+    fade_in = min(1.0, (frame_index + 1) / transition_frames)
+    fade_out = min(1.0, (frames_in_scene - frame_index) / transition_frames)
+    opacity = max(0.0, min(1.0, fade_in, fade_out))
+    if opacity >= 1.0:
+        return image
+    black = Image.new("RGB", image.size, (0, 0, 0))
+    return Image.blend(black, image, opacity)
+
+
 def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                            style: str = "cosmic") -> dict:
     """Render a small MP4 motion-graphics video using a selected visual style."""
@@ -190,6 +206,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             for frame_index in range(frame_count):
                 frame = _make_frame(scene, scene_index, len(timeline),
                                     frame_index, frame_count, style=style)
+                frame = _apply_scene_fade(frame, frame_index, frame_count)
                 if process.stdin is None:
                     raise RuntimeError("Le flux vidéo n'est pas disponible.")
                 process.stdin.write(frame.tobytes())
@@ -216,6 +233,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "video_type": "procedural_motion_graphics",
         "visual_style": style,
         "visual_style_label": VISUAL_STYLES[style]["label"],
+        "transition": "fade_to_black",
+        "transition_frames": TRANSITION_FRAMES,
         "file": destination.name,
         "width": WIDTH,
         "height": HEIGHT,
