@@ -9,6 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 from nexora_video_core import evaluate_video_route
 from nexora_voice import create_narration_script
+from nexora_speech_engine import get_speech_engine_status
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -233,14 +234,21 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "1.0",
+        "version": "1.1",
         "engine": get_engine_status(),
+        "speech_engine": get_speech_engine_status(),
         "local_renderer": {
             "name": "NEXORA VIDEO CORE",
             "can_render_video": True,
             "type": "procedural_motion_graphics"
         }
     })
+
+
+@app.get("/api/speech-status")
+def speech_status():
+    """Return availability of an optional local speech executable."""
+    return jsonify(get_speech_engine_status())
 
 
 @app.get("/api/video-core")
@@ -264,7 +272,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "0.9",
+            "version": "1.1",
             "type": "original_procedural_video_renderer",
             "plan": plan,
             "motion": motion,
