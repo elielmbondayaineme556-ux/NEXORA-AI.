@@ -6,6 +6,7 @@ from pathlib import Path
 
 from nexora_brain import analyze_idea
 from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
+from nexora_story_generator import generate_story
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -446,6 +447,37 @@ class NexoraStoryboardTests(unittest.TestCase):
         plan["sequence"][1]["scene"] = 3
         with self.assertRaises(ValueError):
             validate_director_plan(plan)
+
+
+    def test_story_generator_builds_ordered_narrative_arc(self):
+        analysis = analyze_prompt("Une exploratrice explore une planète mystérieuse.")
+        story = generate_story("Une exploratrice explore une planète mystérieuse.", analysis, 4)
+        self.assertEqual(story["module"], "NEXORA STORY GENERATOR")
+        self.assertEqual(story["narrative_arc"], ["opening", "trigger", "climax", "resolution"])
+        self.assertEqual(len(story["scenes"]), 4)
+        self.assertEqual(story["character_continuity"]["main_subject"], "explorateur")
+
+    def test_story_generator_preserves_subject_continuity(self):
+        story = generate_story("Un robot traverse une ville.", analyze_prompt("Un robot traverse une ville."), 3)
+        self.assertEqual(story["character_continuity"]["identity_policy"], "same_subject_across_all_scenes")
+        self.assertTrue(all(scene["continuity_note"] for scene in story["scenes"]))
+        self.assertEqual(story, generate_story("Un robot traverse une ville.", analyze_prompt("Un robot traverse une ville."), 3))
+
+    def test_story_generator_supports_two_to_five_scenes(self):
+        for count in range(2, 6):
+            self.assertEqual(len(generate_story("Une histoire simple.", scene_count=count)["scenes"]), count)
+        with self.assertRaises(ValueError):
+            generate_story("Une histoire simple.", scene_count=6)
+
+    def test_story_generator_validates_inputs(self):
+        with self.assertRaises(TypeError):
+            generate_story(None)
+        with self.assertRaises(ValueError):
+            generate_story("   ")
+        with self.assertRaises(TypeError):
+            generate_story("Une histoire.", scene_count="3")
+        with self.assertRaises(TypeError):
+            generate_story("Une histoire.", prompt_analysis=[])
 
 if __name__ == "__main__":
     unittest.main()
