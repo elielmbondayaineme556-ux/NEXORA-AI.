@@ -17,6 +17,7 @@ from nexora_audio import create_ambient_track
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import create_character_profile, draw_character, get_scene_expression
 from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
+from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -363,6 +364,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     process = subprocess.Popen(command, stdin=subprocess.PIPE,
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
+        previous_frame = None
         for scene_index, scene in enumerate(timeline, start=1):
             duration = scene["end_seconds"] - scene["start_seconds"]
             frame_count = max(1, int(round(duration * FPS)))
@@ -375,7 +377,15 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     camera_motion, frame_index / max(frame_count - 1, 1)
                 )
                 frame = apply_camera_transform(frame, camera_transform)
-                frame = _apply_scene_fade(frame, frame_index, frame_count)
+                if scene_index == 1:
+                    frame = _apply_scene_fade(frame, frame_index, frame_count)
+                elif frame_index < TRANSITION_FRAMES:
+                    transition_kind = normalize_transition(scene.get('transition', 'crossfade'))
+                    frame = apply_transition(previous_frame, frame, transition_kind,
+                                             (frame_index + 1) / TRANSITION_FRAMES)
+                if scene_index == len(timeline):
+                    frame = apply_fade_out(frame, frame_index, frame_count, TRANSITION_FRAMES)
+                previous_frame = frame.copy()
                 if process.stdin is None:
                     raise RuntimeError("Le flux vidéo n'est pas disponible.")
                 process.stdin.write(frame.tobytes())
@@ -418,7 +428,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "accessory": character_profile["accessory"],
             "expressions": sorted({get_scene_expression(scene) for scene in timeline}),
         },
-        "transition": "fade_to_black",
+        "transition": "scene_specific",
+        "transition_types": [normalize_transition(scene.get("transition", "crossfade")) for scene in timeline],
         "transition_frames": TRANSITION_FRAMES,
         "audio": audio_info,
         "speech": speech_info,
