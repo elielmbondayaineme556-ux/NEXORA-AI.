@@ -12,6 +12,7 @@ from nexora_engine import get_engine_status, prepare_engine_job
 from nexora_video_core import evaluate_video_route, list_video_routes
 from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade
 from nexora_audio import create_ambient_track
+from nexora_voice import create_narration_script
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -157,6 +158,23 @@ class NexoraStoryboardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
                 create_ambient_track(Path(directory) / "bad.wav", 1, style="unknown")
+
+
+    def test_voice_module_creates_timed_narration_script(self):
+        result = create_narration_script(self.plan["scenes"])
+        self.assertEqual(result["module"], "NEXORA VOICE")
+        self.assertEqual(result["status"], "script_ready_audio_not_generated")
+        self.assertEqual(result["scene_count"], len(self.plan["scenes"]))
+        self.assertTrue(result["full_text"])
+        self.assertEqual(result["narration"][0]["start_seconds"], 0)
+
+    def test_voice_module_rejects_invalid_scene_list(self):
+        with self.assertRaises(ValueError):
+            create_narration_script([])
+
+    def test_voice_module_rejects_invalid_speech_rate(self):
+        with self.assertRaises(ValueError):
+            create_narration_script(self.plan["scenes"], words_per_minute=20)
 
     def test_video_renderer_supports_visual_styles(self):
         manifest = create_render_manifest(self.plan, self.motion)
