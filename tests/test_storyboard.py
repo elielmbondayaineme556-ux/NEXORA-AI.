@@ -406,6 +406,27 @@ class NexoraStoryboardTests(unittest.TestCase):
             "asset_refs": scene["asset_refs"]
         }))
 
+    def test_character_gesture_engine_animates_prop_actions(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice."}])
+        interaction = {"action": "inspect", "asset_id": "crystal-1", "name": "cristal"}
+        first = Image.new("RGBA", (180, 180), (0, 0, 0, 0))
+        second = Image.new("RGBA", (180, 180), (0, 0, 0, 0))
+        draw_character(ImageDraw.Draw(first, "RGBA"), profile, 80, 90,
+                       interaction=interaction, gesture="inspect_prop", progress=0.0)
+        draw_character(ImageDraw.Draw(second, "RGBA"), profile, 80, 90,
+                       interaction=interaction, gesture="inspect_prop", progress=0.125)
+        self.assertNotEqual(first.tobytes(), second.tobytes())
+
+    def test_character_gesture_engine_rejects_mismatched_gesture(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice."}])
+        image = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            draw_character(ImageDraw.Draw(image, "RGBA"), profile, 80, 80,
+                           interaction={"action": "hold", "name": "carte"},
+                           gesture="celebrate")
+
     def test_character_interaction_renders_object_in_hand(self):
         from nexora_character_engine import create_character_profile, draw_character
         profile = create_character_profile([{"story_beat": "Une exploratrice."}])
