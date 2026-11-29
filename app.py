@@ -4,6 +4,7 @@ from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_story_generator import generate_story
 from nexora_memory_engine import create_story_memory, apply_story_memory
 from nexora_world_engine import build_world, apply_world_to_scenes
+from nexora_asset_engine import build_asset_catalog, apply_asset_catalog_to_scenes
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -49,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V2.4 — World Renderer : transforme les plans de monde en décors illustrés réutilisables dans les vidéos.</p>
+    <p class="muted">Prototype V2.5 — Asset Engine : organise les décors, objets et personnages en références réutilisables.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -298,7 +299,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "2.3",
+        "version": "2.5",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
@@ -347,18 +348,21 @@ def generate():
         plan["scenes"] = enrich_scenes(plan["scenes"], prompt_analysis)
         plan["scenes"] = apply_story_memory(plan["scenes"], story_memory)
         plan["scenes"] = apply_world_to_scenes(plan["scenes"], world_blueprint)
+        asset_catalog = build_asset_catalog(world_blueprint)
+        plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
         engine_job = prepare_engine_job(render_manifest)
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "2.3",
+            "version": "2.5",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
             "story_memory": story_memory,
             "world": world_blueprint,
+            "assets": asset_catalog,
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
@@ -385,6 +389,8 @@ def render_video():
         plan = create_scene_plan(concept)
         plan["scenes"] = apply_story_memory(plan["scenes"], story_memory)
         plan["scenes"] = apply_world_to_scenes(plan["scenes"], world_blueprint)
+        asset_catalog = build_asset_catalog(world_blueprint)
+        plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
         motion = create_motion_plan(plan["scenes"])
         manifest = create_render_manifest(plan, motion, output_format="mp4")
         filename = f"nexora_{uuid4().hex}.mp4"
@@ -400,8 +406,9 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "2.4",
+            "version": "2.5",
             "world": world_blueprint,
+            "assets": asset_catalog,
             "video": video,
             "video_url": f"/videos/{filename}"
         })
