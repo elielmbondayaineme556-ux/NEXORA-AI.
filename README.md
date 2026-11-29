@@ -2,11 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V3.1 — Character Emotion Engine
+## Version actuelle : V3.2 — Character Gesture Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
+- **NEXORA CHARACTER GESTURE ENGINE (V3.2)** : anime de façon déterministe les gestes liés aux accessoires (tenir, présenter, examiner, atteindre), avec de légères variations temporelles et un positionnement de l'objet relatif à la main. Les gestes restent synchronisés avec la progression de la scène ; le système est procédural et non entraîné.
 - **NEXORA CHARACTER EMOTION ENGINE (V3.1)** : coordonne de façon déterministe l'expression faciale, la pose et le geste selon les indices explicites de chaque scène. Les gestes liés aux accessoires (tenir, présenter, examiner, atteindre) réutilisent les interactions déjà reconnues par le moteur. Le plan est exposé dans le manifeste de rendu ; il ne s'agit pas d'un modèle entraîné.
 - **NEXORA CHARACTER EXPRESSION (V3.0)** : analyse les indices textuels explicites pour sélectionner des expressions neutre, joyeuse, surprise, préoccupée, curieuse, déterminée ou calme. Le rendu ajoute des détails simples aux yeux, sourcils et bouche sans modifier le profil visuel stable du personnage. La sélection est déterministe et n'utilise pas de modèle entraîné.
 - **NEXORA CHARACTER INTERACTION (V2.9)** : repère des actions explicites dans le texte (tenir, montrer, examiner ou toucher) et relie le personnage à un accessoire déjà référencé dans le catalogue. Le rendu place une représentation 2D de l'objet près de la main et évite de dessiner une seconde copie de cet accessoire dans le décor. La planification est déterministe et ne repose pas sur un modèle entraîné.
@@ -99,4 +100,4 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 
 ## Prochain objectif
 
-Améliorer la mise en scène des personnages et la synchronisation temporelle des gestes avec les événements narratifs, avant d'étudier des modèles visuels spécialisés.
+Développer des interactions plus riches entre personnages, accessoires et événements narratifs, puis améliorer la composition des plans et la diversité visuelle.
