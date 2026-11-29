@@ -17,7 +17,7 @@ from nexora_audio import create_ambient_track
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
-                                      get_scene_interaction, get_scene_emotion_plan)
+                                      get_scene_interaction, get_scene_emotion_plan,\n                                      get_scene_interaction_plan)
 from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from nexora_director_engine import create_director_plan, validate_director_plan
@@ -525,7 +525,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 for index, scene in enumerate(timeline)
                 if (plan := get_scene_emotion_plan(scene))["interaction"] is not None
             ],
-            "emotion_module": "NEXORA CHARACTER EMOTION ENGINE",
+            "scene_interaction_plans": [\n                {"scene": index + 1, **get_scene_interaction_plan(scene)}\n                for index, scene in enumerate(timeline)\n            ],\n            "emotion_module": "NEXORA CHARACTER EMOTION ENGINE",
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
             "interaction_module": "NEXORA CHARACTER INTERACTION",
         },
