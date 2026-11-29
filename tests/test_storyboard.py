@@ -325,7 +325,7 @@ class NexoraStoryboardTests(unittest.TestCase):
         draw_character(ImageDraw.Draw(first, "RGBA"), profile, 80, 80,
                        progress=0.0, pose="walking")
         draw_character(ImageDraw.Draw(middle, "RGBA"), profile, 80, 80,
-                       progress=0.25, pose="walking")
+                       progress=0.125, pose="walking")
         self.assertNotEqual(first.tobytes(), middle.tobytes())
 
     def test_character_animation_is_repeatable(self):
