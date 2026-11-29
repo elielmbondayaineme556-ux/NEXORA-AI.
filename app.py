@@ -1,13 +1,17 @@
-from flask import Flask, jsonify, render_template_string, request
+from flask import Flask, jsonify, render_template_string, request, send_from_directory
 from nexora_brain import analyze_idea
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
+from nexora_video_renderer import render_manifest_to_mp4
+from pathlib import Path
+from uuid import uuid4
 from nexora_video_core import evaluate_video_route
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+VIDEO_OUTPUT_DIR = Path(__file__).parent / "generated_videos"
 
 HTML = """
 <!doctype html>
@@ -45,20 +49,65 @@ HTML = """
     <textarea id="idea" maxlength="4000" required minlength="8" placeholder="Exemple : Une exploratrice arrive sur une planète inconnue. Elle découvre une ville lumineuse."></textarea>
     <div class="meta"><span id="counter">0</span>/4000 caractères</div>
     <button id="submit" type="submit">Créer le storyboard</button>
+    <button id="render-video" type="button">Créer une vidéo animée test</button>
   </form>
   <section aria-live="polite">
     <h2>Résultat</h2>
     <div id="output" class="muted">Ton storyboard apparaîtra ici.</div>
   </section>
-  <p class="notice">Cette version prépare le scénario. Elle ne génère pas encore de fichier vidéo.</p>
+  <p class="notice">Le moteur prototype peut créer une courte vidéo MP4 animée avec des formes et du texte. La génération de scènes photoréalistes par IA viendra dans une autre étape.</p>
   <script>
     const form = document.getElementById("idea-form");
     const idea = document.getElementById("idea");
     const output = document.getElementById("output");
     const submit = document.getElementById("submit");
+    const renderVideoButton = document.getElementById("render-video");
     idea.addEventListener("input", () => {
       document.getElementById("counter").textContent = idea.value.length;
     });
+    renderVideoButton.addEventListener("click", async () => {
+      if (idea.value.trim().length < 8) {
+        output.textContent = "Écris d'abord une idée d'au moins 8 caractères.";
+        output.className = "error";
+        return;
+      }
+      renderVideoButton.disabled = true;
+      submit.disabled = true;
+      output.textContent = "NEXORA VIDEO CORE prépare et encode ta vidéo MP4...";
+      output.className = "muted";
+      try {
+        const response = await fetch("/api/render", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({idea: idea.value})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "La création vidéo a échoué.");
+        output.replaceChildren();
+        const result = document.createElement("p");
+        result.className = "meta";
+        result.textContent =
+          "Vidéo créée : " + data.video.width + "×" + data.video.height +
+          " · " + data.video.fps + " images/s · " + data.video.duration_seconds + " secondes";
+        const link = document.createElement("a");
+        link.href = data.video_url;
+        link.textContent = "Ouvrir la vidéo MP4";
+        link.style.color = "#9fc2ff";
+        link.style.fontWeight = "bold";
+        link.style.padding = "12px 0";
+        const note = document.createElement("p");
+        note.className = "meta";
+        note.textContent = data.video.note;
+        output.append(result, link, note);
+      } catch (error) {
+        output.textContent = error.message;
+        output.className = "error";
+      } finally {
+        renderVideoButton.disabled = false;
+        submit.disabled = false;
+      }
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       submit.disabled = true;
@@ -166,7 +215,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "0.4",
+        "version": "0.5",
         "engine": get_engine_status()
     })
 
@@ -192,8 +241,8 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "0.3",
-            "type": "rule_based_prototype",
+            "version": "0.5",
+            "type": "original_procedural_video_renderer",
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
@@ -202,6 +251,41 @@ def generate():
         })
     except (TypeError, ValueError) as error:
         return jsonify({"error": str(error)}), 400
+
+
+@app.post("/api/render")
+def render_video():
+    """Create a short procedural MP4 using NEXORA's own renderer."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Envoie une requête JSON valide."}), 400
+
+    try:
+        concept = analyze_idea(data.get("idea", ""))
+        plan = create_scene_plan(concept)
+        motion = create_motion_plan(plan["scenes"])
+        manifest = create_render_manifest(plan, motion, output_format="mp4")
+        filename = f"nexora_{uuid4().hex}.mp4"
+        VIDEO_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        output_path = VIDEO_OUTPUT_DIR / filename
+        video = render_manifest_to_mp4(manifest, output_path)
+        return jsonify({
+            "project": "NEXORA AI",
+            "video": video,
+            "video_url": f"/videos/{filename}"
+        })
+    except (TypeError, ValueError, RuntimeError) as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.get("/videos/<filename>")
+def download_video(filename):
+    if not filename.endswith(".mp4") or "/" in filename or "\\" in filename:
+        return jsonify({"error": "Nom de fichier invalide."}), 400
+    return send_from_directory(
+        VIDEO_OUTPUT_DIR, filename, as_attachment=True,
+        download_name="nexora-video.mp4"
+    )
 
 
 @app.errorhandler(413)
