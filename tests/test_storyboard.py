@@ -816,3 +816,38 @@ class NexoraStoryboardTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CharacterSceneInteractionV33Tests(unittest.TestCase):
+    def test_prop_interaction_uses_existing_catalog_reference(self):
+        from nexora_character_engine import get_scene_interaction_plan
+        scene = {"visual_prompt": "Le personnage examine la carte.",
+                 "asset_refs": [{"asset_id": "prop-map-01", "category": "prop", "name": "carte"}]}
+        plan = get_scene_interaction_plan(scene)
+        self.assertEqual(plan["target_type"], "prop")
+        self.assertEqual(plan["target_id"], "prop-map-01")
+        self.assertEqual(plan["gesture"], "inspect_prop")
+
+    def test_environment_observation_uses_existing_world_identity(self):
+        from nexora_character_engine import get_scene_interaction_plan
+        scene = {"visual_prompt": "Le personnage observe le paysage.",
+                 "world_design": {"world_id": "world-forest-01", "environment": "nature",
+                                  "environment_label": "Forêt"}}
+        plan = get_scene_interaction_plan(scene)
+        self.assertEqual(plan["target_type"], "environment")
+        self.assertEqual(plan["action"], "observe")
+        self.assertEqual(plan["target_id"], "world-forest-01")
+        self.assertEqual(plan["gesture"], "point")
+
+    def test_scene_interaction_falls_back_without_inventing_target(self):
+        from nexora_character_engine import get_scene_interaction_plan
+        plan = get_scene_interaction_plan({"visual_prompt": "Le personnage avance."})
+        self.assertEqual(plan["target_type"], "none")
+        self.assertIsNone(plan["target_id"])
+
+    def test_scene_interaction_plan_is_deterministic_and_safe(self):
+        from nexora_character_engine import get_scene_interaction_plan
+        scene = {"visual_prompt": "Le personnage regarde le ciel.",
+                 "world_design": {"world_id": "world-space-01", "environment_label": "Espace"}}
+        self.assertEqual(get_scene_interaction_plan(scene), get_scene_interaction_plan(scene))
+        self.assertEqual(get_scene_interaction_plan(None)["target_type"], "none")
