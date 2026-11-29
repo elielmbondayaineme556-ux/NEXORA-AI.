@@ -43,7 +43,8 @@ def create_render_manifest(plan: dict, motion_plan: list[dict], output_format: s
             "camera_motion": motion.get("camera_motion", ""),
             "subject_motion": motion.get("subject_motion", ""),
             "motion_description": motion.get("description", ""),
-            "world_design": dict(scene.get("world_design", {})) if isinstance(scene.get("world_design"), dict) else {}
+            "world_design": dict(scene.get("world_design", {})) if isinstance(scene.get("world_design"), dict) else {},
+            "asset_ids": list(scene.get("asset_ids", [])) if isinstance(scene.get("asset_ids"), list) else []
         })
         cursor = end
 
