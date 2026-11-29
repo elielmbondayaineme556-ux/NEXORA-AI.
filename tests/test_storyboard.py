@@ -312,6 +312,30 @@ class NexoraStoryboardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_character_profile([])
 
+    def test_render_manifest_preserves_world_design_for_video_renderer(self):
+        scenes = [{"scene": 1, "title": "Village", "story_beat": "Un village calme.",
+                   "world_design": {"world_id": "nexora_world_village",
+                                    "environment": "village",
+                                    "visual_style": "animation_2d",
+                                    "palette_tokens": ["warm_earth"],
+                                    "layer_ids": ["village_1"],
+                                    "object_ids": ["prop_1_carte"]}}]
+        plan = {"scenes": scenes}
+        motion = [{"camera_motion": "plan_fixe", "subject_motion": "static",
+                   "description": "Plan fixe"}]
+        manifest = create_render_manifest(plan, motion)
+        self.assertEqual(manifest["timeline"][0]["world_design"]["environment"], "village")
+        self.assertEqual(manifest["timeline"][0]["world_design"]["object_ids"], ["prop_1_carte"])
+
+    def test_video_renderer_uses_world_environment_and_draws_reusable_props(self):
+        scene = {"title": "Une scène abstraite", "story_beat": "Une histoire.",
+                 "world_design": {"environment": "village",
+                                  "object_ids": ["prop_1_carte", "prop_2_cristal"]}}
+        self.assertEqual(_scene_theme(scene), "village")
+        frame = _make_frame(scene, 1, 1, 4, 12, style="cosmic")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
+
     def test_video_renderer_detects_scene_environment_themes(self):
         from nexora_video_renderer import _scene_theme
         self.assertEqual(_scene_theme({"story_beat": "Une planète inconnue apparaît."}), "space")
