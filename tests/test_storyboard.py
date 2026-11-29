@@ -9,6 +9,7 @@ from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_story_generator import generate_story
 from nexora_memory_engine import create_story_memory, apply_story_memory
 from nexora_world_engine import build_world, apply_world_to_scenes
+from nexora_asset_engine import build_asset_catalog, apply_asset_catalog_to_scenes
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -570,6 +571,46 @@ class NexoraStoryboardTests(unittest.TestCase):
             apply_story_memory([], {})
         with self.assertRaises(TypeError):
             apply_story_memory([None], {})
+
+
+    def test_asset_engine_builds_deterministic_reusable_catalog(self):
+        prompt = "Un robot traverse une ville avec une carte."
+        analysis = analyze_prompt(prompt)
+        memory = create_story_memory(prompt, analysis)
+        world = build_world(prompt, analysis, memory)
+        first = build_asset_catalog(world)
+        second = build_asset_catalog(world)
+        self.assertEqual(first, second)
+        self.assertEqual(first["module"], "NEXORA ASSET ENGINE")
+        self.assertEqual(first["capability"], "procedural_asset_catalog_only")
+        self.assertTrue(any(asset["category"] == "background" for asset in first["assets"]))
+        self.assertTrue(any(asset["category"] == "prop" for asset in first["assets"]))
+        self.assertTrue(any(asset["category"] == "character" for asset in first["assets"]))
+
+    def test_asset_engine_attaches_stable_ids_to_each_scene_and_manifest(self):
+        prompt = "Une exploratrice découvre une forêt avec un carnet."
+        analysis = analyze_prompt(prompt)
+        memory = create_story_memory(prompt, analysis)
+        world = build_world(prompt, analysis, memory)
+        scenes = apply_world_to_scenes([{"scene": 1}, {"scene": 2}], world)
+        catalog = build_asset_catalog(world)
+        annotated = apply_asset_catalog_to_scenes(scenes, catalog)
+        self.assertEqual(annotated[0]["asset_ids"], annotated[1]["asset_ids"])
+        self.assertTrue(annotated[0]["asset_ids"])
+        manifest = create_render_manifest(
+            {"scenes": annotated}, create_motion_plan(annotated)
+        )
+        self.assertEqual(manifest["timeline"][0]["asset_ids"], annotated[0]["asset_ids"])
+
+    def test_asset_engine_rejects_invalid_catalog_and_world(self):
+        with self.assertRaises(TypeError):
+            build_asset_catalog(None)
+        with self.assertRaises(ValueError):
+            build_asset_catalog({})
+        with self.assertRaises(ValueError):
+            apply_asset_catalog_to_scenes([{"scene": 1}], {})
+        with self.assertRaises(ValueError):
+            apply_asset_catalog_to_scenes([], {"module": "NEXORA ASSET ENGINE", "assets": []})
 
 if __name__ == "__main__":
     unittest.main()
