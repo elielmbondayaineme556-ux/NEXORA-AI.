@@ -16,6 +16,7 @@ import imageio_ffmpeg
 from nexora_audio import create_ambient_track
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import create_character_profile, draw_character, get_scene_expression
+from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -369,6 +370,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 frame = _make_frame(scene, scene_index, len(timeline),
                                     frame_index, frame_count, style=style,
                                     character_profile=character_profile)
+                camera_motion = scene.get('camera_motion', 'static')
+                camera_transform = get_camera_transform(
+                    camera_motion, frame_index / max(frame_count - 1, 1)
+                )
+                frame = apply_camera_transform(frame, camera_transform)
                 frame = _apply_scene_fade(frame, frame_index, frame_count)
                 if process.stdin is None:
                     raise RuntimeError("Le flux vidéo n'est pas disponible.")
