@@ -2,12 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V1.9 — Director Engine
+## Version actuelle : V2.0 — Prompt Intelligence
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
-- **NEXORA BRAIN** : normalise et analyse le texte, puis repère les éléments narratifs.
+- **NEXORA BRAIN** : normalise le texte et prépare le résumé narratif.\n- **NEXORA PROMPT INTELLIGENCE** : détecte par règles explicables les sujets, environnements, actions, ambiances, styles visuels, éclairages et indications de caméra, puis enrichit les scènes.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
 - **NEXORA DIRECTOR ENGINE** : coordonne le rythme des scènes, les mouvements de caméra, les transitions et les expressions des personnages avec un plan de production déterministe.
@@ -23,7 +23,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 
 ## Ce que le moteur sait faire maintenant
 
-- Accepter un storyboard NEXORA.
+- Analyser une description et extraire des indices visuels structurés avec NEXORA PROMPT INTELLIGENCE.\n- Enrichir chaque scène avec les environnements, ambiances, styles et éclairages détectés.\n- Accepter un storyboard NEXORA.
 - Créer une animation graphique avec des formes en mouvement et du texte.
 - Produire un MP4 en 640×360 à 12 images par seconde.
 - Choisir parmi quatre styles graphiques : cosmique, néon, coucher de soleil et minimaliste.
@@ -72,8 +72,8 @@ python -m unittest discover -s tests
 - `POST /api/voice-script` : prépare le texte de narration sans produire encore de fichier vocal.
 - `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.
 
-Les tests automatisés couvrent la planification du réalisateur, le rendu MP4, les transitions, les styles visuels, la création audio WAV, les scripts vocaux et le placement des segments de narration sur la chronologie.
+Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scènes, la planification du réalisateur, le rendu MP4, les transitions, les styles visuels, la création audio WAV, les scripts vocaux et le placement des segments de narration sur la chronologie.
 
 ## Prochain objectif
 
-Améliorer la composition visuelle et les mouvements, puis étudier les pistes d'un véritable modèle génératif vidéo.
+Améliorer l'analyse contextuelle et préparer un premier jeu de données descriptif pour de futurs modèles spécialisés.
