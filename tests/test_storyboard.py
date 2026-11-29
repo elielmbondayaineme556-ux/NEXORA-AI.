@@ -13,6 +13,8 @@ from nexora_video_core import evaluate_video_route, list_video_routes
 from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade
 from nexora_audio import create_ambient_track
 from nexora_voice import create_narration_script
+from nexora_speech_engine import get_speech_engine_status
+from unittest.mock import patch
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -175,6 +177,22 @@ class NexoraStoryboardTests(unittest.TestCase):
     def test_voice_module_rejects_invalid_speech_rate(self):
         with self.assertRaises(ValueError):
             create_narration_script(self.plan["scenes"], words_per_minute=20)
+
+
+    def test_speech_engine_reports_unavailable_without_local_binary(self):
+        with patch("nexora_speech_engine.shutil.which", return_value=None):
+            status = get_speech_engine_status()
+        self.assertEqual(status["module"], "NEXORA SPEECH")
+        self.assertEqual(status["state"], "unavailable")
+        self.assertFalse(status["can_synthesize_speech"])
+        self.assertIsNone(status["engine"])
+
+    def test_speech_engine_detects_espeak_ng(self):
+        with patch("nexora_speech_engine.shutil.which", side_effect=lambda name: "/usr/bin/espeak-ng" if name == "espeak-ng" else None):
+            status = get_speech_engine_status()
+        self.assertEqual(status["state"], "available")
+        self.assertEqual(status["engine"], "espeak-ng")
+        self.assertTrue(status["can_synthesize_speech"])
 
     def test_video_renderer_supports_visual_styles(self):
         manifest = create_render_manifest(self.plan, self.motion)
