@@ -7,7 +7,8 @@ NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
-- **NEXORA BRAIN** : normalise le texte et prépare le résumé narratif.\n- **NEXORA PROMPT INTELLIGENCE** : détecte par règles explicables les sujets, environnements, actions, ambiances, styles visuels, éclairages et indications de caméra, puis enrichit les scènes.
+- **NEXORA BRAIN** : normalise le texte et prépare le résumé narratif.
+- **NEXORA PROMPT INTELLIGENCE** : détecte par règles explicables les sujets, environnements, actions, ambiances, styles visuels, éclairages et indications de caméra, puis enrichit les scènes.
 - **NEXORA SCENE** : construit les scènes, propose une direction visuelle et un cadrage.
 - **NEXORA MOTION** : propose des mouvements de caméra et de sujet.
 - **NEXORA DIRECTOR ENGINE** : coordonne le rythme des scènes, les mouvements de caméra, les transitions et les expressions des personnages avec un plan de production déterministe.
@@ -23,7 +24,9 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 
 ## Ce que le moteur sait faire maintenant
 
-- Analyser une description et extraire des indices visuels structurés avec NEXORA PROMPT INTELLIGENCE.\n- Enrichir chaque scène avec les environnements, ambiances, styles et éclairages détectés.\n- Accepter un storyboard NEXORA.
+- Analyser une description et extraire des indices visuels structurés avec NEXORA PROMPT INTELLIGENCE.
+- Enrichir chaque scène avec les environnements, ambiances, styles et éclairages détectés.
+- Accepter un storyboard NEXORA.
 - Créer une animation graphique avec des formes en mouvement et du texte.
 - Produire un MP4 en 640×360 à 12 images par seconde.
 - Choisir parmi quatre styles graphiques : cosmique, néon, coucher de soleil et minimaliste.
