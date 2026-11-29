@@ -53,18 +53,31 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_width: int) -> li
     return lines[:4]
 
 
-def _scene_palette(scene: dict) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+VISUAL_STYLES = {
+    "cosmic": {"deep": (8, 14, 35), "accent": (94, 145, 255), "label": "Cosmique"},
+    "neon": {"deep": (24, 8, 35), "accent": (255, 74, 190), "label": "Néon"},
+    "sunset": {"deep": (48, 19, 24), "accent": (255, 157, 78), "label": "Coucher de soleil"},
+    "minimal": {"deep": (20, 27, 35), "accent": (111, 207, 181), "label": "Minimaliste"},
+}
+
+
+def _scene_palette(scene: dict, style: str = "cosmic") -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    if style not in VISUAL_STYLES:
+        raise ValueError("Style visuel inconnu.")
+    base = VISUAL_STYLES[style]
     seed = str(scene.get("title", "")) + str(scene.get("visual_prompt", ""))
     digest = hashlib.sha256(seed.encode("utf-8")).digest()
-    accent = (70 + digest[0] % 120, 90 + digest[1] % 120, 150 + digest[2] % 100)
-    deep = (9 + digest[3] % 12, 14 + digest[4] % 18, 30 + digest[5] % 25)
+    deep = tuple(max(0, min(255, channel + digest[index] % 13 - 6))
+                 for index, channel in enumerate(base["deep"]))
+    accent = tuple(max(0, min(255, channel + digest[index + 3] % 31 - 15))
+                   for index, channel in enumerate(base["accent"]))
     return deep, accent
 
 
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
-                frames_in_scene: int) -> Image.Image:
+                frames_in_scene: int, style: str = "cosmic") -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
-    deep, accent = _scene_palette(scene)
+    deep, accent = _scene_palette(scene, style)
     image = Image.new("RGB", (WIDTH, HEIGHT), deep)
     draw = ImageDraw.Draw(image, "RGBA")
 
@@ -87,10 +100,15 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                   center_x + radius // 2, center_y + radius // 2),
                  fill=(235, 242, 255, 230))
 
-    for star in range(18):
-        x = (star * 97 + frame_index * (2 + star % 3)) % WIDTH
-        y = (star * 53 + 29) % HEIGHT
-        draw.ellipse((x, y, x + 2, y + 2), fill=(220, 232, 255, 150))
+    if style == "minimal":
+        for line in range(5):
+            y = 34 + line * 25
+            draw.line((28, y, WIDTH - 28, y), fill=accent + (35,), width=1)
+    else:
+        for star in range(18):
+            x = (star * 97 + frame_index * (2 + star % 3)) % WIDTH
+            y = (star * 53 + 29) % HEIGHT
+            draw.ellipse((x, y, x + 2, y + 2), fill=(220, 232, 255, 150))
 
     # Bottom panel and readable scene text.
     draw.rounded_rectangle((24, 205, 616, 336), radius=18, fill=(5, 10, 22, 220),
@@ -112,8 +130,11 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     return image
 
 
-def render_manifest_to_mp4(manifest: dict, output_path: str | Path) -> dict:
-    """Render a small MP4 motion-graphics video from a NEXORA render manifest."""
+def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
+                           style: str = "cosmic") -> dict:
+    """Render a small MP4 motion-graphics video using a selected visual style."""
+    if style not in VISUAL_STYLES:
+        raise ValueError("Style visuel inconnu. Choisis cosmic, neon, sunset ou minimal.")
     if not isinstance(manifest, dict):
         raise TypeError("Le manifeste de rendu doit être un objet.")
     if manifest.get("project") != "NEXORA AI":
@@ -168,7 +189,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path) -> dict:
             frame_count = max(1, int(round(duration * FPS)))
             for frame_index in range(frame_count):
                 frame = _make_frame(scene, scene_index, len(timeline),
-                                    frame_index, frame_count)
+                                    frame_index, frame_count, style=style)
                 if process.stdin is None:
                     raise RuntimeError("Le flux vidéo n'est pas disponible.")
                 process.stdin.write(frame.tobytes())
@@ -193,6 +214,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path) -> dict:
         "render_status": "completed",
         "renderer": "NEXORA VIDEO CORE",
         "video_type": "procedural_motion_graphics",
+        "visual_style": style,
+        "visual_style_label": VISUAL_STYLES[style]["label"],
         "file": destination.name,
         "width": WIDTH,
         "height": HEIGHT,
