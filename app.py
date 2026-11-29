@@ -265,7 +265,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "1.9",
+        "version": "2.1",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
