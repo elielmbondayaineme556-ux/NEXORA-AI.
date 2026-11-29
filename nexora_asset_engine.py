@@ -133,7 +133,19 @@ def apply_asset_catalog_to_scenes(scenes: list[dict], catalog: dict) -> list[dic
         requested.update(f"asset_{_stable_token(value)}" for value in world_design.get("layer_ids", []))
         requested.update(f"asset_{_stable_token(value)}" for value in world_design.get("object_ids", []))
         requested.update(character_ids)
-        item["asset_ids"] = [asset_id for asset_id in background_ids + prop_ids + character_ids
-                             if asset_id in valid_ids and (asset_id in requested or asset_id in character_ids)]
+        selected_ids = [asset_id for asset_id in background_ids + prop_ids + character_ids
+                        if asset_id in valid_ids and (asset_id in requested or asset_id in character_ids)]
+        item["asset_ids"] = selected_ids
+        item["asset_refs"] = [
+            {
+                "asset_id": asset["asset_id"],
+                "category": asset["category"],
+                "name": asset["name"],
+                "source_id": asset.get("source_id"),
+                "renderer_hint": asset.get("renderer_hint", "procedural_2d")
+            }
+            for asset in assets
+            if isinstance(asset, dict) and asset.get("asset_id") in selected_ids
+        ]
         annotated.append(item)
     return annotated
