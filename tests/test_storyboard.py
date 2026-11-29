@@ -1,6 +1,7 @@
 import unittest
 from PIL import Image
 import tempfile
+import wave
 from pathlib import Path
 
 from nexora_brain import analyze_idea
@@ -10,6 +11,7 @@ from nexora_render import create_render_manifest
 from nexora_engine import get_engine_status, prepare_engine_job
 from nexora_video_core import evaluate_video_route, list_video_routes
 from nexora_video_renderer import render_manifest_to_mp4, _make_frame, _apply_scene_fade
+from nexora_audio import create_ambient_track
 
 
 class NexoraStoryboardTests(unittest.TestCase):
@@ -136,6 +138,25 @@ class NexoraStoryboardTests(unittest.TestCase):
             self.assertEqual(result["render_status"], "completed")
             self.assertEqual(result["video_type"], "procedural_motion_graphics")
             self.assertEqual(result["duration_seconds"], 1)
+            self.assertEqual(result["audio"]["audio_status"], "completed")
+            self.assertEqual(result["audio"]["audio_type"], "original_procedural_ambient_tone")
+
+
+    def test_audio_module_creates_a_valid_wav_track(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "ambience.wav"
+            result = create_ambient_track(output_path, 1, style="cosmic")
+            self.assertTrue(output_path.exists())
+            self.assertEqual(result["audio_status"], "completed")
+            with wave.open(str(output_path), "rb") as wav_file:
+                self.assertEqual(wav_file.getframerate(), 22050)
+                self.assertEqual(wav_file.getnchannels(), 1)
+                self.assertAlmostEqual(wav_file.getnframes() / wav_file.getframerate(), 1, places=2)
+
+    def test_audio_module_rejects_unknown_style(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                create_ambient_track(Path(directory) / "bad.wav", 1, style="unknown")
 
     def test_video_renderer_supports_visual_styles(self):
         manifest = create_render_manifest(self.plan, self.motion)
