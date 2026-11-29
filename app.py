@@ -377,8 +377,14 @@ def render_video():
         return jsonify({"error": "Envoie une requête JSON valide."}), 400
 
     try:
-        concept = analyze_idea(data.get("idea", ""))
+        idea = data.get("idea", "")
+        concept = analyze_idea(idea)
+        prompt_analysis = analyze_prompt(idea)
+        story_memory = create_story_memory(idea, prompt_analysis)
+        world_blueprint = build_world(idea, prompt_analysis, story_memory)
         plan = create_scene_plan(concept)
+        plan["scenes"] = apply_story_memory(plan["scenes"], story_memory)
+        plan["scenes"] = apply_world_to_scenes(plan["scenes"], world_blueprint)
         motion = create_motion_plan(plan["scenes"])
         manifest = create_render_manifest(plan, motion, output_format="mp4")
         filename = f"nexora_{uuid4().hex}.mp4"
@@ -394,6 +400,8 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
+            "version": "2.4",
+            "world": world_blueprint,
             "video": video,
             "video_url": f"/videos/{filename}"
         })
