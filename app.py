@@ -37,7 +37,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V0.1 — transforme une idée en storyboard vidéo structuré.</p>
+    <p class="muted">Prototype V0.3 — prépare un storyboard et une tâche pour un futur moteur vidéo.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -151,7 +151,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "0.2",
+        "version": "0.3",
         "engine": get_engine_status()
     })
 
@@ -170,7 +170,7 @@ def generate():
         engine_job = prepare_engine_job(render_manifest)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "0.1",
+            "version": "0.3",
             "type": "rule_based_prototype",
             "plan": plan,
             "motion": motion,
