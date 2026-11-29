@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V0.9 — NEXORA AUDIO
+## Version actuelle : V1.0 — NEXORA VOICE
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -13,6 +13,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA RENDER** : assemble le storyboard et les mouvements dans un manifeste chronologique.
 - **NEXORA ENGINE** : valide et prépare les tâches de rendu.
 - **NEXORA AUDIO** : génère une ambiance sonore synthétique originale, adaptée au style visuel, sans utiliser de musique ou d'enregistrement externe.
+- **NEXORA VOICE** : prépare un texte de narration découpé par scène et estime sa durée. La synthèse vocale n'est pas encore connectée.
 - **NEXORA VIDEO CORE** : contient le moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes, ajoute les fondus et encode un MP4 avec une piste audio via FFmpeg.
 
 ## Ce que le moteur sait faire maintenant
@@ -24,6 +25,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - Ajouter un fondu au noir au début et à la fin de chaque scène.
 - Créer une ambiance sonore synthétique douce et l'intégrer à la piste audio du MP4.
 - Adapter les notes de l'ambiance au style visuel choisi.
+- Préparer un script de narration chronométré pour chaque scène.
 - Traiter jusqu'à cinq scènes et 25 secondes par vidéo.
 - Refuser les manifestes invalides ou trop longs.
 
@@ -51,11 +53,12 @@ python -m unittest discover -s tests
 - `GET /health` : état général du projet.
 - `GET /api/video-core` : options techniques évaluées.
 - `POST /api/generate` : storyboard, mouvements et manifeste.
-- `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE.
+- `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE et NEXORA AUDIO.
+- `POST /api/voice-script` : prépare le texte de narration sans produire encore de fichier vocal.
 - `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.
 
-Les tests automatisés couvrent le rendu MP4, les transitions, les styles visuels et la création d'une piste audio WAV.
+Les tests automatisés couvrent le rendu MP4, les transitions, les styles visuels, la création audio WAV et la préparation des scripts de narration.
 
 ## Prochain objectif
 
-Améliorer le design sonore et les animations, puis étudier séparément les techniques nécessaires à un véritable modèle génératif vidéo.
+Étudier une synthèse vocale locale ou un service vocal accessible, puis poursuivre les recherches sur un véritable modèle génératif vidéo.
