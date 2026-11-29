@@ -171,6 +171,57 @@ def _draw_scene_environment(draw: ImageDraw.ImageDraw, theme: str,
                       155 + inset), 190, 350, fill=accent + (100,), width=2)
 
 
+def _draw_catalog_assets(draw: ImageDraw.ImageDraw, scene: dict,
+                         accent: tuple[int, int, int], progress: float) -> list[str]:
+    """Draw simple props using typed references supplied by NEXORA ASSET ENGINE."""
+    references = scene.get("asset_refs", [])
+    if not isinstance(references, list):
+        return []
+    drawn = []
+    prop_index = 0
+    for asset in references:
+        if not isinstance(asset, dict) or asset.get("category") != "prop":
+            continue
+        asset_id = asset.get("asset_id")
+        name = asset.get("name")
+        if not isinstance(asset_id, str) or not isinstance(name, str):
+            continue
+        label = name.lower()
+        px = 500 + (prop_index % 4) * 28 - int(progress * 12)
+        py = 154 + (prop_index % 2) * 24
+        if any(word in label for word in ("cristal", "gemme")):
+            draw.polygon([(px, py - 12), (px + 9, py), (px, py + 12),
+                          (px - 9, py)], fill=accent + (215,),
+                         outline=(245, 248, 255, 235))
+        elif any(word in label for word in ("carte", "livre", "carnet")):
+            draw.rectangle((px - 10, py - 9, px + 10, py + 9),
+                           fill=(205, 177, 125, 240), outline=accent + (235,))
+            draw.line((px, py - 7, px, py + 7), fill=(80, 58, 42, 240), width=1)
+        elif any(word in label for word in ("cle", "clé")):
+            draw.ellipse((px - 7, py - 7, px + 7, py + 7),
+                         outline=(235, 210, 135, 245), width=3)
+            draw.line((px + 6, py, px + 17, py), fill=(235, 210, 135, 245), width=3)
+        elif "fleur" in label:
+            draw.ellipse((px - 5, py - 10, px + 5, py),
+                         fill=(238, 140, 175, 235))
+            draw.ellipse((px - 10, py - 5, px, py + 5),
+                         fill=(238, 140, 175, 235))
+            draw.ellipse((px, py - 5, px + 10, py + 5),
+                         fill=(238, 140, 175, 235))
+            draw.ellipse((px - 3, py - 3, px + 3, py + 3),
+                         fill=(255, 220, 120, 255))
+            draw.line((px, py + 4, px, py + 17), fill=(100, 190, 125, 240), width=2)
+        elif any(word in label for word in ("lampe", "lumiere", "lumière")):
+            draw.ellipse((px - 9, py - 9, px + 9, py + 9),
+                         fill=(255, 218, 130, 180), outline=accent + (240,), width=2)
+        else:
+            draw.ellipse((px - 8, py - 8, px + 8, py + 8),
+                         outline=accent + (235,), width=2)
+        drawn.append(asset_id)
+        prop_index += 1
+    return drawn
+
+
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
                 frames_in_scene: int, style: str = "cosmic",
                 character_profile: dict | None = None) -> Image.Image:
@@ -189,24 +240,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
 
-    # Small reusable props are drawn from the world continuity ledger.
-    world_design = scene.get("world_design")
-    if isinstance(world_design, dict):
-        prop_ids = world_design.get("object_ids", [])
-        prop_labels = [str(value).split("_", 2)[-1] for value in prop_ids[:3]]
-        for index, label in enumerate(prop_labels):
-            px, py = 540 + index * 24, 160 + (index % 2) * 18
-            if "cristal" in label:
-                draw.polygon([(px, py - 10), (px + 8, py), (px, py + 12),
-                              (px - 8, py)], fill=accent + (210,),
-                             outline=(245, 248, 255, 230))
-            elif "carte" in label or "livre" in label or "carnet" in label:
-                draw.rectangle((px - 9, py - 8, px + 9, py + 9),
-                               fill=(205, 177, 125, 235), outline=accent + (230,))
-                draw.line((px, py - 6, px, py + 7), fill=(80, 58, 42, 230), width=1)
-            else:
-                draw.ellipse((px - 7, py - 7, px + 7, py + 7),
-                             outline=accent + (230,), width=2)
+    # Reusable props are now drawn from typed ASSET ENGINE references.
+    _draw_catalog_assets(draw, scene, accent, progress)
 
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
