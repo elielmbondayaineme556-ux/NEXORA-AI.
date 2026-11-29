@@ -2,12 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V2.3 — World Engine
+## Version actuelle : V2.4 — World Renderer
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
-- **NEXORA WORLD ENGINE** : construit un plan de décor 2D réutilisable avec environnement, palette, calques de profondeur, accessoires suivis et règles de continuité communes aux scènes. Il décrit les éléments à produire mais ne génère pas encore les illustrations avec un modèle entraîné.
+- **NEXORA WORLD ENGINE** : construit un plan de décor 2D réutilisable avec environnement, palette, calques de profondeur, accessoires suivis et règles de continuité communes aux scènes.
+- **NEXORA WORLD RENDERER** : transmet le monde au moteur vidéo, dessine les environnements illustrés (dont le village) et représente certains accessoires suivis dans les images rendues. Le rendu reste procédural, pas généré par un modèle entraîné.
 - **NEXORA BRAIN** : normalise le texte et prépare le résumé narratif.
 - **NEXORA MEMORY ENGINE** : construit un registre narratif des sujets, décors, ambiances et objets explicitement présents dans le prompt, puis l'applique à chaque scène pour renforcer la continuité.
 - **NEXORA STORY GENERATOR** : organise le récit en introduction, déclencheur, progression, moment fort et conclusion selon le nombre de scènes ; maintient la continuité du sujet principal avec des règles déterministes.
@@ -29,6 +30,7 @@ Le projet transforme une idée en histoire structurée, conserve les repères na
 
 - Construire une mémoire de continuité commune aux scènes, sans inventer de détails absents du prompt.
 - Construire un plan de monde 2D déterministe avec calques de fond, palette et accessoires réutilisables entre les scènes.
+- Transmettre les plans de monde au manifeste vidéo et dessiner les décors ainsi que certains accessoires suivis pendant le rendu MP4.
 - Construire une progression narrative cohérente de 2 à 5 scènes avec NEXORA STORY GENERATOR.
 - Maintenir des notes de continuité pour conserver le même sujet d'une scène à l'autre.
 - Analyser une description et extraire des indices visuels structurés avec NEXORA PROMPT INTELLIGENCE.
@@ -86,4 +88,4 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 
 ## Prochain objectif
 
-Relier les plans de monde aux dessins effectifs du moteur vidéo, puis préparer un jeu de données descriptif pour de futurs modèles spécialisés.
+Améliorer les formes et accessoires dessinés, puis préparer un jeu de données descriptif pour de futurs modèles spécialisés.
