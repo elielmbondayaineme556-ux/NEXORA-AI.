@@ -8,6 +8,7 @@ from nexora_video_renderer import render_manifest_to_mp4
 from pathlib import Path
 from uuid import uuid4
 from nexora_video_core import evaluate_video_route
+from nexora_voice import create_narration_script
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -43,7 +44,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V0.9 — crée une vidéo MP4 avec transitions et ambiance sonore originale.</p>
+    <p class="muted">Prototype V1.0 — vidéo animée, ambiance sonore et script de narration.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -232,7 +233,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "0.9",
+        "version": "1.0",
         "engine": get_engine_status(),
         "local_renderer": {
             "name": "NEXORA VIDEO CORE",
@@ -308,6 +309,22 @@ def download_video(filename):
         VIDEO_OUTPUT_DIR, filename, as_attachment=False,
         download_name="nexora-video.mp4", mimetype="video/mp4"
     )
+
+
+@app.post("/api/voice-script")
+def voice_script():
+    """Prepare a timed narration script; speech audio is not synthesized yet."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Envoie une requête JSON valide."}), 400
+
+    try:
+        concept = analyze_idea(data.get("idea", ""))
+        plan = create_scene_plan(concept)
+        script = create_narration_script(plan["scenes"])
+        return jsonify(script)
+    except (TypeError, ValueError) as error:
+        return jsonify({"error": str(error)}), 400
 
 
 @app.errorhandler(413)
