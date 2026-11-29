@@ -3,6 +3,7 @@ from nexora_brain import analyze_idea
 from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
 from nexora_story_generator import generate_story
 from nexora_memory_engine import create_story_memory, apply_story_memory
+from nexora_world_engine import build_world, apply_world_to_scenes
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -48,7 +49,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V2.2 — Memory Engine : suivi des sujets, décors et objets pour renforcer la continuité.</p>
+    <p class="muted">Prototype V2.3 — World Engine : planification de décors 2D réutilisables et cohérents.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -172,6 +173,24 @@ HTML = """
         ].join(" · ");
         output.appendChild(memoryInfo);
 
+        const worldTitle = document.createElement("h3");
+        worldTitle.textContent = "NEXORA WORLD ENGINE — plan du décor 2D";
+        output.appendChild(worldTitle);
+        const worldInfo = document.createElement("p");
+        worldInfo.className = "meta";
+        const worldBlueprint = data.world;
+        worldInfo.textContent = [
+          "Monde : " + worldBlueprint.environment_label,
+          "Style : " + worldBlueprint.visual_style,
+          "Calques : " + worldBlueprint.background_layers.map((layer) => layer.role).join(", "),
+          "Accessoires suivis : " + (worldBlueprint.reusable_objects.map((item) => item.name).join(", ") || "aucun")
+        ].join(" · ");
+        output.appendChild(worldInfo);
+        const worldNote = document.createElement("p");
+        worldNote.className = "meta";
+        worldNote.textContent = worldBlueprint.note;
+        output.appendChild(worldNote);
+
         const intelligenceTitle = document.createElement("h3");
         intelligenceTitle.textContent = "NEXORA PROMPT INTELLIGENCE — analyse";
         output.appendChild(intelligenceTitle);
@@ -279,7 +298,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "2.2",
+        "version": "2.3",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
@@ -313,6 +332,7 @@ def generate():
         concept = analyze_idea(idea)
         prompt_analysis = analyze_prompt(idea)
         story_memory = create_story_memory(idea, prompt_analysis)
+        world_blueprint = build_world(idea, prompt_analysis, story_memory)
         plan = create_scene_plan(concept)
         story = generate_story(idea, prompt_analysis, scene_count=plan["scene_count"])
         for scene, story_scene in zip(plan["scenes"], story["scenes"]):
@@ -326,17 +346,19 @@ def generate():
             })
         plan["scenes"] = enrich_scenes(plan["scenes"], prompt_analysis)
         plan["scenes"] = apply_story_memory(plan["scenes"], story_memory)
+        plan["scenes"] = apply_world_to_scenes(plan["scenes"], world_blueprint)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
         engine_job = prepare_engine_job(render_manifest)
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "2.1",
+            "version": "2.3",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
             "story_memory": story_memory,
+            "world": world_blueprint,
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
