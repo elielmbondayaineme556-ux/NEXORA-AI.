@@ -129,6 +129,20 @@ HTML = """
         engineNote.className = "meta";
         engineNote.textContent = data.engine_job.message;
         output.appendChild(engineNote);
+
+        const coreTitle = document.createElement("h3");
+        coreTitle.textContent = "NEXORA VIDEO CORE — recommandation";
+        output.appendChild(coreTitle);
+        const coreInfo = document.createElement("p");
+        coreInfo.className = "meta";
+        coreInfo.textContent =
+          "Option recommandée : " + data.video_core.recommended_route +
+          " · Génération démarrée : non";
+        output.appendChild(coreInfo);
+        const coreNote = document.createElement("p");
+        coreNote.className = "meta";
+        coreNote.textContent = data.video_core.explanation;
+        output.appendChild(coreNote);
       } catch (error) {
         output.textContent = error.message;
         output.className = "error";
@@ -175,6 +189,7 @@ def generate():
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
         engine_job = prepare_engine_job(render_manifest)
+        video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
             "version": "0.3",
@@ -182,7 +197,8 @@ def generate():
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
-            "engine_job": engine_job
+            "engine_job": engine_job,
+            "video_core": video_core
         })
     except (TypeError, ValueError) as error:
         return jsonify({"error": str(error)}), 400
