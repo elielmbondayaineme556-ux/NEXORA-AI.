@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, render_template_string, request, send_from_directory
 from nexora_brain import analyze_idea
 from nexora_prompt_intelligence import analyze_prompt, enrich_scenes
+from nexora_story_generator import generate_story
 from nexora_scene import create_scene_plan
 from nexora_motion import create_motion_plan
 from nexora_render import create_render_manifest
@@ -46,7 +47,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V2.0 — Prompt Intelligence : analyse structurée des descriptions et préparation des scènes.</p>
+    <p class="muted">Prototype V2.1 — Story Generator : construction d'une progression narrative et continuité entre les scènes.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -149,6 +150,14 @@ HTML = """
         summary.textContent = data.plan.scene_count + " scènes · " + data.plan.total_duration_seconds + " secondes";
         output.appendChild(summary);
 
+        const storyTitle = document.createElement("h3");
+        storyTitle.textContent = "NEXORA STORY GENERATOR — histoire";
+        output.appendChild(storyTitle);
+        const synopsis = document.createElement("p");
+        synopsis.className = "meta";
+        synopsis.textContent = data.story.synopsis;
+        output.appendChild(synopsis);
+
         const intelligenceTitle = document.createElement("h3");
         intelligenceTitle.textContent = "NEXORA PROMPT INTELLIGENCE — analyse";
         output.appendChild(intelligenceTitle);
@@ -171,11 +180,14 @@ HTML = """
           title.textContent = "Scène " + scene.scene + " — " + scene.title;
           const beat = document.createElement("p");
           beat.textContent = scene.story_beat;
+          const continuity = document.createElement("p");
+          continuity.className = "meta";
+          continuity.textContent = "Continuité : " + (scene.continuity_note || "sujet cohérent");
           const direction = document.createElement("p");
           direction.textContent = "Direction visuelle : " + scene.visual_direction;
           const camera = document.createElement("p");
           camera.textContent = "Caméra : " + scene.camera_suggestion;
-          card.append(title, beat, direction, camera);
+          card.append(title, beat, direction, camera, continuity);
           output.appendChild(card);
         });
 
@@ -287,6 +299,16 @@ def generate():
         concept = analyze_idea(idea)
         prompt_analysis = analyze_prompt(idea)
         plan = create_scene_plan(concept)
+        story = generate_story(idea, prompt_analysis, scene_count=plan["scene_count"])
+        for scene, story_scene in zip(plan["scenes"], story["scenes"]):
+            scene.update({
+                "title": story_scene["title"],
+                "story_beat": story_scene["story_beat"],
+                "visual_direction": story_scene["visual_direction"],
+                "narrative_role": story_scene["role"],
+                "continuity_note": story_scene["continuity_note"],
+                "mood": story_scene["mood"],
+            })
         plan["scenes"] = enrich_scenes(plan["scenes"], prompt_analysis)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
@@ -294,9 +316,10 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "2.0",
+            "version": "2.1",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
+            "story": story,
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
