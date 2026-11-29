@@ -149,7 +149,8 @@ def _apply_scene_fade(image: Image.Image, frame_index: int, frames_in_scene: int
 
 
 def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
-                           style: str = "cosmic", narration_text: str | None = None) -> dict:
+                           style: str = "cosmic", narration_text: str | None = None,
+                           narration_segments: list | None = None) -> dict:
     """Render a small MP4 motion-graphics video using a selected visual style."""
     if style not in VISUAL_STYLES:
         raise ValueError("Style visuel inconnu. Choisis cosmic, neon, sunset ou minimal.")
@@ -190,22 +191,78 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     destination.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     audio_path = destination.with_suffix(".audio.wav")
-    voice_path = destination.with_suffix(".voice.wav")
+    voice_paths = []
     audio_info = create_ambient_track(audio_path, total_duration, style=style)
-    speech_info = {"speech_status": "not_requested", "engine": None, "file": None,
-                   "note": "Aucune narration vocale demandée."}
-    if narration_text is not None:
-        speech_info = synthesize_narration(narration_text, voice_path)
+    speech_info = {
+        "speech_status": "not_requested" if narration_text is None and narration_segments is None else "unavailable",
+        "engine": None, "segments_completed": 0, "segments": [],
+        "note": "Aucune narration vocale demandée."
+    }
+    segments = narration_segments
+    if narration_text is not None and segments is None:
+        segments = [{"scene": 1, "start_seconds": 0, "end_seconds": total_duration,
+                     "duration_seconds": total_duration, "text": narration_text}]
+    if segments is not None:
+        if not isinstance(segments, list) or len(segments) > MAX_SCENES:
+            raise ValueError("La narration doit contenir au maximum cinq segments.")
+        completed = []
+        for index, segment in enumerate(segments, start=1):
+            if not isinstance(segment, dict):
+                raise TypeError("Chaque segment de narration doit être un objet.")
+            start = segment.get("start_seconds")
+            end = segment.get("end_seconds")
+            text = segment.get("text")
+            if (not isinstance(start, (int, float)) or isinstance(start, bool)
+                    or not isinstance(end, (int, float)) or isinstance(end, bool)
+                    or start < 0 or end <= start or end > total_duration
+                    or not isinstance(text, str) or not text.strip()):
+                raise ValueError("Un segment de narration possède des paramètres invalides.")
+            voice_path = destination.with_name(destination.stem + f".voice_{index:02d}.wav")
+            result = synthesize_narration(text, voice_path)
+            segment_info = {
+                "scene": segment.get("scene", index),
+                "start_seconds": round(float(start), 2),
+                "duration_seconds": round(float(end - start), 2),
+                "speech_status": result["speech_status"],
+                "engine": result.get("engine"),
+            }
+            speech_info["segments"].append(segment_info)
+            if result["speech_status"] == "completed":
+                voice_paths.append(voice_path)
+                completed.append((voice_path, float(start), float(end - start)))
+        speech_info["segments_completed"] = len(completed)
+        engines = [item["engine"] for item in speech_info["segments"] if item["engine"]]
+        speech_info["engine"] = engines[0] if engines else None
+        speech_info["speech_status"] = "completed" if completed else "unavailable"
+        speech_info["note"] = (
+            "Narration synthétisée par scène et placée sur la chronologie."
+            if completed else "Aucun segment vocal n'a pu être synthétisé ; seule l'ambiance sonore sera utilisée."
+        )
+
     command = [
         ffmpeg, "-y", "-loglevel", "error",
         "-f", "rawvideo", "-vcodec", "rawvideo",
         "-s", f"{WIDTH}x{HEIGHT}", "-pix_fmt", "rgb24",
         "-r", str(FPS), "-i", "-", "-i", str(audio_path),
     ]
-    if speech_info["speech_status"] == "completed":
+    for voice_path in voice_paths:
+        command.extend(["-i", str(voice_path)])
+    if voice_paths:
+        filters = ["[1:a]volume=0.32[bg]"]
+        mix_inputs = ["[bg]"]
+        for index, (voice_path, start, duration) in enumerate(completed, start=2):
+            delay_ms = int(round(start * 1000))
+            filters.append(
+                f"[{index}:a]atrim=duration={duration:.3f},asetpts=PTS-STARTPTS,"
+                f"adelay={delay_ms}|{delay_ms},volume=1.0[v{index}]"
+            )
+            mix_inputs.append(f"[v{index}]")
+        filters.append(
+            "".join(mix_inputs) +
+            f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[aout]"
+        )
         command.extend([
-            "-i", str(voice_path),
-            "-filter_complex", "[1:a]volume=0.32[bg];[2:a]volume=1.0[voice];[bg][voice]amix=inputs=2:duration=first:dropout_transition=2[aout]",
+            "-filter_complex", ";".join(filters),
             "-map", "0:v:0", "-map", "[aout]",
         ])
     else:
@@ -243,11 +300,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         process.wait()
         destination.unlink(missing_ok=True)
         audio_path.unlink(missing_ok=True)
-        voice_path.unlink(missing_ok=True)
+        for voice_path in voice_paths:
+            voice_path.unlink(missing_ok=True)
         raise
     finally:
         audio_path.unlink(missing_ok=True)
-        voice_path.unlink(missing_ok=True)
+        for voice_path in voice_paths:
+            voice_path.unlink(missing_ok=True)
 
     if not destination.exists() or destination.stat().st_size == 0:
         raise RuntimeError("Le fichier vidéo n'a pas été créé correctement.")
