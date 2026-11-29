@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V1.1 — NEXORA SPEECH
+## Version actuelle : V1.2 — NEXORA SPEECH
 
 Le projet transforme une idée en storyboard, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
@@ -14,7 +14,7 @@ Le projet transforme une idée en storyboard, prépare les mouvements et peut ma
 - **NEXORA ENGINE** : valide et prépare les tâches de rendu.
 - **NEXORA AUDIO** : génère une ambiance sonore synthétique originale, adaptée au style visuel, sans utiliser de musique ou d'enregistrement externe.
 - **NEXORA VOICE** : prépare un texte de narration découpé par scène et estime sa durée.
-- **NEXORA SPEECH** : détecte la présence d'un moteur vocal local optionnel (eSpeak NG ou eSpeak). La synthèse audio n'est pas encore intégrée ; la détection ne signifie pas qu'une voix peut déjà être produite.
+- **NEXORA SPEECH** : détecte la présence d'un moteur vocal local optionnel (eSpeak NG ou eSpeak). La synthèse française peut utiliser eSpeak NG ou eSpeak lorsqu'un de ces moteurs locaux est installé. Elle reste optionnelle et n'est pas disponible dans tous les environnements.
 - **NEXORA VIDEO CORE** : contient le moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes, ajoute les fondus et encode un MP4 avec une piste audio via FFmpeg.
 
 ## Ce que le moteur sait faire maintenant
@@ -55,7 +55,7 @@ python -m unittest discover -s tests
 - `GET /api/video-core` : options techniques évaluées.
 - `GET /api/speech-status` : indique si un moteur vocal local est détecté.
 - `POST /api/generate` : storyboard, mouvements et manifeste.
-- `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE et NEXORA AUDIO.
+- `POST /api/render` : crée un MP4 avec NEXORA VIDEO CORE et NEXORA AUDIO ; ajoute `include_voice: true` pour demander une narration française optionnelle.
 - `POST /api/voice-script` : prépare le texte de narration sans produire encore de fichier vocal.
 - `GET /videos/<nom-du-fichier>` : diffuse un MP4 créé pour l'aperçu et le téléchargement.
 
@@ -63,4 +63,4 @@ Les tests automatisés couvrent le rendu MP4, les transitions, les styles visuel
 
 ## Prochain objectif
 
-Intégrer et tester la génération d'un fichier vocal avec un moteur local compatible, puis étudier les pistes d'un véritable modèle génératif vidéo.
+Améliorer le minutage de la narration scène par scène, puis étudier les pistes d'un véritable modèle génératif vidéo.
