@@ -50,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V3.1 — Character Emotion Engine : coordination des émotions, poses et gestes du personnage.</p>
+    <p class="muted">Prototype V3.2 — Character Gesture Engine : gestes animés et synchronisés avec les interactions du personnage.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -315,7 +315,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "3.1",
+        "version": "3.2",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
@@ -372,7 +372,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "3.1",
+            "version": "3.2",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
@@ -422,7 +422,7 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "3.1",
+            "version": "3.2",
             "world": world_blueprint,
             "assets": asset_catalog,
             "video": video,
