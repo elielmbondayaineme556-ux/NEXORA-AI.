@@ -45,7 +45,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V1.0 — vidéo animée, ambiance sonore et script de narration.</p>
+    <p class="muted">Prototype V1.2 — vidéo animée, ambiance sonore et narration vocale optionnelle.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -58,6 +58,7 @@ HTML = """
       <option value="sunset">Coucher de soleil</option>
       <option value="minimal">Minimaliste</option>
     </select>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;"><input id="include-voice" type="checkbox"> Ajouter une narration française si un moteur vocal est disponible</label>
     <button id="submit" type="submit">Créer le storyboard</button>
     <button id="render-video" type="button">Créer une vidéo animée test</button>
   </form>
@@ -90,7 +91,7 @@ HTML = """
         const response = await fetch("/api/render", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({idea: idea.value, style: visualStyle.value})
+          body: JSON.stringify({idea: idea.value, style: visualStyle.value, include_voice: document.getElementById("include-voice").checked})
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "La création vidéo a échoué.");
@@ -101,7 +102,8 @@ HTML = """
           "Vidéo créée : " + data.video.width + "×" + data.video.height +
           " · " + data.video.fps + " images/s · " + data.video.duration_seconds + " secondes" +
           " · Style : " + data.video.visual_style_label +
-          " · Audio : ambiance " + data.video.audio.style;
+          " · Audio : ambiance " + data.video.audio.style +
+          " · Voix : " + data.video.speech.speech_status;
         const player = document.createElement("video");
         player.controls = true;
         player.playsInline = true;
@@ -234,7 +236,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "1.1",
+        "version": "1.2",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
@@ -299,7 +301,14 @@ def render_video():
         filename = f"nexora_{uuid4().hex}.mp4"
         VIDEO_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         output_path = VIDEO_OUTPUT_DIR / filename
-        video = render_manifest_to_mp4(manifest, output_path, style=data.get("style", "cosmic"))
+        narration_text = None
+        if data.get("include_voice") is True:
+            narration = create_narration_script(plan["scenes"])
+            narration_text = narration["full_text"]
+        video = render_manifest_to_mp4(
+            manifest, output_path, style=data.get("style", "cosmic"),
+            narration_text=narration_text
+        )
         return jsonify({
             "project": "NEXORA AI",
             "video": video,
