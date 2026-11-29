@@ -2,11 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V2.8 — Character Animation
+## Version actuelle : V2.9 — Character Interaction
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
+- **NEXORA CHARACTER INTERACTION (V2.9)** : repère des actions explicites dans le texte (tenir, montrer, examiner ou toucher) et relie le personnage à un accessoire déjà référencé dans le catalogue. Le rendu place une représentation 2D de l'objet près de la main et évite de dessiner une seconde copie de cet accessoire dans le décor. La planification est déterministe et ne repose pas sur un modèle entraîné.
 - **NEXORA CHARACTER ANIMATION (V2.8)** : ajoute une animation procédurale plus fluide des personnages, avec cycles de marche, balancement coordonné des bras, léger mouvement vertical et gestes de célébration. Les mouvements sont déterministes et conservent le même profil visuel entre les scènes.
 - **NEXORA ASSET ENGINE** : construit un catalogue déterministe d'identifiants stables pour les calques de décor, accessoires et sujets, puis associe ces références typées aux scènes et au manifeste de rendu.
 - **NEXORA ASSET RENDERER** : consomme les références typées du catalogue pour dessiner certains accessoires procéduraux (cartes, livres, cristaux, clés, fleurs et lampes) de façon cohérente pendant le rendu MP4. Il ne génère pas d'images par modèle entraîné.
@@ -49,6 +50,7 @@ Le projet transforme une idée en histoire structurée, conserve les repères na
 - Appliquer des mouvements de caméra calculés : zoom avant/arrière, panoramique gauche/droite et travelling avant/arrière, avec progression adoucie et résolution constante.
 - Créer un personnage 2D simple et conserver son profil visuel d'une scène à l'autre.
 - Adapter la pose du personnage au texte de la scène (debout, marche, désignation ou célébration), sans modifier son identité.
+- Relier le personnage à certains objets du catalogue lorsqu'une scène indique clairement qu'il les tient, montre, examine ou touche ; l'objet reste référencé par son identifiant stable.
 - Personnaliser certaines couleurs de tenue avec des mots-clés (rouge, bleu, vert, orange, violet, noir, rose ou jaune).
 - Ajouter des accessoires simples (sac à dos, chapeau ou antenne) et adapter l'expression du personnage au contenu de chaque scène.
 - Ajouter des transitions entre scènes : fondu enchaîné, fondu, balayage gauche/droite et glissement gauche/droite.
@@ -94,4 +96,4 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 
 ## Prochain objectif
 
-Améliorer les mouvements corporels intermédiaires et les interactions simples entre personnages et accessoires, puis préparer des descriptions plus riches pour de futurs modèles spécialisés.
+Étendre les interactions à davantage de gestes et d'objets, puis préparer des descriptions visuelles plus riches pour de futurs modèles spécialisés.
