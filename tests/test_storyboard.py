@@ -317,6 +317,28 @@ class NexoraStoryboardTests(unittest.TestCase):
         self.assertEqual(get_scene_pose({"story_beat": "Elle avance."}),
                          get_scene_pose({"story_beat": "Elle avance."}))
 
+    def test_character_animation_changes_frames_smoothly(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une exploratrice marche."}])
+        first = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        middle = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        draw_character(ImageDraw.Draw(first, "RGBA"), profile, 80, 80,
+                       progress=0.0, pose="walking")
+        draw_character(ImageDraw.Draw(middle, "RGBA"), profile, 80, 80,
+                       progress=0.25, pose="walking")
+        self.assertNotEqual(first.tobytes(), middle.tobytes())
+
+    def test_character_animation_is_repeatable(self):
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Un robot célèbre."}])
+        frames = []
+        for _ in range(2):
+            frame = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+            draw_character(ImageDraw.Draw(frame, "RGBA"), profile, 80, 80,
+                           progress=0.35, pose="celebrating")
+            frames.append(frame.tobytes())
+        self.assertEqual(frames[0], frames[1])
+
     def test_character_engine_rejects_unknown_pose(self):
         from nexora_character_engine import create_character_profile, draw_character
         profile = create_character_profile([{"story_beat": "Une exploratrice."}])
