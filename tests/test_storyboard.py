@@ -913,3 +913,43 @@ class LightingEngineV35Tests(unittest.TestCase):
                             1, 1, 0, 1, style="cosmic")
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
+
+
+class DepthEngineV36Tests(unittest.TestCase):
+    def test_depth_plan_has_three_stable_layers(self):
+        from nexora_depth_engine import get_scene_depth_plan
+        scene = {"world_design": {"environment": "nature"}}
+        plan = get_scene_depth_plan(scene, 0.25)
+        self.assertEqual(plan, get_scene_depth_plan(scene, 0.25))
+        self.assertEqual(plan["module"], "NEXORA DEPTH ENGINE")
+        self.assertEqual(plan["theme"], "nature")
+        self.assertEqual([layer["id"] for layer in plan["layers"]],
+                         ["background", "midground", "foreground"])
+        self.assertLess(plan["layers"][0]["parallax"], plan["layers"][2]["parallax"])
+
+    def test_depth_plan_clamps_progress_and_handles_bad_input(self):
+        from nexora_depth_engine import get_scene_depth_plan
+        self.assertEqual(get_scene_depth_plan(None, 8)["progress"], 1.0)
+        self.assertEqual(get_scene_depth_plan({}, -3)["progress"], 0.0)
+        self.assertEqual(get_scene_depth_plan({}, "bad")["theme"], "abstract")
+
+    def test_depth_plan_detects_environment_from_prompt(self):
+        from nexora_depth_engine import get_scene_depth_plan
+        self.assertEqual(get_scene_depth_plan({"visual_prompt": "Un bateau traverse l'océan."})["theme"], "ocean")
+        self.assertEqual(get_scene_depth_plan({"title": "Voyage dans l'espace"})["theme"], "space")
+
+    def test_depth_renderer_draws_all_three_layers(self):
+        from nexora_depth_engine import get_scene_depth_plan
+        from nexora_video_renderer import _draw_depth_layers
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        _draw_depth_layers(draw, get_scene_depth_plan({"world_design": {"environment": "city"}}, 0.6))
+        self.assertIsNotNone(image.getbbox())
+        self.assertNotEqual(image.getpixel((320, 340)), (0, 0, 0))
+
+    def test_frame_renderer_includes_depth_layers(self):
+        from nexora_video_renderer import _make_frame
+        frame = _make_frame({"title": "Traversée", "visual_prompt": "Un bateau sur l'océan"},
+                            1, 1, 1, 3, style="sunset")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
