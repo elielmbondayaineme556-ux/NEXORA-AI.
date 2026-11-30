@@ -851,3 +851,26 @@ class CharacterSceneInteractionV33Tests(unittest.TestCase):
                  "world_design": {"world_id": "world-space-01", "environment_label": "Espace"}}
         self.assertEqual(get_scene_interaction_plan(scene), get_scene_interaction_plan(scene))
         self.assertEqual(get_scene_interaction_plan(None)["target_type"], "none")
+
+
+class EnvironmentAnimationV34Tests(unittest.TestCase):
+    def test_environment_animation_plan_is_deterministic_and_bounded(self):
+        from nexora_video_renderer import _environment_animation_plan
+        plan = _environment_animation_plan("ocean", 0.75)
+        self.assertEqual(plan, _environment_animation_plan("ocean", 0.75))
+        self.assertEqual(plan["module"], "NEXORA ENVIRONMENT ANIMATION ENGINE")
+        self.assertEqual(plan["motion"], "wave_oscillation")
+        self.assertEqual(plan["progress"], 0.75)
+
+    def test_environment_animation_plan_clamps_progress(self):
+        from nexora_video_renderer import _environment_animation_plan
+        self.assertEqual(_environment_animation_plan("nature", 2)["progress"], 1.0)
+        self.assertEqual(_environment_animation_plan("nature", -1)["progress"], 0.0)
+
+    def test_environment_animation_renderer_draws_each_supported_theme(self):
+        from nexora_video_renderer import _draw_environment_animation
+        for theme in ("space", "city", "nature", "ocean", "desert", "village", "abstract"):
+            image = Image.new("RGB", (640, 360), (0, 0, 0))
+            draw = ImageDraw.Draw(image, "RGBA")
+            _draw_environment_animation(draw, theme, (100, 150, 230), 0.5)
+            self.assertIsNotNone(image.getbbox())
