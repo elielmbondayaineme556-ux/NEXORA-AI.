@@ -26,6 +26,7 @@ from nexora_lighting_engine import get_scene_lighting_plan
 from nexora_depth_engine import get_scene_depth_plan
 from nexora_atmosphere_engine import get_scene_atmosphere_plan, draw_scene_atmosphere
 from nexora_texture_engine import get_scene_texture_plan, draw_scene_textures
+from nexora_material_engine import get_scene_material_plan, draw_scene_materials
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -374,6 +375,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     draw_scene_atmosphere(draw, atmosphere_plan)
     texture_plan = get_scene_texture_plan(scene, progress)
     draw_scene_textures(draw, texture_plan)
+    material_plan = get_scene_material_plan(scene, progress)
+    draw_scene_materials(draw, material_plan)
 
     # The selected prop is attached to the character hand instead of being duplicated.
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
@@ -667,6 +670,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "depth_module": "NEXORA DEPTH ENGINE",
             "atmosphere_module": "NEXORA ATMOSPHERE ENGINE",
             "texture_module": "NEXORA TEXTURE ENGINE",
+            "material_module": "NEXORA MATERIAL ENGINE",
+            "material_plans": [
+                {"scene": index + 1, **get_scene_material_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
             "texture_plans": [
                 {"scene": index + 1, **get_scene_texture_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
