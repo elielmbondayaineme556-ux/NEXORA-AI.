@@ -23,6 +23,7 @@ from nexora_camera_engine import get_camera_transform, apply_camera_transform, n
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from nexora_director_engine import create_director_plan, validate_director_plan
 from nexora_lighting_engine import get_scene_lighting_plan
+from nexora_depth_engine import get_scene_depth_plan
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -321,6 +322,29 @@ def _apply_scene_lighting(image: Image.Image, plan: dict) -> Image.Image:
     return Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
 
 
+
+def _draw_depth_layers(draw: ImageDraw.ImageDraw, plan: dict) -> None:
+    """Draw three restrained landscape planes to create a lightweight 2.5D cue."""
+    layers = plan.get("layers", [])
+    if not isinstance(layers, list) or len(layers) != 3:
+        return
+    progress = max(0.0, min(1.0, float(plan.get("progress", 0.5))))
+    shapes = [
+        ([(-80, 190), (90, 118), (235, 178), (390, 105), (720, 190), (720, 360), (-80, 360)], 0.12),
+        ([(-80, 250), (100, 190), (250, 235), (430, 175), (720, 250), (720, 360), (-80, 360)], 0.35),
+        ([(-80, 300), (120, 255), (270, 290), (470, 245), (720, 305), (720, 360), (-80, 360)], 0.70),
+    ]
+    for layer, (points, speed) in zip(layers, shapes):
+        color = layer.get("color", [40, 50, 70])
+        if not isinstance(color, (list, tuple)) or len(color) != 3:
+            color = [40, 50, 70]
+        color = tuple(max(0, min(255, int(channel))) for channel in color)
+        shift = int((progress - 0.5) * 24 * speed)
+        shifted = [(x - shift, y) for x, y in points]
+        draw.polygon(shifted, fill=color + (115,))
+
+
+
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
                 frames_in_scene: int, style: str = "cosmic",
                 character_profile: dict | None = None) -> Image.Image:
@@ -338,6 +362,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A simple environment gives each scene a recognizable visual identity.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
+    depth_plan = get_scene_depth_plan(scene, progress)
+    _draw_depth_layers(draw, depth_plan)
     _draw_environment_animation(draw, theme, accent, progress)
     lighting_plan = get_scene_lighting_plan(scene, progress)
     image = _apply_scene_lighting(image, lighting_plan)
@@ -632,6 +658,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "interaction_module": "NEXORA CHARACTER INTERACTION",
             "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE",
             "lighting_module": "NEXORA LIGHTING ENGINE",
+            "depth_module": "NEXORA DEPTH ENGINE",
+            "depth_plans": [
+                {"scene": index + 1, **get_scene_depth_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
             "lighting_plans": [
                 {"scene": index + 1, **get_scene_lighting_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
