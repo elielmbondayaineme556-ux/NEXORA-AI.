@@ -874,3 +874,42 @@ class EnvironmentAnimationV34Tests(unittest.TestCase):
             draw = ImageDraw.Draw(image, "RGBA")
             _draw_environment_animation(draw, theme, (100, 150, 230), 0.5)
             self.assertIsNotNone(image.getbbox())
+
+
+class LightingEngineV35Tests(unittest.TestCase):
+    def test_lighting_plan_is_deterministic_and_has_expected_fields(self):
+        from nexora_lighting_engine import get_scene_lighting_plan
+        scene = {"world_design": {"environment": "ocean"}}
+        first = get_scene_lighting_plan(scene, 0.4)
+        self.assertEqual(first, get_scene_lighting_plan(scene, 0.4))
+        self.assertEqual(first["module"], "NEXORA LIGHTING ENGINE")
+        self.assertEqual(first["lighting_type"], "sunset")
+        self.assertEqual(first["environment"], "ocean")
+        self.assertEqual(len(first["color"]), 3)
+
+    def test_lighting_plan_clamps_and_handles_malformed_inputs(self):
+        from nexora_lighting_engine import get_scene_lighting_plan
+        self.assertEqual(get_scene_lighting_plan({}, 4)["progress"], 1.0)
+        self.assertEqual(get_scene_lighting_plan(None, -2)["progress"], 0.0)
+        self.assertEqual(get_scene_lighting_plan(None, "invalid")["environment"], "abstract")
+
+    def test_lighting_plan_detects_explicit_scene_cues(self):
+        from nexora_lighting_engine import get_scene_lighting_plan
+        self.assertEqual(get_scene_lighting_plan({"visual_prompt": "Une forêt au matin."})["environment"], "nature")
+        self.assertEqual(get_scene_lighting_plan({"title": "La ville néon"})["lighting_type"], "neon")
+
+    def test_lighting_renderer_returns_valid_rgb_frame(self):
+        from nexora_lighting_engine import get_scene_lighting_plan
+        from nexora_video_renderer import _apply_scene_lighting
+        image = Image.new("RGB", (640, 360), (20, 30, 40))
+        result = _apply_scene_lighting(image, get_scene_lighting_plan({"world_design": {"environment": "desert"}}))
+        self.assertEqual(result.mode, "RGB")
+        self.assertEqual(result.size, (640, 360))
+        self.assertNotEqual(result.getpixel((10, 10)), image.getpixel((10, 10)))
+
+    def test_frame_renderer_keeps_lighting_integration(self):
+        from nexora_video_renderer import _make_frame
+        frame = _make_frame({"title": "Lumière du matin", "visual_prompt": "Une forêt"},
+                            1, 1, 0, 1, style="cosmic")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
