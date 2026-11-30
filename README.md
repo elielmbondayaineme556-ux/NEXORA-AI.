@@ -2,11 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V3.6 — Depth Engine
+## Version actuelle : V3.7 — Atmosphere Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
+- **NEXORA ATMOSPHERE ENGINE (V3.7)** : ajoute une brume légère et dix particules d'ambiance déterministes adaptées à l'environnement (étoiles, poussière, pollen, embruns ou voile urbain). Les effets restent discrets, bornés et dessinés dans la zone supérieure pour préserver la lisibilité ; aucun modèle entraîné ni service externe n'est utilisé.
 - **NEXORA DEPTH ENGINE (V3.6)** : organise le décor en trois plans — arrière-plan, plan intermédiaire et avant-plan — avec des vitesses de parallaxe distinctes pour renforcer la profondeur sans calcul lourd. Les couleurs et le thème sont déterministes ; ce module est procédural, pas un modèle entraîné.\n- **NEXORA LIGHTING ENGINE (V3.5)** : calcule un plan d'éclairage déterministe par scène selon le décor et les indices explicites : lumière du jour, coucher de soleil, clair de lune, néon ou ambiance. Le moteur applique une teinte légère et une direction lumineuse avec des opérations Pillow simples ; aucun modèle entraîné ni service externe n'est utilisé.\n- **NEXORA ENVIRONMENT ANIMATION ENGINE (V3.4)** : ajoute des mouvements procéduraux légers aux environnements — dérive des nuages et feuilles, oscillation des vagues, déplacement du sable, scintillement des étoiles et pulsation des fenêtres. Les paramètres sont déterministes, bornés et calculés par scène ; aucun modèle entraîné n'est utilisé.
 - **NEXORA CHARACTER SCENE INTERACTION (V3.3)** : coordonne les interactions du personnage avec un accessoire déjà référencé ou avec le décor explicitement identifié. Le plan expose une cible stable, une action, un geste et une indication de focalisation.
 - **NEXORA CHARACTER GESTURE ENGINE (V3.2)** : anime de façon déterministe les gestes liés aux accessoires (tenir, présenter, examiner, atteindre), avec de légères variations temporelles et un positionnement de l'objet relatif à la main. Les gestes restent synchronisés avec la progression de la scène ; le système est procédural et non entraîné.
@@ -102,4 +103,4 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 
 ## Prochain objectif
 
-Améliorer la composition des plans, les ombres et les interactions visuelles entre personnages et environnements.
+Améliorer la composition des plans et la cohérence visuelle des environnements, puis préparer des composants de génération d'images plus avancés.
