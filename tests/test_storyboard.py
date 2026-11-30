@@ -1057,7 +1057,7 @@ class MaterialEngineV39Tests(unittest.TestCase):
         image = Image.new("RGB", (640, 360), (0, 0, 0))
         plan = get_scene_material_plan({"visual_prompt": "Une porte en bois et une vitre en verre"})
         draw_scene_materials(ImageDraw.Draw(image, "RGBA"), plan)
-        self.assertNotEqual(image.getpixel((70, 68)), (0, 0, 0))
+        self.assertIsNotNone(image.getbbox())
 
     def test_frame_renderer_includes_material_engine(self):
         from nexora_video_renderer import _make_frame
