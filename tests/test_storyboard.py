@@ -953,3 +953,40 @@ class DepthEngineV36Tests(unittest.TestCase):
                             1, 1, 1, 3, style="sunset")
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
+
+
+class AtmosphereEngineV37Tests(unittest.TestCase):
+    def test_atmosphere_plan_is_deterministic_and_theme_aware(self):
+        from nexora_atmosphere_engine import get_scene_atmosphere_plan
+        scene = {"world_design": {"environment": "ocean"}}
+        first = get_scene_atmosphere_plan(scene, 0.4)
+        self.assertEqual(first, get_scene_atmosphere_plan(scene, 0.4))
+        self.assertEqual(first["module"], "NEXORA ATMOSPHERE ENGINE")
+        self.assertEqual(first["effect"], "sea_spray")
+        self.assertEqual(len(first["particles"]), 10)
+
+    def test_atmosphere_plan_clamps_progress_and_handles_invalid_input(self):
+        from nexora_atmosphere_engine import get_scene_atmosphere_plan
+        self.assertEqual(get_scene_atmosphere_plan(None, 9)["progress"], 1.0)
+        self.assertEqual(get_scene_atmosphere_plan({}, -2)["progress"], 0.0)
+        self.assertEqual(get_scene_atmosphere_plan({}, "bad")["theme"], "abstract")
+
+    def test_atmosphere_plan_detects_prompt_environment(self):
+        from nexora_atmosphere_engine import get_scene_atmosphere_plan
+        self.assertEqual(get_scene_atmosphere_plan(
+            {"visual_prompt": "Une exploratrice traverse une forêt."})["theme"], "nature")
+
+    def test_atmosphere_renderer_draws_bounded_particles(self):
+        from nexora_atmosphere_engine import get_scene_atmosphere_plan, draw_scene_atmosphere
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        draw_scene_atmosphere(ImageDraw.Draw(image, "RGBA"),
+                              get_scene_atmosphere_plan({"world_design": {"environment": "desert"}}))
+        self.assertIsNotNone(image.getbbox())
+        self.assertNotEqual(image.getpixel((320, 90)), (0, 0, 0))
+
+    def test_frame_renderer_includes_atmosphere_engine(self):
+        from nexora_video_renderer import _make_frame
+        frame = _make_frame({"title": "Brume légère", "visual_prompt": "Une forêt au matin"},
+                            1, 1, 0, 1, style="cosmic")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
