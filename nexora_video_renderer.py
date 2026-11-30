@@ -174,6 +174,73 @@ def _draw_scene_environment(draw: ImageDraw.ImageDraw, theme: str,
                       155 + inset), 190, 350, fill=accent + (100,), width=2)
 
 
+
+def _environment_animation_plan(theme: str, progress: float) -> dict:
+    """Return deterministic lightweight motion parameters for the current environment."""
+    phase = max(0.0, min(1.0, float(progress)))
+    return {
+        "module": "NEXORA ENVIRONMENT ANIMATION ENGINE",
+        "theme": theme if theme in {"space", "city", "nature", "ocean", "desert", "village"} else "abstract",
+        "progress": round(phase, 4),
+        "drift": round(phase * 36.0, 3),
+        "wave_phase": round(phase * math.tau, 4),
+        "motion": {
+            "space": "star_drift",
+            "city": "window_pulse",
+            "nature": "cloud_and_leaf_drift",
+            "ocean": "wave_oscillation",
+            "desert": "sand_drift",
+            "village": "cloud_drift",
+            "abstract": "ambient_orbit",
+        }.get(theme, "ambient_orbit"),
+    }
+
+
+def _draw_environment_animation(draw: ImageDraw.ImageDraw, theme: str,
+                                accent: tuple[int, int, int], progress: float) -> None:
+    """Add low-cost, deterministic environmental motion cues to each rendered frame."""
+    phase = max(0.0, min(1.0, float(progress)))
+    drift = int(phase * 42)
+    if theme in {"nature", "village"}:
+        for x, y, width in ((70, 42, 46), (260, 58, 58), (500, 34, 42)):
+            cx = (x + drift) % (WIDTH + 90) - 45
+            draw.ellipse((cx, y, cx + width, y + 15), fill=(235, 241, 246, 75))
+            draw.ellipse((cx + 12, y - 7, cx + width - 8, y + 13),
+                         fill=(235, 241, 246, 75))
+        if theme == "nature":
+            sway = int(3 * math.sin(phase * math.tau))
+            for x in (42, 580):
+                draw.line((x, 200, x + sway, 176), fill=(92, 155, 104, 220), width=3)
+                draw.ellipse((x - 7 + sway, 174, x + 7 + sway, 183),
+                             fill=(105, 178, 115, 210))
+    elif theme == "ocean":
+        for row in range(3):
+            y = 130 + row * 22
+            offset = int(8 * math.sin(phase * math.tau + row))
+            for x in range(-10, WIDTH, 80):
+                draw.arc((x + offset, y, x + 48 + offset, y + 12),
+                         190, 345, fill=(220, 245, 250, 145), width=2)
+    elif theme == "desert":
+        for index, y in enumerate((148, 173, 190)):
+            x = (index * 173 + drift * (index + 1)) % (WIDTH + 60) - 30
+            draw.line((x, y, x + 26, y - 2), fill=(242, 205, 145, 115), width=2)
+    elif theme == "city":
+        pulse = 100 + int(45 * (0.5 + 0.5 * math.sin(phase * math.tau * 2)))
+        for x, y in ((48, 132), (116, 96), (250, 113), (327, 68),
+                     (420, 124), (490, 90), (565, 139)):
+            draw.rectangle((x, y, x + 4, y + 7), fill=accent + (pulse,))
+    elif theme == "space":
+        for index, (x, y) in enumerate(((75, 55), (210, 34), (335, 105),
+                                        (525, 64), (600, 155))):
+            px = (x + drift * (index % 2 + 1)) % WIDTH
+            glow = 130 + int(100 * (0.5 + 0.5 * math.sin(phase * math.tau + index)))
+            draw.ellipse((px, y, px + 3, y + 3), fill=(245, 248, 255, glow))
+    else:
+        orbit = int(6 * math.sin(phase * math.tau))
+        draw.arc((245 + orbit, 20, 395 + orbit, 170), 195, 345,
+                 fill=accent + (95,), width=2)
+
+
 def _draw_catalog_assets(draw: ImageDraw.ImageDraw, scene: dict,
                          accent: tuple[int, int, int], progress: float,
                          skip_asset_ids: set[str] | None = None) -> list[str]:
@@ -245,6 +312,7 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A simple environment gives each scene a recognizable visual identity.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
+    _draw_environment_animation(draw, theme, accent, progress)
 
     # The selected prop is attached to the character hand instead of being duplicated.
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
@@ -526,9 +594,18 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 for index, scene in enumerate(timeline)
                 if (plan := get_scene_emotion_plan(scene))["interaction"] is not None
             ],
-            "scene_interaction_plans": [\n                {"scene": index + 1, **get_scene_interaction_plan(scene)}\n                for index, scene in enumerate(timeline)\n            ],\n            "emotion_module": "NEXORA CHARACTER EMOTION ENGINE",
+            "scene_interaction_plans": [
+                {"scene": index + 1, **get_scene_interaction_plan(scene)}
+                for index, scene in enumerate(timeline)
+            ],
+            "emotion_module": "NEXORA CHARACTER EMOTION ENGINE",
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
             "interaction_module": "NEXORA CHARACTER INTERACTION",
+            "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE",
+            "environment_animation_plans": [
+                {"scene": index + 1, **_environment_animation_plan(_scene_theme(scene), 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
         },
         "director": director_plan,
         "transition": "scene_specific",
