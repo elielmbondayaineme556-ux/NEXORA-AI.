@@ -990,3 +990,40 @@ class AtmosphereEngineV37Tests(unittest.TestCase):
                             1, 1, 0, 1, style="cosmic")
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
+
+
+class TextureEngineV38Tests(unittest.TestCase):
+    def test_texture_plan_is_deterministic_and_environment_aware(self):
+        from nexora_texture_engine import get_scene_texture_plan
+        scene = {"world_design": {"environment": "ocean"}}
+        plan = get_scene_texture_plan(scene, 0.35)
+        self.assertEqual(plan, get_scene_texture_plan(scene, 0.35))
+        self.assertEqual(plan["module"], "NEXORA TEXTURE ENGINE")
+        self.assertEqual(plan["texture"], "water_ripples")
+        self.assertEqual(len(plan["marks"]), 18)
+
+    def test_texture_plan_clamps_progress_and_handles_invalid_input(self):
+        from nexora_texture_engine import get_scene_texture_plan
+        self.assertEqual(get_scene_texture_plan(None, 4)["progress"], 1.0)
+        self.assertEqual(get_scene_texture_plan({}, -2)["progress"], 0.0)
+        self.assertEqual(get_scene_texture_plan({}, "invalid")["theme"], "abstract")
+
+    def test_texture_plan_detects_prompt_environment(self):
+        from nexora_texture_engine import get_scene_texture_plan
+        self.assertEqual(get_scene_texture_plan(
+            {"visual_prompt": "Une maison dans un village paisible."})["theme"], "village")
+
+    def test_texture_renderer_draws_bounded_marks(self):
+        from nexora_texture_engine import get_scene_texture_plan, draw_scene_textures
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        plan = get_scene_texture_plan({"world_design": {"environment": "city"}})
+        draw_scene_textures(ImageDraw.Draw(image, "RGBA"), plan)
+        self.assertIsNotNone(image.getbbox())
+        self.assertNotEqual(image.getpixel((107, 71)), (0, 0, 0))
+
+    def test_frame_renderer_includes_texture_engine(self):
+        from nexora_video_renderer import _make_frame
+        frame = _make_frame({"title": "Ville détaillée", "visual_prompt": "Une ville lumineuse"},
+                            1, 1, 0, 1, style="cosmic")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
