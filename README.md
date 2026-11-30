@@ -2,11 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V3.3 — Character Scene Interaction
+## Version actuelle : V3.4 — Environment Animation Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
+- **NEXORA ENVIRONMENT ANIMATION ENGINE (V3.4)** : ajoute des mouvements procéduraux légers aux environnements — dérive des nuages et feuilles, oscillation des vagues, déplacement du sable, scintillement des étoiles et pulsation des fenêtres. Les paramètres sont déterministes, bornés et calculés par scène ; aucun modèle entraîné n'est utilisé.
+- **NEXORA CHARACTER SCENE INTERACTION (V3.3)** : coordonne les interactions du personnage avec un accessoire déjà référencé ou avec le décor explicitement identifié. Le plan expose une cible stable, une action, un geste et une indication de focalisation.
 - **NEXORA CHARACTER GESTURE ENGINE (V3.2)** : anime de façon déterministe les gestes liés aux accessoires (tenir, présenter, examiner, atteindre), avec de légères variations temporelles et un positionnement de l'objet relatif à la main. Les gestes restent synchronisés avec la progression de la scène ; le système est procédural et non entraîné.
 - **NEXORA CHARACTER EMOTION ENGINE (V3.1)** : coordonne de façon déterministe l'expression faciale, la pose et le geste selon les indices explicites de chaque scène. Les gestes liés aux accessoires (tenir, présenter, examiner, atteindre) réutilisent les interactions déjà reconnues par le moteur. Le plan est exposé dans le manifeste de rendu ; il ne s'agit pas d'un modèle entraîné.
 - **NEXORA CHARACTER EXPRESSION (V3.0)** : analyse les indices textuels explicites pour sélectionner des expressions neutre, joyeuse, surprise, préoccupée, curieuse, déterminée ou calme. Le rendu ajoute des détails simples aux yeux, sourcils et bouche sans modifier le profil visuel stable du personnage. La sélection est déterministe et n'utilise pas de modèle entraîné.
