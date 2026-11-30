@@ -1027,3 +1027,41 @@ class TextureEngineV38Tests(unittest.TestCase):
                             1, 1, 0, 1, style="cosmic")
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
+
+
+class MaterialEngineV39Tests(unittest.TestCase):
+    def test_material_plan_detects_explicit_materials(self):
+        from nexora_material_engine import get_scene_material_plan
+        scene = {"visual_prompt": "Une maison en bois avec des fenêtres en verre près de l'eau."}
+        plan = get_scene_material_plan(scene, 0.4)
+        self.assertEqual(plan, get_scene_material_plan(scene, 0.4))
+        self.assertEqual(plan["module"], "NEXORA MATERIAL ENGINE")
+        self.assertIn("wood", plan["materials"])
+        self.assertIn("glass", plan["materials"])
+        self.assertIn("water", plan["materials"])
+
+    def test_material_plan_uses_environment_fallback_and_clamps_progress(self):
+        from nexora_material_engine import get_scene_material_plan
+        plan = get_scene_material_plan({"world_design": {"environment": "nature"}}, 8)
+        self.assertEqual(plan["progress"], 1.0)
+        self.assertEqual(plan["materials"], ["wood", "earth", "water"])
+        self.assertEqual(get_scene_material_plan(None, "bad")["progress"], 0.5)
+
+    def test_material_plan_limits_surface_count(self):
+        from nexora_material_engine import get_scene_material_plan
+        plan = get_scene_material_plan({"visual_prompt": "bois métal pierre verre eau tissu terre"})
+        self.assertLessEqual(len(plan["surfaces"]), 3)
+
+    def test_material_renderer_draws_surface_details(self):
+        from nexora_material_engine import get_scene_material_plan, draw_scene_materials
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        plan = get_scene_material_plan({"visual_prompt": "Une porte en bois et une vitre en verre"})
+        draw_scene_materials(ImageDraw.Draw(image, "RGBA"), plan)
+        self.assertNotEqual(image.getpixel((70, 68)), (0, 0, 0))
+
+    def test_frame_renderer_includes_material_engine(self):
+        from nexora_video_renderer import _make_frame
+        frame = _make_frame({"title": "Atelier", "visual_prompt": "Une table en bois et un outil en métal"},
+                            1, 1, 0, 1, style="minimal")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
