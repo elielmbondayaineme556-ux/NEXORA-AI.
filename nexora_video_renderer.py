@@ -24,6 +24,7 @@ from nexora_transition_engine import apply_transition, apply_fade_out, normalize
 from nexora_director_engine import create_director_plan, validate_director_plan
 from nexora_lighting_engine import get_scene_lighting_plan
 from nexora_depth_engine import get_scene_depth_plan
+from nexora_atmosphere_engine import get_scene_atmosphere_plan, draw_scene_atmosphere
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -368,6 +369,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     lighting_plan = get_scene_lighting_plan(scene, progress)
     image = _apply_scene_lighting(image, lighting_plan)
     draw = ImageDraw.Draw(image, "RGBA")
+    atmosphere_plan = get_scene_atmosphere_plan(scene, progress)
+    draw_scene_atmosphere(draw, atmosphere_plan)
 
     # The selected prop is attached to the character hand instead of being duplicated.
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
@@ -659,6 +662,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE",
             "lighting_module": "NEXORA LIGHTING ENGINE",
             "depth_module": "NEXORA DEPTH ENGINE",
+            "atmosphere_module": "NEXORA ATMOSPHERE ENGINE",
+            "atmosphere_plans": [
+                {"scene": index + 1, **get_scene_atmosphere_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
             "depth_plans": [
                 {"scene": index + 1, **get_scene_depth_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
