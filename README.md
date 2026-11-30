@@ -2,11 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V3.7 — Atmosphere Engine
+## Version actuelle : V3.8 — Texture Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
+- **NEXORA TEXTURE ENGINE (V3.8)** : génère des motifs procéduraux légers adaptés à chaque environnement : grain stellaire, lignes architecturales, nervures organiques, rides d'eau, contours de sable et textures de surfaces villageoises. Les plans sont déterministes, limités et intégrés au rendu des scènes ; aucun modèle entraîné ni service externe n'est utilisé.
 - **NEXORA ATMOSPHERE ENGINE (V3.7)** : ajoute une brume légère et dix particules d'ambiance déterministes adaptées à l'environnement (étoiles, poussière, pollen, embruns ou voile urbain). Les effets restent discrets, bornés et dessinés dans la zone supérieure pour préserver la lisibilité ; aucun modèle entraîné ni service externe n'est utilisé.
 - **NEXORA DEPTH ENGINE (V3.6)** : organise le décor en trois plans — arrière-plan, plan intermédiaire et avant-plan — avec des vitesses de parallaxe distinctes pour renforcer la profondeur sans calcul lourd. Les couleurs et le thème sont déterministes ; ce module est procédural, pas un modèle entraîné.\n- **NEXORA LIGHTING ENGINE (V3.5)** : calcule un plan d'éclairage déterministe par scène selon le décor et les indices explicites : lumière du jour, coucher de soleil, clair de lune, néon ou ambiance. Le moteur applique une teinte légère et une direction lumineuse avec des opérations Pillow simples ; aucun modèle entraîné ni service externe n'est utilisé.\n- **NEXORA ENVIRONMENT ANIMATION ENGINE (V3.4)** : ajoute des mouvements procéduraux légers aux environnements — dérive des nuages et feuilles, oscillation des vagues, déplacement du sable, scintillement des étoiles et pulsation des fenêtres. Les paramètres sont déterministes, bornés et calculés par scène ; aucun modèle entraîné n'est utilisé.
 - **NEXORA CHARACTER SCENE INTERACTION (V3.3)** : coordonne les interactions du personnage avec un accessoire déjà référencé ou avec le décor explicitement identifié. Le plan expose une cible stable, une action, un geste et une indication de focalisation.
