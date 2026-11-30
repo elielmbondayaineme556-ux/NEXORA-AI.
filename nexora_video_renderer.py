@@ -22,6 +22,7 @@ from nexora_character_engine import (create_character_profile, draw_character,
 from nexora_camera_engine import get_camera_transform, apply_camera_transform, normalize_camera_motion
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from nexora_director_engine import create_director_plan, validate_director_plan
+from nexora_lighting_engine import get_scene_lighting_plan
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -295,6 +296,31 @@ def _draw_catalog_assets(draw: ImageDraw.ImageDraw, scene: dict,
     return drawn
 
 
+def _apply_scene_lighting(image: Image.Image, plan: dict) -> Image.Image:
+    """Apply a subtle low-cost color wash and directional light without external assets."""
+    color = plan.get("color", [180, 190, 220])
+    if not isinstance(color, (list, tuple)) or len(color) != 3:
+        color = (180, 190, 220)
+    color = tuple(max(0, min(255, int(channel))) for channel in color)
+    intensity = max(0.0, min(0.35, float(plan.get("intensity", 0.12))))
+    overlay = Image.new("RGBA", image.size, color + (int(18 + intensity * 42),))
+    light = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    light_draw = ImageDraw.Draw(light, "RGBA")
+    direction = plan.get("direction", "center")
+    if direction == "upper_left":
+        points = [(0, 0), (int(WIDTH * 0.72), 0), (int(WIDTH * 0.32), HEIGHT), (0, HEIGHT)]
+    elif direction == "upper_right":
+        points = [(int(WIDTH * 0.28), 0), (WIDTH, 0), (WIDTH, HEIGHT), (int(WIDTH * 0.68), HEIGHT)]
+    elif direction == "side":
+        points = [(0, 0), (int(WIDTH * 0.30), 0), (int(WIDTH * 0.52), HEIGHT), (0, HEIGHT)]
+    else:
+        points = [(int(WIDTH * 0.25), 0), (int(WIDTH * 0.75), 0),
+                  (int(WIDTH * 0.90), HEIGHT), (int(WIDTH * 0.10), HEIGHT)]
+    light_draw.polygon(points, fill=color + (int(8 + intensity * 35),))
+    overlay = Image.alpha_composite(overlay, light)
+    return Image.alpha_composite(image.convert("RGBA"), overlay).convert("RGB")
+
+
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
                 frames_in_scene: int, style: str = "cosmic",
                 character_profile: dict | None = None) -> Image.Image:
@@ -313,6 +339,9 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
     _draw_environment_animation(draw, theme, accent, progress)
+    lighting_plan = get_scene_lighting_plan(scene, progress)
+    image = _apply_scene_lighting(image, lighting_plan)
+    draw = ImageDraw.Draw(image, "RGBA")
 
     # The selected prop is attached to the character hand instead of being duplicated.
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
@@ -602,6 +631,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
             "interaction_module": "NEXORA CHARACTER INTERACTION",
             "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE",
+            "lighting_module": "NEXORA LIGHTING ENGINE",
+            "lighting_plans": [
+                {"scene": index + 1, **get_scene_lighting_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
             "environment_animation_plans": [
                 {"scene": index + 1, **_environment_animation_plan(_scene_theme(scene), 0.5)}
                 for index, scene in enumerate(timeline)
