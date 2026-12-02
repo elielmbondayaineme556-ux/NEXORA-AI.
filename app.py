@@ -50,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V4.1 — Scene Composition Engine : placement cohérent des sujets et des points focaux.</p>
+    <p class="muted">Prototype V4.2 — Image Asset Generator : création d'illustrations 2D réutilisables à partir du catalogue.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -315,7 +315,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "3.9",
+        "version": "4.2",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
