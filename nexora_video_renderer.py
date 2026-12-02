@@ -28,6 +28,7 @@ from nexora_atmosphere_engine import get_scene_atmosphere_plan, draw_scene_atmos
 from nexora_texture_engine import get_scene_texture_plan, draw_scene_textures
 from nexora_material_engine import get_scene_material_plan, draw_scene_materials
 from nexora_visual_quality_engine import get_scene_visual_quality_plan
+from nexora_scene_composition_engine import get_scene_composition_plan
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -366,6 +367,7 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A simple environment gives each scene a recognizable visual identity.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
+    composition_plan = get_scene_composition_plan(scene, progress)
     visual_quality_plan = get_scene_visual_quality_plan(scene, progress)
     components = visual_quality_plan["components"]
     depth_plan = components["depth"]
@@ -389,14 +391,16 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
 
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
-        draw_character(draw, character_profile, 145, 160, scale=1.0, progress=progress,
+        subject_x, subject_y = composition_plan["subject_anchor"]
+        draw_character(draw, character_profile, subject_x, subject_y, scale=1.0, progress=progress,
                       expression=emotion_plan["emotion"],
                       pose=emotion_plan["pose"], interaction=interaction,
                       gesture=emotion_plan["gesture"])
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
-    center_x = int(500 - progress * 210)
-    center_y = int(125 + math.sin(progress * math.tau) * 24)
+    focal_x, focal_y = composition_plan["focal_anchor"]
+    center_x = int(focal_x - progress * 42)
+    center_y = int(focal_y + math.sin(progress * math.tau) * 12)
     radius = 48 + int(7 * math.sin(progress * math.tau))
     draw.ellipse((center_x - 85, center_y - 85, center_x + 85, center_y + 85),
                  outline=accent + (100,), width=2)
@@ -675,6 +679,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "texture_module": "NEXORA TEXTURE ENGINE",
             "material_module": "NEXORA MATERIAL ENGINE",
             "visual_quality_module": "NEXORA VISUAL QUALITY ENGINE V4.0",
+            "scene_composition_module": "NEXORA SCENE COMPOSITION ENGINE V4.1",
+            "scene_composition_plans": [
+                {"scene": index + 1, **get_scene_composition_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
             "visual_quality_plans": [
                 {"scene": index + 1, **get_scene_visual_quality_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
