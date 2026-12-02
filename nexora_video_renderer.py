@@ -30,6 +30,7 @@ from nexora_material_engine import get_scene_material_plan, draw_scene_materials
 from nexora_visual_quality_engine import get_scene_visual_quality_plan
 from nexora_scene_composition_engine import get_scene_composition_plan
 from PIL import Image, ImageDraw, ImageFont
+from nexora_image_asset_generator import generate_scene_asset_images
 
 
 WIDTH = 640
@@ -302,6 +303,38 @@ def _draw_catalog_assets(draw: ImageDraw.ImageDraw, scene: dict,
     return drawn
 
 
+
+def _composite_catalog_asset_images(image: Image.Image, scene: dict,
+                                    progress: float,
+                                    skip_asset_ids: set[str] | None = None):
+    """Composite generated transparent prop sprites from stable catalog references."""
+    references = scene.get("asset_refs", [])
+    if not isinstance(references, list):
+        return image, []
+    props = [ref for ref in references
+             if isinstance(ref, dict) and ref.get("category") == "prop"
+             and isinstance(ref.get("asset_id"), str)
+             and isinstance(ref.get("name"), str)
+             and not (isinstance(skip_asset_ids, set)
+                      and ref.get("asset_id") in skip_asset_ids)]
+    if not props:
+        return image, []
+    images = generate_scene_asset_images(props, size=(42, 42))
+    canvas = image.convert("RGBA")
+    drawn = []
+    prop_index = 0
+    for asset in props:
+        asset_id = asset["asset_id"]
+        px = 500 + (prop_index % 4) * 28 - int(progress * 12)
+        py = 154 + (prop_index % 2) * 24
+        sprite = images[asset_id]
+        canvas.alpha_composite(sprite, (px - sprite.width // 2, py - sprite.height // 2))
+        drawn.append(asset_id)
+        prop_index += 1
+    return canvas.convert("RGB"), drawn
+
+
+
 def _apply_scene_lighting(image: Image.Image, plan: dict) -> Image.Image:
     """Apply a subtle low-cost color wash and directional light without external assets."""
     color = plan.get("color", [180, 190, 220])
@@ -387,7 +420,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
     interaction = emotion_plan["interaction"] if emotion_plan else None
     skip_ids = {interaction["asset_id"]} if interaction else set()
-    _draw_catalog_assets(draw, scene, accent, progress, skip_asset_ids=skip_ids)
+    image, generated_asset_ids = _composite_catalog_asset_images(
+        image, scene, progress, skip_asset_ids=skip_ids
+    )
+    draw = ImageDraw.Draw(image, "RGBA")
 
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
