@@ -27,6 +27,7 @@ from nexora_depth_engine import get_scene_depth_plan
 from nexora_atmosphere_engine import get_scene_atmosphere_plan, draw_scene_atmosphere
 from nexora_texture_engine import get_scene_texture_plan, draw_scene_textures
 from nexora_material_engine import get_scene_material_plan, draw_scene_materials
+from nexora_visual_quality_engine import get_scene_visual_quality_plan
 from PIL import Image, ImageDraw, ImageFont
 
 
@@ -365,17 +366,19 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A simple environment gives each scene a recognizable visual identity.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
-    depth_plan = get_scene_depth_plan(scene, progress)
+    visual_quality_plan = get_scene_visual_quality_plan(scene, progress)
+    components = visual_quality_plan["components"]
+    depth_plan = components["depth"]
     _draw_depth_layers(draw, depth_plan)
     _draw_environment_animation(draw, theme, accent, progress)
-    lighting_plan = get_scene_lighting_plan(scene, progress)
+    lighting_plan = components["lighting"]
     image = _apply_scene_lighting(image, lighting_plan)
     draw = ImageDraw.Draw(image, "RGBA")
-    atmosphere_plan = get_scene_atmosphere_plan(scene, progress)
+    atmosphere_plan = components["atmosphere"]
     draw_scene_atmosphere(draw, atmosphere_plan)
-    texture_plan = get_scene_texture_plan(scene, progress)
+    texture_plan = components["texture"]
     draw_scene_textures(draw, texture_plan)
-    material_plan = get_scene_material_plan(scene, progress)
+    material_plan = components["material"]
     draw_scene_materials(draw, material_plan)
 
     # The selected prop is attached to the character hand instead of being duplicated.
@@ -671,6 +674,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "atmosphere_module": "NEXORA ATMOSPHERE ENGINE",
             "texture_module": "NEXORA TEXTURE ENGINE",
             "material_module": "NEXORA MATERIAL ENGINE",
+            "visual_quality_module": "NEXORA VISUAL QUALITY ENGINE V4.0",
+            "visual_quality_plans": [
+                {"scene": index + 1, **get_scene_visual_quality_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
             "material_plans": [
                 {"scene": index + 1, **get_scene_material_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
