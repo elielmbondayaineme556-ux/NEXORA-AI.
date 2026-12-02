@@ -1113,3 +1113,46 @@ class VisualQualityEngineV40Tests(unittest.TestCase):
         }, 1, 1, 0, 2, style="sunset")
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
+
+
+
+class SceneCompositionEngineV41Tests(unittest.TestCase):
+    def test_composition_plan_is_deterministic_and_has_valid_bounds(self):
+        from nexora_scene_composition_engine import get_scene_composition_plan
+        scene = {"visual_prompt": "Une exploratrice marche à gauche dans une forêt."}
+        plan = get_scene_composition_plan(scene, 0.4)
+        self.assertEqual(plan, get_scene_composition_plan(scene, 0.4))
+        self.assertEqual(plan["module"], "NEXORA SCENE COMPOSITION ENGINE")
+        self.assertEqual(plan["version"], "4.1")
+        self.assertEqual(plan["layout"], "subject_left")
+        self.assertEqual(plan["subject_anchor"], [145, 160])
+        self.assertEqual(plan["safe_text_bounds"], [24, 205, 616, 336])
+
+    def test_composition_plan_recognizes_right_and_center_layouts(self):
+        from nexora_scene_composition_engine import get_scene_composition_plan
+        self.assertEqual(get_scene_composition_plan({"visual_prompt": "Le robot est à droite."})["layout"],
+                         "subject_right")
+        self.assertEqual(get_scene_composition_plan({"visual_prompt": "Le héros est au centre."})["layout"],
+                         "centered")
+
+    def test_composition_plan_detects_shot_scale(self):
+        from nexora_scene_composition_engine import get_scene_composition_plan
+        self.assertEqual(get_scene_composition_plan({"visual_prompt": "Gros plan sur le visage."})["shot_scale"],
+                         "close")
+        self.assertEqual(get_scene_composition_plan({"visual_prompt": "Plan large sur le paysage."})["shot_scale"],
+                         "wide")
+
+    def test_composition_plan_clamps_progress_and_handles_bad_input(self):
+        from nexora_scene_composition_engine import get_scene_composition_plan
+        self.assertEqual(get_scene_composition_plan(None, 9)["progress"], 1.0)
+        self.assertEqual(get_scene_composition_plan({}, -2)["progress"], 0.0)
+        self.assertEqual(get_scene_composition_plan([], "bad")["progress"], 0.5)
+
+    def test_frame_renderer_uses_scene_composition_plan(self):
+        from nexora_video_renderer import _make_frame
+        frame = _make_frame({
+            "title": "Exploration",
+            "visual_prompt": "Une exploratrice se tient à droite devant une ville."
+        }, 1, 1, 0, 2, style="cosmic")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
