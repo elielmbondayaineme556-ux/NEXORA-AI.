@@ -2,11 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V3.9 — Material Engine
+## Version actuelle : V4.0 — Visual Quality Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
+- **NEXORA VISUAL QUALITY ENGINE (V4.0)** : coordonne les plans d'éclairage, de profondeur, d'atmosphère, de textures et de matières. Il choisit un profil de composition déterministe et protège la zone de texte ; il réutilise les cinq moteurs existants sans recalculer leurs effets au rendu. C'est un coordinateur procédural, pas un modèle visuel entraîné.
 - **NEXORA MATERIAL ENGINE (V3.9)** : repère jusqu'à trois matières explicites par scène — bois, métal, pierre, verre, eau, tissu ou terre — puis prépare de petits indices visuels 2D adaptés à chacune. Les plans sont déterministes et transmis au rendu ainsi qu'au manifeste. Il s'agit d'effets stylisés, pas d'un moteur physique PBR ni d'un modèle entraîné.
 - **NEXORA TEXTURE ENGINE (V3.8)** : génère des motifs procéduraux légers adaptés à chaque environnement : grain stellaire, lignes architecturales, nervures organiques, rides d'eau, contours de sable et textures de surfaces villageoises. Les plans sont déterministes, limités et intégrés au rendu des scènes ; aucun modèle entraîné ni service externe n'est utilisé.
 - **NEXORA ATMOSPHERE ENGINE (V3.7)** : ajoute une brume légère et dix particules d'ambiance déterministes adaptées à l'environnement (étoiles, poussière, pollen, embruns ou voile urbain). Les effets restent discrets, bornés et dessinés dans la zone supérieure pour préserver la lisibilité ; aucun modèle entraîné ni service externe n'est utilisé.
