@@ -1156,3 +1156,73 @@ class SceneCompositionEngineV41Tests(unittest.TestCase):
         }, 1, 1, 0, 2, style="cosmic")
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
+
+class NexoraImageAssetGeneratorV42Tests(unittest.TestCase):
+    def test_generates_deterministic_transparent_asset_images(self):
+        from nexora_image_asset_generator import generate_asset_image
+        ref = {"asset_id": "asset_crystal_01", "category": "prop", "name": "cristal"}
+        first = generate_asset_image(ref, size=(80, 64))
+        second = generate_asset_image(ref, size=(80, 64))
+        self.assertEqual(first.mode, "RGBA")
+        self.assertEqual(first.size, (80, 64))
+        self.assertEqual(first.tobytes(), second.tobytes())
+        self.assertEqual(first.getpixel((0, 0))[3], 0)
+        self.assertIsNot(first, second)
+
+    def test_generates_background_character_and_prop_categories(self):
+        from nexora_image_asset_generator import generate_scene_asset_images
+        refs = [
+            {"asset_id": "bg_01", "category": "background", "name": "ciel"},
+            {"asset_id": "character_01", "category": "character", "name": "exploratrice"},
+            {"asset_id": "prop_01", "category": "prop", "name": "livre"},
+        ]
+        images = generate_scene_asset_images(refs, size=(64, 64))
+        self.assertEqual(set(images), {"bg_01", "character_01", "prop_01"})
+        self.assertTrue(all(image.size == (64, 64) for image in images.values()))
+        self.assertTrue(all(image.mode == "RGBA" for image in images.values()))
+
+    def test_generator_deduplicates_stable_asset_ids(self):
+        from nexora_image_asset_generator import generate_scene_asset_images
+        refs = [
+            {"asset_id": "prop_same", "category": "prop", "name": "carte"},
+            {"asset_id": "prop_same", "category": "prop", "name": "livre"},
+        ]
+        images = generate_scene_asset_images(refs)
+        self.assertEqual(list(images), ["prop_same"])
+
+    def test_generator_rejects_invalid_references_and_sizes(self):
+        from nexora_image_asset_generator import generate_asset_image, generate_scene_asset_images
+        with self.assertRaises(TypeError):
+            generate_asset_image(None)
+        with self.assertRaises(ValueError):
+            generate_asset_image({"asset_id": "x", "category": "unknown"})
+        with self.assertRaises(ValueError):
+            generate_asset_image({"asset_id": "x", "category": "prop"}, size=(8, 8))
+        with self.assertRaises(TypeError):
+            generate_scene_asset_images({})
+
+    def test_renderer_composites_generated_asset_sprites(self):
+        from nexora_video_renderer import _composite_catalog_asset_images
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        scene = {"asset_refs": [
+            {"asset_id": "asset_book", "category": "prop", "name": "livre"},
+            {"asset_id": "asset_character", "category": "character", "name": "robot"},
+        ]}
+        rendered, drawn = _composite_catalog_asset_images(image, scene, 0.5)
+        self.assertEqual(rendered.mode, "RGB")
+        self.assertEqual(rendered.size, (640, 360))
+        self.assertEqual(drawn, ["asset_book"])
+        self.assertNotEqual(rendered.tobytes(), image.tobytes())
+
+    def test_renderer_skips_interacting_asset_sprite(self):
+        from nexora_video_renderer import _composite_catalog_asset_images
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
+        scene = {"asset_refs": [
+            {"asset_id": "asset_book", "category": "prop", "name": "livre"}
+        ]}
+        rendered, drawn = _composite_catalog_asset_images(
+            image, scene, 0.5, skip_asset_ids={"asset_book"}
+        )
+        self.assertEqual(drawn, [])
+        self.assertEqual(rendered.tobytes(), image.tobytes())
+
