@@ -50,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V4.0 — Visual Quality Engine : coordination cohérente de cinq systèmes visuels.</p>
+    <p class="muted">Prototype V4.1 — Scene Composition Engine : placement cohérent des sujets et des points focaux.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
