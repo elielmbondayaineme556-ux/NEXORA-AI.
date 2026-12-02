@@ -1065,3 +1065,51 @@ class MaterialEngineV39Tests(unittest.TestCase):
                             1, 1, 0, 1, style="minimal")
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
+
+
+
+class VisualQualityEngineV40Tests(unittest.TestCase):
+    def test_visual_quality_plan_coordinates_all_five_components(self):
+        from nexora_visual_quality_engine import get_scene_visual_quality_plan
+        scene = {"title": "Exploratrice", "visual_prompt": "Une exploratrice observe une forêt.",
+                 "world_design": {"environment": "nature"}}
+        plan = get_scene_visual_quality_plan(scene, 0.35)
+        self.assertEqual(plan, get_scene_visual_quality_plan(scene, 0.35))
+        self.assertEqual(plan["module"], "NEXORA VISUAL QUALITY ENGINE")
+        self.assertEqual(plan["version"], "4.0")
+        self.assertEqual(plan["profile"], "subject_focused")
+        self.assertEqual(plan["theme"], "nature")
+        self.assertEqual(set(plan["components"]), {
+            "lighting", "depth", "atmosphere", "texture", "material"
+        })
+        self.assertTrue(all(plan["component_status"].values()))
+
+    def test_visual_quality_plan_clamps_progress_and_handles_bad_input(self):
+        from nexora_visual_quality_engine import get_scene_visual_quality_plan
+        self.assertEqual(get_scene_visual_quality_plan(None, 8)["progress"], 1.0)
+        self.assertEqual(get_scene_visual_quality_plan({}, -4)["progress"], 0.0)
+        self.assertEqual(get_scene_visual_quality_plan([], "bad")["progress"], 0.5)
+
+    def test_visual_quality_plan_selects_environment_profile(self):
+        from nexora_visual_quality_engine import get_scene_visual_quality_plan
+        plan = get_scene_visual_quality_plan({
+            "title": "La traversée", "visual_prompt": "Un bateau avance sur l'océan."
+        })
+        self.assertEqual(plan["profile"], "environment_focused")
+        self.assertEqual(plan["theme"], "ocean")
+        self.assertEqual(plan["scene_balance"]["protected_text_top"], 205)
+
+    def test_visual_quality_plan_keeps_component_progress_synchronized(self):
+        from nexora_visual_quality_engine import get_scene_visual_quality_plan
+        plan = get_scene_visual_quality_plan({"visual_prompt": "Une ville illuminée"}, 0.7)
+        for component in plan["components"].values():
+            self.assertEqual(component["progress"], 0.7)
+
+    def test_frame_renderer_uses_visual_quality_coordinator(self):
+        from nexora_video_renderer import _make_frame
+        frame = _make_frame({
+            "title": "Ville lumineuse",
+            "visual_prompt": "Une exploratrice marche dans une ville au coucher du soleil."
+        }, 1, 1, 0, 2, style="sunset")
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
