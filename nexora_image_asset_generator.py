@@ -9,6 +9,7 @@ import hashlib
 from functools import lru_cache
 
 from PIL import Image, ImageDraw
+from nexora_image_variation_engine import get_asset_variation_plan
 
 
 _ALLOWED_CATEGORIES = {"background", "prop", "character"}
@@ -22,8 +23,8 @@ def _validate_size(size):
     return int(size[0]), int(size[1])
 
 
-def _palette(asset_id):
-    digest = hashlib.sha256(asset_id.encode("utf-8")).digest()
+def _palette(asset_id, variation_index=0):
+    digest = hashlib.sha256(f"{asset_id}:{variation_index}".encode("utf-8")).digest()
     base = tuple(65 + digest[index] % 150 for index in range(3))
     light = tuple(min(255, value + 65) for value in base)
     dark = tuple(max(0, value - 35) for value in base)
@@ -31,10 +32,10 @@ def _palette(asset_id):
 
 
 @lru_cache(maxsize=128)
-def _cached_asset(asset_id, category, name, width, height):
+def _cached_asset(asset_id, category, name, width, height, variation_index):
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image, "RGBA")
-    base, light, dark = _palette(asset_id)
+    base, light, dark = _palette(asset_id, variation_index)
     label = name.lower()
     margin = max(3, min(width, height) // 12)
     cx, cy = width // 2, height // 2
@@ -103,7 +104,7 @@ def _cached_asset(asset_id, category, name, width, height):
     return image
 
 
-def generate_asset_image(asset_ref, size=(96, 96)):
+def generate_asset_image(asset_ref, size=(96, 96), variation_index=0):
     """Generate one reusable transparent illustration from a typed asset reference."""
     if not isinstance(asset_ref, dict):
         raise TypeError("La référence d'asset doit être un objet.")
@@ -117,10 +118,11 @@ def generate_asset_image(asset_ref, size=(96, 96)):
     if not isinstance(name, str):
         raise TypeError("Le nom de l'asset doit être un texte.")
     width, height = _validate_size(size)
-    return _cached_asset(asset_id, category, name, width, height).copy()
+    variation = get_asset_variation_plan(asset_ref, variation_index)["variation_index"]
+    return _cached_asset(asset_id, category, name, width, height, variation).copy()
 
 
-def generate_scene_asset_images(asset_refs, size=(96, 96)):
+def generate_scene_asset_images(asset_refs, size=(96, 96), variation_index=0):
     """Generate a stable-ID keyed image set, ignoring duplicate IDs after first use."""
     if not isinstance(asset_refs, list):
         raise TypeError("Les références de scène doivent être une liste.")
@@ -128,6 +130,19 @@ def generate_scene_asset_images(asset_refs, size=(96, 96)):
         raise ValueError("Une scène ne peut pas contenir plus de 128 références.")
     images = {}
     for asset_ref in asset_refs:
-        image = generate_asset_image(asset_ref, size=size)
+        image = generate_asset_image(asset_ref, size=size, variation_index=variation_index)
         images.setdefault(asset_ref["asset_id"], image)
     return images
+
+
+
+def generate_asset_variations(asset_ref, count=3, size=(96, 96)):
+    """Return up to six deterministic palette variants of the same stable asset."""
+    if not isinstance(count, int) or isinstance(count, bool):
+        raise TypeError("Le nombre de variations doit être un entier.")
+    if not 1 <= count <= 6:
+        raise ValueError("Le nombre de variations doit être compris entre 1 et 6.")
+    return [
+        generate_asset_image(asset_ref, size=size, variation_index=index)
+        for index in range(count)
+    ]
