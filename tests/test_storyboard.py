@@ -1226,3 +1226,64 @@ class NexoraImageAssetGeneratorV42Tests(unittest.TestCase):
         self.assertEqual(drawn, [])
         self.assertEqual(rendered.tobytes(), image.tobytes())
 
+class NexoraImageVariationEngineV43Tests(unittest.TestCase):
+    def test_variation_plan_is_deterministic_and_preserves_identity(self):
+        from nexora_image_variation_engine import get_asset_variation_plan
+        ref = {"asset_id": "asset_crystal_01", "category": "prop", "name": "cristal"}
+        first = get_asset_variation_plan(ref, 2)
+        second = get_asset_variation_plan(ref, 2)
+        self.assertEqual(first, second)
+        self.assertEqual(first["identity_key"], get_asset_variation_plan(ref, 4)["identity_key"])
+        self.assertNotEqual(first["variation_key"], get_asset_variation_plan(ref, 4)["variation_key"])
+        self.assertEqual(first["capability"], "deterministic_procedural_palette_variations")
+
+    def test_scene_variation_plans_deduplicate_stable_asset_ids(self):
+        from nexora_image_variation_engine import get_scene_asset_variation_plans
+        refs = [
+            {"asset_id": "prop_1", "category": "prop", "name": "carte"},
+            {"asset_id": "prop_1", "category": "prop", "name": "livre"},
+            {"asset_id": "char_1", "category": "character", "name": "robot"},
+        ]
+        plans = get_scene_asset_variation_plans(refs, 1)
+        self.assertEqual(set(plans), {"prop_1", "char_1"})
+        self.assertTrue(all(plan["variation_index"] == 1 for plan in plans.values()))
+
+    def test_variation_engine_validates_indices_and_references(self):
+        from nexora_image_variation_engine import get_asset_variation_plan
+        ref = {"asset_id": "asset_1", "category": "prop", "name": "clé"}
+        with self.assertRaises(TypeError):
+            get_asset_variation_plan(ref, True)
+        with self.assertRaises(ValueError):
+            get_asset_variation_plan(ref, 6)
+        with self.assertRaises(ValueError):
+            get_asset_variation_plan({"asset_id": "x", "category": "unknown"})
+
+    def test_image_generator_creates_distinct_repeatable_variants(self):
+        from nexora_image_asset_generator import generate_asset_variations
+        ref = {"asset_id": "asset_flower_01", "category": "prop", "name": "fleur"}
+        first = generate_asset_variations(ref, count=4, size=(80, 80))
+        second = generate_asset_variations(ref, count=4, size=(80, 80))
+        self.assertEqual(len(first), 4)
+        self.assertEqual([image.tobytes() for image in first],
+                         [image.tobytes() for image in second])
+        self.assertEqual(len({image.tobytes() for image in first}), 4)
+        self.assertTrue(all(image.mode == "RGBA" and image.size == (80, 80)
+                            for image in first))
+
+    def test_asset_generator_keeps_default_and_explicit_variations_stable(self):
+        from nexora_image_asset_generator import generate_asset_image
+        ref = {"asset_id": "asset_robot_01", "category": "character", "name": "robot"}
+        default = generate_asset_image(ref)
+        explicit_zero = generate_asset_image(ref, variation_index=0)
+        variant = generate_asset_image(ref, variation_index=3)
+        self.assertEqual(default.tobytes(), explicit_zero.tobytes())
+        self.assertNotEqual(default.tobytes(), variant.tobytes())
+
+    def test_generator_rejects_invalid_variation_count(self):
+        from nexora_image_asset_generator import generate_asset_variations
+        ref = {"asset_id": "asset_1", "category": "prop", "name": "carte"}
+        with self.assertRaises(ValueError):
+            generate_asset_variations(ref, count=0)
+        with self.assertRaises(ValueError):
+            generate_asset_variations(ref, count=7)
+
