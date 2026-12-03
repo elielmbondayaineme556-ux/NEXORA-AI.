@@ -101,6 +101,15 @@ def _cached_asset(asset_id, category, name, width, height, variation_index):
                      fill=base+(220,), outline=light+(255,), width=2)
         draw.ellipse((cx-width//8, cy-height//8, cx+width//8, cy+height//8),
                      fill=light+(220,))
+    # A tiny palette marker makes every category visibly reflect its variation.
+    marker_radius = max(2, min(width, height) // 18)
+    marker_x = margin + marker_radius + (variation_index * 7) % max(
+        1, width - 2 * (margin + marker_radius)
+    )
+    marker_y = margin + marker_radius
+    draw.ellipse((marker_x - marker_radius, marker_y - marker_radius,
+                  marker_x + marker_radius, marker_y + marker_radius),
+                 fill=light + (235,), outline=dark + (255,), width=1)
     return image
 
 
