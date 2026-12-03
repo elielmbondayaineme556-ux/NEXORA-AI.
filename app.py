@@ -50,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V4.2 — Image Asset Generator : création d'illustrations 2D réutilisables à partir du catalogue.</p>
+    <p class="muted">Prototype V4.3 — Image Variation Engine : variantes de palette déterministes avec identité stable des assets.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -372,7 +372,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "3.9",
+            "version": "4.3",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
@@ -422,7 +422,7 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "3.9",
+            "version": "4.3",
             "world": world_blueprint,
             "assets": asset_catalog,
             "video": video,
