@@ -20,7 +20,7 @@ MOOD_PEAKS = {
 }
 CUES = {
     "opening": ("début", "commence", "arrive", "ouverture", "opening", "intro"),
-    "reveal": ("découvr", "decouvr", "révèle", "revele", "apparition", "reveal"),
+    "reveal": ("découve", "decouve", "révèle", "revele", "apparition", "reveal"),
     "tension": ("mystère", "mystere", "secret", "suspense", "inqui", "menace"),
     "action": ("combat", "course", "poursuite", "action", "affront", "mouvement"),
     "quiet": ("calme", "silence", "repos", "paisible", "émotion", "emotion", "souvenir"),
