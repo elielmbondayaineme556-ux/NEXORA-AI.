@@ -872,7 +872,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "eye_animation_module": "NEXORA CHARACTER EYE ANIMATION ENGINE V6.5",
             "lip_sync_module": "NEXORA CHARACTER LIP-SYNC ENGINE V6.7",
             "lip_sync_mode": "wav_audio_energy_and_narration_timing_approximation",
-            "audio_analysis_module": "NEXORA AUDIO ACTIVITY ENGINE V6.7",\n            "emotion_performance_module": "NEXORA CHARACTER EMOTION PERFORMANCE ENGINE V6.8",\n            "emotion_performance_plans": [\n                get_character_emotion_performance_plan(\n                    get_scene_expression(scene), 0.5, infer_scene_pacing(scene)\n                ) for scene in timeline\n            ],
+            "audio_analysis_module": "NEXORA AUDIO ACTIVITY ENGINE V6.7",
+            "emotion_performance_module": "NEXORA CHARACTER EMOTION PERFORMANCE ENGINE V6.8",
+            "emotion_performance_plans": [
+                get_character_emotion_performance_plan(
+                    get_scene_expression(scene), 0.5, infer_scene_pacing(scene)
+                ) for scene in timeline
+            ],
             "lip_sync_speech_segments": [
                 {"start_seconds": round(float(item["start_seconds"]), 2),
                  "end_seconds": round(float(item["end_seconds"]), 2),
