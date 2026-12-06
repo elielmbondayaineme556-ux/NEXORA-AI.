@@ -2,9 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V4.7 — Character Asset Exporter
+## Version actuelle : V4.8 — Character Sprite Integration
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
+
+### NEXORA CHARACTER SPRITE INTEGRATION (V4.8)
+
+Le moteur vidéo réutilise maintenant les sprites RGBA préparés par le générateur V4.6. Pour chaque scène, il sélectionne la variante correspondant à la pose et à l'expression planifiées, puis la compose dans l'image MP4. Les sprites sont préparés une fois par rendu et réutilisés pendant les images de la scène ; si une variante manque, le moteur conserve le dessin procédural de secours. Le manifeste indique le nombre de sprites et confirme leur intégration. Cette étape améliore la réutilisation des personnages 2D, sans créer de modèle neuronal entraîné.
 
 ### NEXORA CHARACTER ASSET EXPORTER (V4.7)
 
