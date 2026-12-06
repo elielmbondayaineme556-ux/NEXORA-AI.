@@ -1,0 +1,159 @@
+MOBILE_HTML = """<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="NEXORA AI — atelier mobile de création vidéo">
+  <title>NEXORA AI — Atelier mobile</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, Arial, sans-serif; background:#0b1020; color:#f4f6fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top,#1a2b4c 0,#0b1020 55%); }
+    main { width:min(100%,720px); margin:0 auto; padding:22px 16px 44px; }
+    header { padding:10px 2px 20px; }
+    .eyebrow { color:#91baff; font-size:.78rem; letter-spacing:.16em; font-weight:800; }
+    h1 { margin:7px 0; font-size:clamp(2rem,9vw,3.2rem); letter-spacing:-.05em; }
+    .intro,.hint { color:#b9c6dc; line-height:1.55; }
+    .panel { background:#151f33; border:1px solid #30415f; border-radius:18px; padding:17px; margin:14px 0; box-shadow:0 12px 30px #0003; }
+    label { display:block; font-weight:700; margin:14px 0 7px; }
+    textarea,select { width:100%; min-height:48px; border:1px solid #435574; border-radius:12px; background:#0e1728; color:#fff; padding:13px; font:inherit; }
+    textarea { min-height:132px; resize:vertical; }
+    button { width:100%; min-height:48px; margin-top:12px; border:0; border-radius:12px; padding:12px 16px; background:#3978e8; color:white; font:inherit; font-weight:800; }
+    button.secondary { background:#263752; border:1px solid #496080; }
+    button:disabled { opacity:.55; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .status { min-height:26px; color:#a9c8ff; white-space:pre-wrap; }
+    .error { color:#ffb4ab; }
+    .scene { border-top:1px solid #34435c; padding:12px 0; }
+    .scene h3 { margin:0 0 6px; color:#a9c8ff; font-size:1rem; }
+    .scene p { margin:4px 0; color:#d4dced; line-height:1.45; }
+    video { display:block; width:100%; margin-top:12px; border-radius:12px; background:#050914; }
+    a { color:#a9c8ff; }
+    .tag { display:inline-block; border:1px solid #496080; border-radius:99px; padding:5px 9px; color:#c8d8f2; font-size:.78rem; }
+    @media (min-width:560px) { main { padding-top:34px; } .panel { padding:22px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">ATELIER DE CRÉATION · V9.0</div>
+    <h1>NEXORA AI</h1>
+    <p class="intro">Transforme ton idée en storyboard, puis lance une courte vidéo animée de démonstration.</p>
+    <span class="tag">Optimisé pour écran mobile</span>
+  </header>
+  <section class="panel">
+    <form id="creator">
+      <label for="idea">Ton idée de film, série ou animation</label>
+      <textarea id="idea" minlength="8" maxlength="4000" required placeholder="Exemple : Une jeune exploratrice découvre une cité lumineuse au milieu d'une forêt mystérieuse."></textarea>
+      <label for="mode">Direction artistique</label>
+      <select id="mode">
+        <option value="cinema_realiste">CINÉMA RÉALISTE</option>
+        <option value="manga_animation">MANGA / DESSIN ANIMÉ</option>
+      </select>
+      <label for="style">Ambiance visuelle</label>
+      <select id="style">
+        <option value="cosmic">Cosmique</option>
+        <option value="neon">Néon</option>
+        <option value="sunset">Coucher de soleil</option>
+        <option value="minimal">Minimaliste</option>
+      </select>
+      <div class="row">
+        <button id="storyboard" type="submit" class="secondary">Créer le storyboard</button>
+        <button id="render" type="button">Créer la vidéo test</button>
+      </div>
+    </form>
+  </section>
+  <section class="panel" aria-live="polite">
+    <h2>Résultat</h2>
+    <p id="status" class="status">En attente de ton idée.</p>
+    <div id="results"></div>
+  </section>
+  <p class="hint">Prototype V9.0 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
+</main>
+<script>
+(() => {
+  const form = document.getElementById("creator");
+  const idea = document.getElementById("idea");
+  const mode = document.getElementById("mode");
+  const style = document.getElementById("style");
+  const status = document.getElementById("status");
+  const results = document.getElementById("results");
+  const storyboardButton = document.getElementById("storyboard");
+  const renderButton = document.getElementById("render");
+  let busy = false;
+  const setBusy = (value, message) => {
+    busy = value;
+    storyboardButton.disabled = value;
+    renderButton.disabled = value;
+    status.textContent = message;
+    status.className = value ? "status" : "status";
+  };
+  const payload = () => ({ idea: idea.value.trim(), mode: mode.value, style: style.value });
+  const validIdea = () => {
+    if (idea.value.trim().length < 8) {
+      status.textContent = "Décris une idée d'au moins 8 caractères.";
+      status.className = "status error";
+      return false;
+    }
+    return true;
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (busy || !validIdea()) return;
+    setBusy(true, "NEXORA prépare le storyboard…");
+    results.replaceChildren();
+    try {
+      const response = await fetch("/api/generate", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload())
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Impossible de créer le storyboard.");
+      const scenes = data.plan && Array.isArray(data.plan.scenes) ? data.plan.scenes : [];
+      scenes.forEach((scene, index) => {
+        const article = document.createElement("article");
+        article.className = "scene";
+        const heading = document.createElement("h3");
+        heading.textContent = "Scène " + (index + 1) + " — " + (scene.title || "Séquence");
+        const description = document.createElement("p");
+        description.textContent = scene.visual_direction || scene.description || "Direction visuelle préparée.";
+        article.append(heading, description);
+        results.appendChild(article);
+      });
+      setBusy(false, "Storyboard prêt · " + scenes.length + " scène(s).");
+    } catch (error) {
+      setBusy(false, error.message);
+      status.className = "status error";
+    }
+  });
+  renderButton.addEventListener("click", async () => {
+    if (busy || !validIdea()) return;
+    setBusy(true, "NEXORA prépare et encode la vidéo MP4… Cela peut prendre un moment.");
+    results.replaceChildren();
+    try {
+      const response = await fetch("/api/render", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload())
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Le rendu vidéo a échoué.");
+      if (!data.video_url) throw new Error("Le serveur n'a pas retourné de vidéo.");
+      const video = document.createElement("video");
+      video.controls = true;
+      video.playsInline = true;
+      video.src = data.video_url;
+      const link = document.createElement("a");
+      link.href = data.video_url;
+      link.download = "nexora-video.mp4";
+      link.textContent = "Télécharger la vidéo MP4";
+      results.append(video, link);
+      setBusy(false, "Vidéo de démonstration prête.");
+    } catch (error) {
+      setBusy(false, error.message);
+      status.className = "status error";
+    }
+  });
+})();
+</script>
+</body>
+</html>
+"""
