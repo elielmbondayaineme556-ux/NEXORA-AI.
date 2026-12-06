@@ -417,7 +417,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "9.1",
+        "version": "9.2",
         "engine_version": "8.9",
         "art_direction_modes": ["cinema_realiste", "manga_animation"],
         "engine": get_engine_status(),
