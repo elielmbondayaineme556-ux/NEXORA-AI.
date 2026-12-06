@@ -455,7 +455,7 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
             56, min(WIDTH - 56, subject_x + character_movement_plan["displacement_x"])
         )
         moved_subject_y = max(
-            170, min(HEIGHT - 65, subject_y + character_movement_plan["displacement_y"])
+            80, min(HEIGHT - 65, subject_y + character_movement_plan["displacement_y"])
         )
         if isinstance(character_sprite_set, dict):
             sprite_key = f"{character_motion_plan['pose']}_{character_motion_plan['expression']}"
