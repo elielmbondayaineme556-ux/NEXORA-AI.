@@ -58,6 +58,9 @@ from nexora_character_interaction_engine import (
 from nexora_character_spatial_interaction_engine import (
     create_character_spatial_interaction_plan, validate_character_spatial_interaction_plan,
 )
+from nexora_environment_interaction_engine import (
+    create_environment_interaction_plan, validate_environment_interaction_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -531,6 +534,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if not validate_character_spatial_interaction_plan(spatial_plan):
         raise ValueError("Plan spatial invalide.")
     spatial_by_id = {item["character_id"]: item for item in spatial_plan["actors"]}
+    environment_plan = create_environment_interaction_plan(scene, cast_layout, progress)
+    if not validate_environment_interaction_plan(environment_plan):
+        raise ValueError("Plan d'interaction avec l'environnement invalide.")
+    environment_by_id = {item["character_id"]: item for item in environment_plan["actors"]}
     if len(cast_layout) >= 2:
         for actor_layout in cast_layout:
             actor_interaction = interaction_by_id[actor_layout["character_id"]]
@@ -570,7 +577,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 mouth_opening=actor_lipsync["mouth_opening"],
                 mouth_shape=actor_lipsync["mouth_shape"],
                 body_language_plan=actor_body_plan,
-                gaze_direction=actor_spatial["gaze_direction"],
+                gaze_direction=(
+                    environment_by_id[actor_layout["character_id"]]["gaze_direction"]
+                    if environment_plan["attention_target"] else actor_spatial["gaze_direction"]
+                ),
                 gesture_plan=actor_gesture_plan,
             )
     # Preserve the established single-character renderer and sprite path unchanged.
@@ -947,6 +957,14 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "scene_performance_module": "NEXORA CHARACTER SCENE PERFORMANCE ENGINE V7.0",
             "multi_character_movement_module": "NEXORA MULTI-CHARACTER MOVEMENT ENGINE V7.4",
             "character_spatial_interaction_module": "NEXORA CHARACTER SPATIAL INTERACTION ENGINE V7.5",
+            "environment_interaction_module": "NEXORA ENVIRONMENT INTERACTION ENGINE V7.6",
+            "environment_interaction_plans": [
+                create_environment_interaction_plan(
+                    scene, create_multi_character_layout(
+                        scene, create_scene_performance_plan(scene, 0.5)
+                    ), 0.5
+                ) for scene in timeline
+            ],
             "character_spatial_interaction_plans": [
                 create_character_spatial_interaction_plan(
                     scene, create_multi_character_layout(
