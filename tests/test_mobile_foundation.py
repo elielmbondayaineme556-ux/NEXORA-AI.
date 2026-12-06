@@ -11,7 +11,7 @@ class MobileFoundationTests(unittest.TestCase):
         response = self.client.get("/mobile")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"NEXORA AI", response.data)
-        self.assertIn(b"V9.5", response.data)
+        self.assertIn(b"V9.6", response.data)
         self.assertIn(b"system-status", response.data)
         self.assertIn(b"checkSystem", response.data)
         self.assertIn(b"Description visuelle", response.data)
@@ -25,7 +25,7 @@ class MobileFoundationTests(unittest.TestCase):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
         data = response.get_json()
-        self.assertEqual(data["version"], "9.5")
+        self.assertEqual(data["version"], "9.6")
         self.assertEqual(data["engine_version"], "8.9")
         self.assertEqual(data["local_renderer"]["can_render_video"], True)
 
