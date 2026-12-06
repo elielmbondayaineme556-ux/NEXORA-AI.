@@ -111,7 +111,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    art_mode: str = "cinema_realiste",
                    pacing: str = "normal",
                    mouth_opening: float = 0.0,
-                   mouth_shape: str = "closed") -> None:
+                   mouth_shape: str = "closed",
+                   body_language_plan: dict | None = None) -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -151,6 +152,15 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     }:
         raise ValueError("Le geste ne correspond pas à l'interaction avec l'objet.")
     from nexora_character_eye_engine import get_character_eye_plan
+    from nexora_character_body_language_engine import (
+        get_character_body_language_plan, validate_character_body_language_plan,
+    )
+    if body_language_plan is None:
+        body_language_plan = get_character_body_language_plan(
+            expression, progress, pacing
+        )
+    if not validate_character_body_language_plan(body_language_plan):
+        raise ValueError("Plan de langage corporel invalide.")
     eye_plan = get_character_eye_plan(progress, pacing, expression)
     eye_opening = eye_plan["eye_opening"]
     gaze_x = eye_plan["gaze_x"] * scale
@@ -162,11 +172,14 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         bob_amount = 2.5
     bob = int(round(bob_amount * math.sin(phase)))
     y += bob
-    head = (x - 15*scale, y - 58*scale, x + 15*scale, y - 28*scale)
+    body_lean = body_language_plan["body_lean"] * 18.0 * scale
+    head_tilt_offset = body_language_plan["head_tilt"] * 8.0 * scale
+    head = (x - 15*scale + body_lean * 0.35, y - 58*scale + head_tilt_offset,
+            x + 15*scale + body_lean * 0.35, y - 28*scale + head_tilt_offset)
     if profile["archetype"] == "robot":
         draw.rounded_rectangle((x - 20*scale, y - 55*scale, x + 20*scale, y - 17*scale),
                                radius=max(2, int(7*scale)), fill=accent + (255,))
-        eye_y = y - 39*scale + gaze_y
+        eye_y = y - 39*scale + gaze_y + head_tilt_offset
         eye_color = (20, 28, 45, 255)
         for eye_x in (x - 8*scale, x + 8*scale):
             if eye_opening <= 0.35:
@@ -195,7 +208,7 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     else:
         draw.ellipse(head, fill=accent + (255,),
                      outline=(235, 240, 255, 255), width=max(1, int(2*scale)))
-        eye_y = y - 45*scale + gaze_y
+        eye_y = y - 45*scale + gaze_y + head_tilt_offset
         eye_radius = 2.3 if expression in {"surprised", "curious"} else 1.8
         eye_offset = 1.0*scale if expression == "curious" else 0.0
         for eye_x in (x - 6*scale, x + 6*scale):
@@ -261,7 +274,9 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     from nexora_character_expression_renderer import draw_expression_details
     draw_expression_details(draw, x, y, scale, expression, art_mode,
                             profile["archetype"], progress=progress)
-    draw.rounded_rectangle((x - 17*scale, y - 28*scale, x + 17*scale, y + 15*scale),
+    torso_shift = body_lean
+    draw.rounded_rectangle((x - 17*scale + torso_shift, y - 28*scale,
+                             x + 17*scale + torso_shift, y + 15*scale),
                            radius=max(2, int(7*scale)), fill=suit + (255,))
     if profile.get("accessory") == "backpack":
         draw.rounded_rectangle((x + 13*scale, y - 22*scale, x + 24*scale, y + 10*scale),
@@ -272,13 +287,15 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     right_foot = (x + 12*scale + stride, y + 34*scale + max(0, -stride * 0.35))
     draw.line((x - 9*scale, y + 12*scale, *left_foot), fill=suit + (255,), width=limb)
     draw.line((x + 9*scale, y + 12*scale, *right_foot), fill=suit + (255,), width=limb)
-    arm_swing = 5.0 * scale * math.sin(phase)
+    arm_swing = (5.0 * scale * math.sin(phase)
+                 * body_language_plan["arm_swing"])
     if pose == "celebrating":
         lift = 3.0 * scale * math.sin(phase)
         left_hand = (x - 30*scale, y - 42*scale - lift)
         right_hand = (x + 30*scale, y - 42*scale - lift)
     elif interaction is not None:
-        gesture_wave = math.sin(phase) * 2.5 * scale
+        gesture_wave = (math.sin(phase) * 2.5 * scale
+                        * body_language_plan["gesture_intensity"])
         gesture_reach = 5.0 * scale * math.sin(phase * 0.5)
         left_hand = (x - 25*scale, y - 2*scale + arm_swing * 0.2)
         if gesture == "present_prop":
@@ -296,8 +313,9 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         swing = arm_swing if pose == "walking" else 0.0
         left_hand = (x - 25*scale, y - 2*scale - swing)
         right_hand = (x + 25*scale, y - 2*scale + swing)
-    draw.line((x - 14*scale, y - 18*scale, *left_hand), fill=accent + (255,), width=limb)
-    draw.line((x + 14*scale, y - 18*scale, *right_hand), fill=accent + (255,), width=limb)
+    shoulder_shift = body_lean
+    draw.line((x - 14*scale + shoulder_shift, y - 18*scale, *left_hand), fill=accent + (255,), width=limb)
+    draw.line((x + 14*scale + shoulder_shift, y - 18*scale, *right_hand), fill=accent + (255,), width=limb)
     if interaction is not None:
         px, py = right_hand[0] + 8*scale, right_hand[1] - 4*scale
         name = interaction["name"].lower()
