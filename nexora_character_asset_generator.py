@@ -98,6 +98,14 @@ def generate_character_sprite_set(
         "identity_preserved": True,
         "sprite_count": len(variants),
         "sprites": variants,
+        "sprite_assets": [
+            {"sprite_id": f"{character_profile.get('character_id')}:{key}",
+             "pose": key.rsplit("_", 1)[0],
+             "expression": key.rsplit("_", 1)[1],
+             "format": "RGBA", "transparent_background": True}
+            for key in variants
+        ],
+        "identity_policy": "stable_character_id_and_profile_across_all_sprite_variants",
         "capability": "reusable_procedural_2d_character_pose_expression_sprites",
         "limitation": "procedural_2d_sprites_not_a_trained_character_generation_model",
     }
