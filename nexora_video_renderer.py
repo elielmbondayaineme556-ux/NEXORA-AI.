@@ -51,6 +51,9 @@ from nexora_character_continuity_engine import (
 from nexora_character_eye_engine import get_character_eye_plan
 from nexora_character_lipsync_engine import get_character_lipsync_plan, validate_character_lipsync_plan
 from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
+from nexora_audio_timeline_sync_engine import (
+    create_audio_timeline_sync_plan, validate_audio_timeline_sync_plan,
+)
 from nexora_character_scene_performance_engine import (
     create_scene_performance_plan, validate_scene_performance_plan,
 )
@@ -884,6 +887,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     if narration_text is not None and segments is None:
         segments = [{"scene": 1, "start_seconds": 0, "end_seconds": total_duration,
                      "duration_seconds": total_duration, "text": narration_text}]
+    audio_timeline_sync_plan = create_audio_timeline_sync_plan(timeline, segments, fps=FPS)
+    validate_audio_timeline_sync_plan(audio_timeline_sync_plan)
+    segments = audio_timeline_sync_plan["narration_segments"]
     completed = []
     if segments is not None:
         if not isinstance(segments, list) or len(segments) > MAX_SCENES:
@@ -1321,6 +1327,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "transition_frames": TRANSITION_FRAMES,
         "audio": audio_info,
         "speech": speech_info,
+        "audio_timeline_sync": audio_timeline_sync_plan,
         "file": destination.name,
         "width": WIDTH,
         "height": HEIGHT,
