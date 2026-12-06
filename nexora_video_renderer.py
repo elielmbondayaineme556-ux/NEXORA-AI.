@@ -71,6 +71,10 @@ from nexora_environment_animation_engine import (
     create_environment_animation_plan, draw_environment_animation,
     validate_environment_animation_plan,
 )
+from nexora_environment_physics_engine import (
+    create_environment_physics_plan, draw_environment_physics,
+    validate_environment_physics_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -472,6 +476,12 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if not validate_environment_animation_plan(environment_animation_plan):
         raise ValueError("Plan d'animation environnementale invalide.")
     draw_environment_animation(draw, environment_animation_plan)
+    environment_physics_plan = create_environment_physics_plan(
+        scene, environment_animation_plan, progress
+    )
+    if not validate_environment_physics_plan(environment_physics_plan):
+        raise ValueError("Plan physique environnemental invalide.")
+    draw_environment_physics(draw, environment_physics_plan)
     lighting_plan = components["lighting"]
     image = _apply_scene_lighting(image, lighting_plan)
     draw = ImageDraw.Draw(image, "RGBA")
@@ -1107,6 +1117,18 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
             "interaction_module": "NEXORA CHARACTER INTERACTION",
             "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE V7.9",
+            "environment_physics_module": "NEXORA ENVIRONMENT PHYSICS ENGINE V8.0",
+            "environment_physics_plans": [
+                create_environment_physics_plan(
+                    scene,
+                    create_environment_animation_plan(
+                        scene, 0.5,
+                        manifest.get("art_direction", {}).get("mode", "cinema_realiste")
+                    ),
+                    0.5,
+                )
+                for scene in timeline
+            ],
             "environment_animation_plans": [
                 create_environment_animation_plan(scene, 0.5,
                     manifest.get("art_direction", {}).get("mode", "cinema_realiste"))
