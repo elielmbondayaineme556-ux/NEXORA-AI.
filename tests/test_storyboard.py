@@ -1808,3 +1808,70 @@ class NexoraCharacterMovementEngineV52Tests(unittest.TestCase):
         self.assertAlmostEqual(draw_character.call_args.args[2], anchor_x + 20.0)
         self.assertAlmostEqual(draw_character.call_args.args[3], anchor_y - 5.0)
         self.assertEqual(frame.size, (640, 360))
+
+
+
+class NexoraCharacterPathEngineV53Tests(unittest.TestCase):
+    def test_path_plan_is_deterministic_and_bounded(self):
+        from nexora_character_path_engine import get_character_path_plan
+        scene = {"visual_prompt": "Le personnage marche vers la droite."}
+        first = get_character_path_plan(scene, 0.5)
+        self.assertEqual(first, get_character_path_plan(scene, 0.5))
+        self.assertEqual(first["module"], "NEXORA CHARACTER PATH ENGINE")
+        self.assertEqual(first["path_type"], "quadratic_bezier")
+        self.assertLessEqual(abs(first["offset_x"]), 32.0)
+        self.assertGreaterEqual(first["offset_y"], -14.0)
+        self.assertLessEqual(first["offset_y"], 0.0)
+
+    def test_path_ends_at_existing_movement_destination(self):
+        from nexora_character_path_engine import get_character_path_plan
+        movement = {"action": "lateral", "direction": "right",
+                    "displacement_x": 24, "displacement_y": -4,
+                    "target_id": None}
+        plan = get_character_path_plan({}, 1.0, movement)
+        self.assertEqual(plan["end"], [24.0, -4.0])
+        self.assertEqual((plan["offset_x"], plan["offset_y"]), (24.0, -4.0))
+
+    def test_path_is_stationary_for_idle_and_stop(self):
+        from nexora_character_path_engine import get_character_path_plan
+        for action in ("idle", "stop"):
+            plan = get_character_path_plan(
+                {}, 0.7, {"action": action, "direction": "none",
+                          "displacement_x": 0, "displacement_y": 0}
+            )
+            self.assertEqual(plan["path_type"], "stationary")
+            self.assertEqual((plan["offset_x"], plan["offset_y"]), (0.0, 0.0))
+
+    def test_path_clamps_invalid_progress_and_movement(self):
+        from nexora_character_path_engine import get_character_path_plan
+        self.assertEqual(get_character_path_plan({}, -4)["progress"], 0.0)
+        self.assertEqual(get_character_path_plan({}, 4)["progress"], 1.0)
+        self.assertEqual(get_character_path_plan({}, float("nan"))["progress"], 0.0)
+        plan = get_character_path_plan(
+            {}, 1.0, {"action": "lateral", "direction": "right",
+                      "displacement_x": 900, "displacement_y": -900}
+        )
+        self.assertEqual(plan["end"], [32.0, -14.0])
+
+    def test_renderer_uses_path_offsets_for_character_anchor(self):
+        from unittest.mock import patch
+        from nexora_character_engine import create_character_profile
+        from nexora_scene_composition_engine import get_scene_composition_plan
+        from nexora_video_renderer import _make_frame
+        scene = {"title": "Une exploratrice reste immobile dans la forêt."}
+        profile = create_character_profile([scene])
+        anchor_x, anchor_y = get_scene_composition_plan(scene, 0.5)["subject_anchor"]
+        movement = {"action": "lateral", "direction": "right",
+                    "displacement_x": 20.0, "displacement_y": -5.0}
+        path = {"offset_x": 12.0, "offset_y": -3.0}
+        with patch("nexora_video_renderer.get_character_movement_plan",
+                   return_value=movement) as movement_planner, \
+             patch("nexora_video_renderer.get_character_path_plan",
+                   return_value=path) as path_planner, \
+             patch("nexora_video_renderer.draw_character") as draw_character:
+            frame = _make_frame(scene, 1, 1, 2, 5, character_profile=profile)
+        self.assertTrue(movement_planner.called)
+        self.assertTrue(path_planner.called)
+        self.assertAlmostEqual(draw_character.call_args.args[2], anchor_x + 12.0)
+        self.assertAlmostEqual(draw_character.call_args.args[3], anchor_y - 3.0)
+        self.assertEqual(frame.size, (640, 360))
