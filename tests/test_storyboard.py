@@ -1787,7 +1787,7 @@ class NexoraCharacterMovementEngineV52Tests(unittest.TestCase):
         self.assertEqual(get_character_movement_plan({}, float("nan"))["progress"], 0.0)
         self.assertEqual(get_character_movement_plan({}, "invalid")["progress"], 0.0)
 
-    def test_renderer_applies_movement_to_character_anchor(self):
+    def test_renderer_applies_path_to_character_anchor(self):
         from unittest.mock import patch
         from nexora_character_engine import create_character_profile
         from nexora_scene_composition_engine import get_scene_composition_plan
