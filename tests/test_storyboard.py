@@ -1287,3 +1287,51 @@ class NexoraImageVariationEngineV43Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_asset_variations(ref, count=7)
 
+class NexoraAssetStyleEngineV44Tests(unittest.TestCase):
+    def test_scene_asset_style_plan_is_deterministic(self):
+        from nexora_asset_style_engine import get_scene_asset_style_plan
+        scene = {"title": "Une exploratrice dans une forêt lumineuse",
+                 "story_beat": "Elle découvre un jardin joyeux."}
+        self.assertEqual(get_scene_asset_style_plan(scene, "cosmic"),
+                         get_scene_asset_style_plan(scene, "cosmic"))
+
+    def test_visual_style_selects_distinct_palette_variations(self):
+        from nexora_asset_style_engine import get_scene_asset_style_plan
+        scene = {"title": "Une idée abstraite"}
+        indices = {
+            get_scene_asset_style_plan(scene, style)["variation_index"]
+            for style in ("cosmic", "neon", "sunset", "minimal")
+        }
+        self.assertEqual(len(indices), 4)
+
+    def test_environment_context_changes_asset_palette(self):
+        from nexora_asset_style_engine import get_scene_asset_style_plan
+        style = "cosmic"
+        forest = get_scene_asset_style_plan({"title": "Une forêt paisible"}, style)
+        ocean = get_scene_asset_style_plan({"title": "Une vague sur l'océan"}, style)
+        self.assertNotEqual(forest["environment"], ocean["environment"])
+        self.assertNotEqual(forest["variation_index"], ocean["variation_index"])
+
+    def test_style_engine_rejects_invalid_inputs(self):
+        from nexora_asset_style_engine import get_scene_asset_style_plan
+        with self.assertRaises(TypeError):
+            get_scene_asset_style_plan(None)
+        with self.assertRaises(ValueError):
+            get_scene_asset_style_plan({"title": "Test"}, "unknown")
+
+    def test_renderer_uses_selected_asset_variation(self):
+        from nexora_video_renderer import _composite_catalog_asset_images
+        image = Image.new("RGB", (120, 100), (0, 0, 0))
+        scene = {"asset_refs": [
+            {"asset_id": "prop_palette_test", "category": "prop", "name": "cristal"}
+        ]}
+        first, first_ids = _composite_catalog_asset_images(
+            image, scene, 0.5, variation_index=0
+        )
+        second, second_ids = _composite_catalog_asset_images(
+            image, scene, 0.5, variation_index=3
+        )
+        self.assertEqual(first_ids, second_ids)
+        self.assertEqual(first_ids, ["prop_palette_test"])
+        self.assertNotEqual(first.tobytes(), second.tobytes())
+
