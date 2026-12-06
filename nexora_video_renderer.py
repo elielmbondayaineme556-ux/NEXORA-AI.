@@ -25,6 +25,9 @@ from nexora_camera_engine import (get_camera_transform, apply_camera_transform, 
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
 from nexora_director_engine import create_director_plan, validate_director_plan, infer_scene_pacing
 from nexora_lighting_engine import get_scene_lighting_plan
+from nexora_cinematic_light_atmosphere_director import (
+    create_cinematic_light_atmosphere_plan, validate_cinematic_light_atmosphere_plan,
+)
 from nexora_depth_engine import get_scene_depth_plan
 from nexora_atmosphere_engine import get_scene_atmosphere_plan, draw_scene_atmosphere
 from nexora_texture_engine import get_scene_texture_plan, draw_scene_textures
@@ -542,9 +545,20 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     lighting_plan = components["lighting"]
     if isinstance(world_lighting_plan, dict):
         lighting_plan = get_world_lighting_frame_plan(world_lighting_plan, progress)
+    atmosphere_plan = components["atmosphere"]
+    cinematic_ambience_plan = create_cinematic_light_atmosphere_plan(
+        scene, lighting_plan, atmosphere_plan, progress
+    )
+    if not validate_cinematic_light_atmosphere_plan(cinematic_ambience_plan):
+        raise ValueError("Plan cinématographique lumière-atmosphère invalide.")
+    lighting_plan = dict(lighting_plan)
+    lighting_plan["intensity"] = max(0.0, min(1.0,
+        float(lighting_plan.get("intensity", 0.2)) * cinematic_ambience_plan["light_factor"]))
+    atmosphere_plan = dict(atmosphere_plan)
+    atmosphere_plan["intensity"] = max(0.0, min(1.0,
+        float(atmosphere_plan.get("intensity", 0.2)) * cinematic_ambience_plan["atmosphere_factor"]))
     image = _apply_scene_lighting(image, lighting_plan)
     draw = ImageDraw.Draw(image, "RGBA")
-    atmosphere_plan = components["atmosphere"]
     draw_scene_atmosphere(draw, atmosphere_plan)
     texture_plan = components["texture"]
     draw_scene_textures(draw, texture_plan)
@@ -1282,6 +1296,15 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "depth_plans": [
                 {"scene": index + 1, **get_scene_depth_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
+            ],
+            "cinematic_light_atmosphere_module": "NEXORA CINEMATIC LIGHT & ATMOSPHERE DIRECTOR V8.9",
+            "cinematic_light_atmosphere_plans": [
+                create_cinematic_light_atmosphere_plan(
+                    scene,
+                    get_scene_lighting_plan(scene, 0.5),
+                    get_scene_atmosphere_plan(scene, 0.5),
+                    0.5,
+                ) for scene in timeline
             ],
             "lighting_plans": [
                 {"scene": index + 1, **get_scene_lighting_plan(scene, 0.5)}
