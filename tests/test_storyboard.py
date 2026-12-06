@@ -1483,13 +1483,16 @@ class NexoraCharacterAssetExporterV47Tests(unittest.TestCase):
         from unittest.mock import patch
         from nexora_video_renderer import _make_frame
         scene = dict(self.scenes[0])
-        with patch("nexora_video_renderer.draw_character",
-                   side_effect=AssertionError("Le sprite réutilisable devait être utilisé.")):
+        from nexora_character_asset_generator import generate_character_sprite
+        with patch("nexora_video_renderer.generate_character_sprite",
+                   wraps=generate_character_sprite) as sprite_builder:
             frame = _make_frame(
                 scene, 1, 2, 0, 3, style="neon",
                 character_profile=self.profile,
                 character_sprite_set=self.sprite_set,
             )
+        self.assertTrue(sprite_builder.called)
+        self.assertEqual(sprite_builder.call_args.kwargs["progress"], 0.0)
         self.assertEqual(frame.size, (640, 360))
         self.assertEqual(frame.mode, "RGB")
 
@@ -1634,3 +1637,51 @@ class NexoraCharacterMotionExporterV49Tests(unittest.TestCase):
             create_character_motion_archive(self.profile, [{}] * 6)
         with self.assertRaises(TypeError):
             create_character_motion_archive(self.profile, ["not a scene"])
+
+
+class NexoraCharacterMotionEngineV50Tests(unittest.TestCase):
+    def test_motion_plan_is_deterministic_and_bounded(self):
+        from nexora_character_motion_engine import get_scene_character_motion_plan
+        scene = {"title": "Une exploratrice marche dans la forêt."}
+        first = get_scene_character_motion_plan(scene, 0.35)
+        second = get_scene_character_motion_plan(scene, 0.35)
+        self.assertEqual(first, second)
+        self.assertEqual(first["motion"], "walk_cycle")
+        self.assertGreaterEqual(first["sprite_progress"], 0.0)
+        self.assertLessEqual(first["sprite_progress"], 1.0)
+        self.assertGreaterEqual(first["vertical_offset"], -3)
+        self.assertLessEqual(first["vertical_offset"], 3)
+
+    def test_motion_plan_selects_point_and_celebration_actions(self):
+        from nexora_character_motion_engine import get_scene_character_motion_plan
+        pointing = get_scene_character_motion_plan(
+            {"title": "Le personnage montre la grande porte."}, 0.5
+        )
+        celebrating = get_scene_character_motion_plan(
+            {"title": "Le personnage célèbre joyeusement sa victoire."}, 0.5
+        )
+        self.assertEqual(pointing["motion"], "point")
+        self.assertEqual(celebrating["motion"], "celebrate")
+
+    def test_motion_plan_clamps_progress_and_handles_invalid_progress(self):
+        from nexora_character_motion_engine import get_scene_character_motion_plan
+        self.assertEqual(get_scene_character_motion_plan({}, -5)["progress"], 0.0)
+        self.assertEqual(get_scene_character_motion_plan({}, 5)["progress"], 1.0)
+        self.assertEqual(get_scene_character_motion_plan({}, float("nan"))["progress"], 0.0)
+
+    def test_renderer_uses_frame_synchronized_motion_plan(self):
+        from unittest.mock import patch
+        from nexora_character_engine import create_character_profile
+        from nexora_character_asset_generator import generate_character_sprite_set
+        from nexora_video_renderer import _make_frame
+        scenes = [{"title": "Une exploratrice marche dans la forêt."}]
+        profile = create_character_profile(scenes)
+        sprites = generate_character_sprite_set(profile, scenes)
+        with patch("nexora_video_renderer.get_scene_character_motion_plan",
+                   wraps=__import__("nexora_character_motion_engine").get_scene_character_motion_plan) as planner:
+            frame = _make_frame(scenes[0], 1, 1, 2, 5,
+                                character_profile=profile,
+                                character_sprite_set=sprites)
+        self.assertTrue(planner.called)
+        self.assertAlmostEqual(planner.call_args.args[1], 0.5)
+        self.assertEqual(frame.size, (640, 360))
