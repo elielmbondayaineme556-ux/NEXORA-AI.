@@ -1,6 +1,14 @@
 # NEXORA AI
 
-## Version actuelle : V10.0 — NEXORA Cinematic Audio Experience
+## Version actuelle : V10.1 — NEXORA Audio Quality Engine
+
+### NEXORA AUDIO QUALITY ENGINE — V10.1
+
+Le module `nexora_audio_quality_engine.py` contrôle le plan audio validé avant l'export : bornes des gains musicaux, cohérence des scènes, présence de la narration et configuration du limiteur maître. Il produit un rapport par scène, signale les paramètres à vérifier et formule des recommandations d'écoute. Le contrôle est intégré au moteur MP4 et ses résultats sont conservés dans les métadonnées. Les modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ sont pris en charge.
+
+**Limite actuelle :** V10.1 analyse le plan de mixage, pas les échantillons du fichier WAV/MP4. Elle ne mesure donc pas encore le loudness intégré ni le true peak et ne peut pas certifier l'absence d'écrêtage. Le limiteur configuré dans le mixage ne remplace pas une mesure audio réelle.
+
+## Version précédente : V10.0 — NEXORA Cinematic Audio Experience
 
 ### NEXORA CINEMATIC AUDIO EXPERIENCE — V10.0
 
