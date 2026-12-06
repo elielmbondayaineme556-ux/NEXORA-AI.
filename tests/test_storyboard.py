@@ -1479,6 +1479,20 @@ class NexoraCharacterAssetExporterV47Tests(unittest.TestCase):
             self.profile, self.scenes, visual_style="neon"
         )
 
+    def test_video_renderer_reuses_generated_character_sprite(self):
+        from unittest.mock import patch
+        from nexora_video_renderer import _make_frame
+        scene = dict(self.scenes[0])
+        with patch("nexora_video_renderer.draw_character",
+                   side_effect=AssertionError("Le sprite réutilisable devait être utilisé.")):
+            frame = _make_frame(
+                scene, 1, 2, 0, 3, style="neon",
+                character_profile=self.profile,
+                character_sprite_set=self.sprite_set,
+            )
+        self.assertEqual(frame.size, (640, 360))
+        self.assertEqual(frame.mode, "RGB")
+
     def test_zip_archive_contains_png_sprites_and_json_manifest(self):
         import json
         from io import BytesIO
