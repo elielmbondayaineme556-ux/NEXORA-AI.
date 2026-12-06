@@ -38,6 +38,9 @@ from nexora_character_style_engine import get_character_style_profile, get_chara
 from nexora_character_asset_generator import generate_character_sprite, generate_character_sprite_set
 from nexora_character_motion_engine import get_scene_character_motion_plan
 from nexora_character_performance_engine import get_character_performance_plan
+from nexora_character_continuity_engine import (
+    create_character_continuity_plan, validate_character_continuity_plan,
+)
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
@@ -644,6 +647,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         timeline, art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste")
     )
     validate_director_plan(director_plan)
+    character_continuity_plan = create_character_continuity_plan(timeline)
+    validate_character_continuity_plan(character_continuity_plan)
     character_profile = create_character_profile(timeline)
     character_sprite_set = generate_character_sprite_set(
         character_profile, timeline, visual_style=style,
@@ -806,6 +811,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         ),
         "character": {
             "character_id": character_profile["character_id"],
+            "continuity_module": "NEXORA CHARACTER CONTINUITY ENGINE V6.2",
+            "continuity_plan": character_continuity_plan,
             "character_assets": {
                 "module": "NEXORA CHARACTER ASSET GENERATOR",
                 "version": "4.6",
