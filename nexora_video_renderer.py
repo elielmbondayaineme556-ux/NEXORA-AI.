@@ -535,6 +535,11 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 audio_energy=audio_energy if actor_is_speaker else None,
             )
             validate_character_lipsync_plan(actor_lipsync)
+            from nexora_character_gesture_engine import get_character_gesture_plan
+            actor_gesture_plan = get_character_gesture_plan(
+                actor_interaction["gesture_cue"], progress,
+                actor_interaction["interaction_intensity"],
+            )
             draw_character(
                 draw, actor_profile, actor_layout["x"], actor_layout["y"],
                 scale=actor_layout["scale"], progress=progress,
@@ -544,6 +549,7 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 mouth_shape=actor_lipsync["mouth_shape"],
                 body_language_plan=actor_body_plan,
                 gaze_direction=actor_interaction["gaze_direction"],
+                gesture_plan=actor_gesture_plan,
             )
     # Preserve the established single-character renderer and sprite path unchanged.
     elif character_profile is not None:
