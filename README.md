@@ -2,9 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V4.8 — Character Sprite Integration
+## Version actuelle : V4.9 — Character Motion Exporter
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
+
+### NEXORA CHARACTER MOTION EXPORTER (V4.9)
+
+Le module `nexora_character_motion_exporter.py` prépare quatre images PNG RGBA par scène, selon la pose et l'expression planifiées et une progression déterministe de 0 à 1. Il regroupe les images dans une archive ZIP avec `motion_manifest.json`, qui décrit l'ordre des images, la pose, l'expression et la progression. L'API `POST /api/character-motion/export` et le bouton « Exporter les séquences animées (ZIP) » rendent l'archive accessible depuis l'application. Ces séquences sont des images 2D procédurales ; elles ne proviennent pas d'un modèle de mouvement entraîné.
 
 ### NEXORA CHARACTER SPRITE INTEGRATION (V4.8)
 
@@ -19,8 +23,9 @@ Le module `nexora_character_asset_exporter.py` exporte les sprites RGBA du gén�
 Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il génère un jeu de variantes dédupliquées à partir des poses et expressions détectées dans les scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste), des identifiants de sprites stables et un paramètre de progression borné. L'identité du personnage est conservée. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
 
 ### Modules
+- **NEXORA CHARACTER MOTION EXPORTER (V4.9)** : exporte quatre images PNG RGBA ordonnées par scène dans une archive ZIP avec manifeste de progression ; téléchargement via `POST /api/character-motion/export`.
 - **NEXORA CHARACTER ASSET EXPORTER (V4.7)** : exporte les sprites de personnages V4.6 en PNG transparents et les regroupe dans une archive ZIP avec manifeste JSON ; l'API de téléchargement est disponible via `POST /api/character-assets/export`. Les exports restent procéduraux.
-- **NEXORA CHARACTER ASSET GENERATOR (V4.6)** : produit des sprites de personnages RGBA transparents et réutilisables à partir du profil stable, de poses et d'expressions détectées dans les scènes ; les variantes sont dédupliquées et conservent le même identifiant. Le rendu est procédural et l'intégration directe des sprites au MP4 reste à réaliser.
+- **NEXORA CHARACTER ASSET GENERATOR (V4.6)** : produit des sprites de personnages RGBA transparents et réutilisables à partir du profil stable, de poses et d'expressions détectées dans les scènes ; les variantes sont dédupliquées et conservent le même identifiant. Le rendu est procédural et les sprites réutilisables sont intégrés dans les images MP4 depuis V4.8.
 - **NEXORA CHARACTER STYLE ENGINE (V4.5)** : applique une palette cohérente au personnage selon le style vidéo choisi (cosmique, néon, coucher de soleil ou minimaliste). Le profil stylisé conserve l'identifiant, l'archétype, les accessoires et la silhouette du personnage ; la palette reste identique entre toutes les scènes d'une même vidéo. Il s'agit d'une direction artistique 2D déterministe, pas d'un modèle de personnage entraîné.
 - **NEXORA ASSET STYLE ENGINE (V4.4)** : choisit automatiquement un indice de variante de palette selon le style graphique sélectionné (cosmique, néon, coucher de soleil, minimaliste) et les indices explicites du décor (espace, ville, nature, océan, désert, village). Le rendu applique cette variante aux sprites d'accessoires sans changer leurs identifiants stables. La sélection est déterministe et fondée sur des règles, pas sur un modèle entraîné.
 - **NEXORA IMAGE VARIATION ENGINE (V4.3)** : calcule jusqu'à six variantes de palette reproductibles pour chaque référence d'asset. L'identifiant d'identité reste stable, tandis que la clé de variation et les couleurs changent ; le générateur d'images peut produire ces variantes en conservant la même silhouette de base. Il s'agit de variations graphiques procédurales, pas d'un modèle d'image entraîné.
