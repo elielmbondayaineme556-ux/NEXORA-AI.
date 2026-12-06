@@ -2481,3 +2481,43 @@ class NexoraCharacterScenePerformanceEngineV70Tests(unittest.TestCase):
                                 character_profile=profile, art_mode=mode)
             self.assertEqual(frame.size, (640, 360))
             self.assertEqual(frame.mode, "RGB")
+
+
+class NexoraMultiCharacterSceneRendererV71Tests(unittest.TestCase):
+    def test_multi_character_layout_separates_two_and_three_actors(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        from nexora_multi_character_renderer import create_multi_character_layout
+        for cast, expected in ((["Amina", "Noah"], 2), (["Amina", "Noah", "Milo"], 3)):
+            scene = {"characters": cast}
+            layout = create_multi_character_layout(scene, create_scene_performance_plan(scene, 0.4))
+            self.assertEqual(len(layout), expected)
+            self.assertEqual(len({item["x"] for item in layout}), expected)
+            self.assertTrue(all(item["scale"] > 0 for item in layout))
+
+    def test_multi_character_layout_is_deterministic_and_keeps_descriptions(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        from nexora_multi_character_renderer import create_multi_character_layout
+        scene = {"characters": [{"name": "Amina", "description": "exploratrice rouge"},
+                                {"name": "Robo", "description": "robot bleu"}]}
+        plan = create_scene_performance_plan(scene, 0.5)
+        first = create_multi_character_layout(scene, plan)
+        self.assertEqual(first, create_multi_character_layout(scene, plan))
+        self.assertLess(first[0]["x"], first[1]["x"])
+        self.assertEqual(first[0]["description"], "exploratrice rouge")
+
+    def test_multi_character_renderer_draws_cast_in_both_art_modes(self):
+        from nexora_character_engine import create_character_profile
+        from nexora_video_renderer import _make_frame
+        profile = create_character_profile([{"story_beat": "Une exploratrice arrive."}])
+        scene = {"title": "Rencontre", "visual_prompt": "Deux amis se rencontrent.",
+                 "characters": [{"name": "Amina", "description": "exploratrice rouge"},
+                                {"name": "Robo", "description": "robot bleu"}],
+                 "speaker": "Amina"}
+        for mode in ("cinema_realiste", "manga_animation"):
+            frame = _make_frame(scene, 1, 1, 4, 12, character_profile=profile, art_mode=mode)
+            self.assertEqual(frame.size, (640, 360))
+            self.assertEqual(frame.mode, "RGB")
+
+    def test_multi_character_layout_returns_empty_for_no_cast(self):
+        from nexora_multi_character_renderer import create_multi_character_layout
+        self.assertEqual(create_multi_character_layout({}, {"actors": []}), [])
