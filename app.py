@@ -50,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V4.4 — Asset Style Engine : sélection de palettes selon le style visuel et le décor de chaque scène.</p>
+    <p class="muted">Prototype V4.4 — Asset Style Engine : sélection automatique de palettes adaptées au style et au décor de chaque scène.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
