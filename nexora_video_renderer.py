@@ -86,7 +86,7 @@ from nexora_scene_environment_generator import (
     create_scene_environment_plan, draw_scene_environment_plan,
     validate_scene_environment_plan,
 )
-from nexora_world_consistency_engine import (
+from nexora_scene_visual_continuity_engine import (\n    create_scene_visual_continuity_plans, validate_scene_visual_continuity_plan,\n)\nfrom nexora_world_consistency_engine import (
     create_world_consistency_plans, validate_world_consistency_plan,
 )
 from nexora_depth_parallax_engine import (
@@ -1239,6 +1239,17 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "visual_quality_module": "NEXORA VISUAL QUALITY ENGINE V4.0",
             "scene_composition_module": "NEXORA SCENE COMPOSITION ENGINE V4.1",
             "cinematic_composition_module": "NEXORA CINEMATIC ENVIRONMENT COMPOSITION V8.7",
+            "scene_visual_continuity_module": "NEXORA SCENE VISUAL CONTINUITY ENGINE V8.8",
+            "scene_visual_continuity_plans": create_scene_visual_continuity_plans(
+                timeline,
+                world_consistency_plans,
+                [
+                    create_cinematic_composition_plan(
+                        scene, get_scene_composition_plan(scene, 0.5), 0.5,
+                        max(1, min(8, len(scene.get("characters", [])) if isinstance(scene.get("characters"), list) else 1))
+                    ) for scene in timeline
+                ],
+            ),
             "cinematic_composition_plans": [
                 create_cinematic_composition_plan(
                     scene, get_scene_composition_plan(scene, 0.5), 0.5,
