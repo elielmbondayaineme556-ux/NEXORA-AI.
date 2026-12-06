@@ -49,6 +49,9 @@ from nexora_character_scene_performance_engine import (
     create_scene_performance_plan, validate_scene_performance_plan,
 )
 from nexora_multi_character_renderer import create_multi_character_layout
+from nexora_multi_character_movement_engine import (
+    create_multi_character_movement_plan, validate_multi_character_movement_plan,
+)
 from nexora_character_interaction_engine import (
     create_character_interaction_plan, validate_character_interaction_plan,
 )
@@ -509,6 +512,12 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
 
     # V7.1: render a real cast of distinct 2D characters when the scene defines 2+ actors.
     cast_layout = create_multi_character_layout(scene, scene_performance_plan)
+    cast_movement_plan = create_multi_character_movement_plan(
+        scene, scene_performance_plan, cast_layout, progress
+    )
+    if not validate_multi_character_movement_plan(cast_movement_plan):
+        raise ValueError("Plan de déplacement multi-personnage invalide.")
+    movement_by_id = {item["character_id"]: item for item in cast_movement_plan["actors"]}
     interaction_plan = create_character_interaction_plan(scene, scene_performance_plan, cast_layout, progress)
     if not validate_character_interaction_plan(interaction_plan):
         raise ValueError("Plan d'interaction invalide.")
@@ -540,8 +549,9 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 actor_interaction["gesture_cue"], progress,
                 actor_interaction["interaction_intensity"],
             )
+            actor_movement = movement_by_id[actor_layout["character_id"]]
             draw_character(
-                draw, actor_profile, actor_layout["x"], actor_layout["y"],
+                draw, actor_profile, actor_movement["x"], actor_layout["y"] + actor_movement["y_offset"],
                 scale=actor_layout["scale"], progress=progress,
                 expression=actor_emotion, pose="standing", art_mode=art_mode,
                 pacing=infer_scene_pacing(scene),
@@ -923,6 +933,15 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "emotion_performance_module": "NEXORA CHARACTER EMOTION PERFORMANCE ENGINE V6.8",
             "body_language_module": "NEXORA CHARACTER BODY LANGUAGE ENGINE V6.9",
             "scene_performance_module": "NEXORA CHARACTER SCENE PERFORMANCE ENGINE V7.0",
+            "multi_character_movement_module": "NEXORA MULTI-CHARACTER MOVEMENT ENGINE V7.4",
+            "multi_character_movement_plans": [
+                create_multi_character_movement_plan(
+                    scene, create_scene_performance_plan(scene, 0.5),
+                    create_multi_character_layout(
+                        scene, create_scene_performance_plan(scene, 0.5)
+                    ), 0.5
+                ) for scene in timeline
+            ],
             "scene_performance_plans": [
                 create_scene_performance_plan(scene, 0.5)
                 for scene in timeline
