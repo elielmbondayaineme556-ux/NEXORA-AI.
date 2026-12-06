@@ -1,6 +1,14 @@
 # NEXORA AI
 
-## Version actuelle : V8.4 — World Detail Engine
+## Version actuelle : V8.5 — World Lighting Continuity Engine
+
+### NEXORA WORLD LIGHTING CONTINUITY ENGINE (V8.5)
+
+Le module `nexora_world_lighting_continuity_engine.py` conserve une signature lumineuse par lieu récurrent : type de lumière, couleur, direction, intensité de base, force des ombres et température de couleur. Les scènes partageant le même identifiant de lieu réutilisent cette signature, même si leur description change. Un réglage explicite `world_lighting` peut définir la lumière initiale d'un lieu. Une pulsation très légère reste animée au fil de la scène. Les plans sont appliqués au rendu MP4 et exposés dans les métadonnées.
+
+**Limite actuelle :** cette continuité est un traitement lumineux 2D déterministe. Elle ne simule pas les rebonds lumineux, les ombres 3D, les matériaux physiques ou l'éclairage global d'un moteur 3D.
+
+## Version précédente : V8.4 — World Detail Engine
 
 ### NEXORA WORLD DETAIL ENGINE (V8.4)
 
