@@ -71,7 +71,7 @@ def create_timeline_plan(scenes):
         if not isinstance(scene, dict):
             raise TypeError("Chaque scène doit être un objet.")
         duration = scene.get("duration_seconds", 5)
-        if isinstance(duration, bolp) or not isinstance(duration, (int, float)) or not 1 <= duration <= MAX_SCENE_DURATION_SECONDS:
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not 1 <= duration <= MAX_SCENE_DURATION_SECONDS:
             raise ValueError("La durée d'une scène est invalide.")
         start = round(cursor, 2)
         end = round(start + float(duration), 2)
