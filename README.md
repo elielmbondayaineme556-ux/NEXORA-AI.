@@ -1,6 +1,6 @@
 # NEXORA AI
 
-## Version actuelle : V8.0 — Environment Physics Engine
+## Version actuelle : V8.1 — Environment Deformation Engine
 
 Le moteur V7.8 transforme les changements environnementaux décrits explicitement dans une scène en indications de réaction bornées : pluie, vent, brouillard, éclair ou changement de lumière. Les plans sont enregistrés dans les métadonnées vidéo. Ils ne déclenchent pas encore une perception visuelle autonome, ne génèrent pas de nouveaux éléments météo et ne remplacent pas les moteurs visuels d'atmosphère et d'éclairage.
 
@@ -19,6 +19,12 @@ Le module `nexora_environment_animation_engine.py` transforme les indications ex
 Le module `nexora_environment_physics_engine.py` ajoute une réponse environnementale 2D légère et déterministe. Il calcule une réaction amortie au vent pour les objets explicitement déclarés dans `environment_objects` (feuille, tissu, papier ou branche) et dessine de petites ondulations lorsque la pluie touche une surface explicitement déclarée comme eau via `environment_surface: "water"`. Les plans sont validés, bornés et intégrés au rendu vidéo.
 
 **Limite actuelle :** il s'agit d'une approximation graphique 2D. Le moteur ne calcule pas les collisions, la dynamique des fluides, les déformations 3D ou les interactions physiques générales ; il n'invente pas d'objets absents de la scène.
+
+### NEXORA ENVIRONMENT DEFORMATION ENGINE (V8.1)
+
+Le module `nexora_environment_deformation_engine.py` ajoute des effets visuels de transformation de décor pour des événements explicitement déclarés dans `environment_events` : déformation stylisée, effritement ou séparation graphique d'un élément. Les effets restent non graphiques, déterministes et limités à quatre fragments visuels par événement. Les plans sont validés, dessinés dans le rendu et exposés dans les métadonnées.
+
+**Limite actuelle :** il s'agit d'un overlay 2D de mise en scène. Il ne simule pas la résistance des matériaux, les effondrements réels, les collisions ou une destruction physique ; aucun effet n'est déclenché sans événement de storyboard explicite.
 
 ## Version actuelle : V7.7 — Environment Attention Timing Engine
 
