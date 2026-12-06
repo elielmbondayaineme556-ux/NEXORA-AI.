@@ -31,6 +31,12 @@ class MusicGenerationEngineTests(unittest.TestCase):
         self.assertNotEqual(first["sections"][0]["motif_semitones"],
                             second["sections"][0]["motif_semitones"])
 
+    def test_recognizes_french_joyful_adjectives(self):
+        plan = create_music_plan([
+            {"title": "Une scène joyeuse", "start_seconds": 0, "end_seconds": 2}
+        ])
+        self.assertEqual(plan["sections"][0]["mood"], "joy")
+
     def test_supports_manga_mode(self):
         plan = create_music_plan(self.timeline, art_mode="manga_animation")
         self.assertEqual(plan["art_mode"], "manga_animation")
