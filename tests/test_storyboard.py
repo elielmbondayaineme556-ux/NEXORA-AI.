@@ -2347,3 +2347,75 @@ class NexoraCharacterEmotionPerformanceV68Tests(unittest.TestCase):
             get_character_emotion_performance_plan("happy", 0.5, audio_energy=1.5)
         with self.assertRaises(TypeError):
             get_character_emotion_performance_plan("happy", "half")
+
+
+class NexoraCharacterBodyLanguageEngineV69Tests(unittest.TestCase):
+    def test_body_language_plan_is_deterministic_and_validated(self):
+        from nexora_character_body_language_engine import (
+            get_character_body_language_plan, validate_character_body_language_plan,
+        )
+        plan = get_character_body_language_plan("happy", 0.5, "normal")
+        self.assertEqual(plan, get_character_body_language_plan("happy", 0.5, "normal"))
+        self.assertEqual(plan["version"], "6.9")
+        self.assertTrue(validate_character_body_language_plan(plan))
+
+    def test_posture_and_gesture_adapt_to_expression(self):
+        from nexora_character_body_language_engine import get_character_body_language_plan
+        happy = get_character_body_language_plan("happy", 0.55)
+        concerned = get_character_body_language_plan("concerned", 0.55)
+        calm = get_character_body_language_plan("calm", 0.55)
+        self.assertEqual(happy["gesture"], "open_arms")
+        self.assertEqual(concerned["gesture"], "protective_close")
+        self.assertLess(calm["gesture_intensity"], happy["gesture_intensity"])
+
+    def test_body_language_has_four_timing_phases(self):
+        from nexora_character_body_language_engine import get_character_body_language_plan
+        phases = [get_character_body_language_plan("determined", p)["phase"]
+                  for p in (0.1, 0.35, 0.6, 0.9)]
+        self.assertEqual(phases, ["anticipation", "build", "hold", "release"])
+
+    def test_body_language_values_are_bounded_and_audio_reactive(self):
+        from nexora_character_body_language_engine import get_character_body_language_plan
+        quiet = get_character_body_language_plan("happy", 0.5, audio_energy=0.0)
+        voiced = get_character_body_language_plan("happy", 0.5, audio_energy=1.0)
+        self.assertLessEqual(abs(voiced["body_lean"]), 0.2)
+        self.assertLessEqual(abs(voiced["head_tilt"]), 0.2)
+        self.assertLessEqual(voiced["gesture_intensity"], 1.0)
+        self.assertTrue(voiced["audio_reactive"])
+        self.assertGreaterEqual(voiced["gesture_intensity"], quiet["gesture_intensity"])
+
+    def test_body_language_rejects_invalid_inputs(self):
+        from nexora_character_body_language_engine import get_character_body_language_plan
+        with self.assertRaises(ValueError):
+            get_character_body_language_plan("angry")
+        with self.assertRaises(ValueError):
+            get_character_body_language_plan("happy", pacing="extreme")
+        with self.assertRaises(ValueError):
+            get_character_body_language_plan("happy", audio_energy=1.5)
+        with self.assertRaises(TypeError):
+            get_character_body_language_plan("happy", progress="half")
+
+    def test_character_renderer_and_both_art_modes_accept_body_language(self):
+        from PIL import Image, ImageDraw
+        from nexora_character_engine import create_character_profile, draw_character
+        from nexora_character_body_language_engine import get_character_body_language_plan
+        profile = create_character_profile([{"title": "Une exploratrice heureuse"}])
+        for mode in ("cinema_realiste", "manga_animation"):
+            image = Image.new("RGBA", (180, 180), (0, 0, 0, 0))
+            plan = get_character_body_language_plan("happy", 0.5, "normal")
+            draw_character(ImageDraw.Draw(image, "RGBA"), profile, 90, 125,
+                           expression="happy", art_mode=mode,
+                           body_language_plan=plan)
+            self.assertIsNotNone(image.getbbox())
+
+    def test_frame_renderer_integrates_body_language_in_both_art_modes(self):
+        from nexora_character_engine import create_character_profile
+        from nexora_video_renderer import _make_frame
+        profile = create_character_profile([{"title": "Une exploratrice curieuse"}])
+        for mode in ("cinema_realiste", "manga_animation"):
+            frame = _make_frame(
+                {"title": "Découverte", "visual_prompt": "Une exploratrice découvre une cité."},
+                1, 1, 3, 12, character_profile=profile, art_mode=mode,
+            )
+            self.assertEqual(frame.size, (640, 360))
+            self.assertEqual(frame.mode, "RGB")
