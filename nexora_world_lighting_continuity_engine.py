@@ -138,9 +138,7 @@ def get_world_lighting_frame_plan(plan: dict, progress: float = 0.5) -> dict:
     phase = max(0.0, min(1.0, phase))
     result = dict(plan)
     result["color"] = list(plan["color"])
-    result["intensity"] = round(
-        max(0.0, min(0.35, plan["intensity"] * (0.92 + 0.08 * math.sin(phase * math.tau))),
-        4,
-    )
+    pulsed_intensity = plan["intensity"] * (0.92 + 0.08 * math.sin(phase * math.tau))
+    result["intensity"] = round(max(0.0, min(0.35, pulsed_intensity)), 4)
     result["progress"] = round(phase, 4)
     return result
