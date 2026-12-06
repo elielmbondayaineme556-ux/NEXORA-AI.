@@ -296,3 +296,10 @@ Le rendu multi-personnage applique maintenant des gestes visibles et synchronis�
 Le module `nexora_multi_character_movement_engine.py` coordonne les déplacements latéraux, les approches et les reculs d'un groupe à partir des indications explicites de la scène et des rôles (intervenant, auditeur, observateur). Les trajectoires sont progressives, déterministes et bornées ; le moteur vidéo applique les nouvelles positions image par image et expose les plans dans le manifeste.
 
 **Limite actuelle :** il s'agit de déplacements de personnages 2D sur une scène plane. Le système ne fait pas encore de navigation 3D, d'évitement d'obstacles, ni de simulation complexe des contacts.
+
+
+## V7.5 — NEXORA CHARACTER SPATIAL INTERACTION ENGINE
+
+Le moteur spatial relie le regard et, lorsque la scène le demande explicitement, un léger placement 2D des personnages aux objets déclarés dans `objects` ou `props`. La scène peut désigner une cible avec `focus_object` ou `interaction_target`. Un objet ne reçoit une position d'écran exploitable que si ses données contiennent `screen_x` ou `x` entre 0 et 640 ; sans objet correspondant, le moteur conserve le regard et le placement précédents. Les plans sont déterministes, validés et transmis aux métadonnées du rendu.
+
+**Limite actuelle :** ce système travaille en coordonnées d'écran 2D. Il ne crée pas d'accessoires absents du storyboard et ne réalise ni profondeur 3D, ni détection de collision, ni manipulation physique réaliste des objets.
