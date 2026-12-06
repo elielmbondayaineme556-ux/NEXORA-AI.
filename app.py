@@ -19,6 +19,7 @@ from nexora_speech_engine import get_speech_engine_status
 from nexora_character_engine import create_character_profile
 from nexora_character_asset_generator import generate_character_sprite_set
 from nexora_character_asset_exporter import create_character_sprite_archive
+from nexora_character_motion_exporter import create_character_motion_archive
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -54,7 +55,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V4.8 — Character Sprite Integration : export des sprites de personnages en PNG et ZIP.</p>
+    <p class="muted">Prototype V4.9 — Character Motion Exporter : export des sprites de personnages en PNG et ZIP.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
@@ -360,7 +361,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "4.8",
+        "version": "4.9",
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
@@ -417,7 +418,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "4.8",
+            "version": "4.9",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
@@ -467,7 +468,7 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "4.8",
+            "version": "4.9",
             "world": world_blueprint,
             "assets": asset_catalog,
             "video": video,
@@ -493,6 +494,29 @@ def export_character_assets():
         )
         archive = create_character_sprite_archive(sprite_set)
         filename = f"nexora_character_{profile['character_id']}.zip"
+        return send_file(
+            BytesIO(archive), mimetype="application/zip",
+            as_attachment=True, download_name=filename
+        )
+    except (TypeError, ValueError, OSError) as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.post("/api/character-motion/export")
+def export_character_motion():
+    """Build a downloadable ZIP of reusable character motion frames."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Envoie une requête JSON valide."}), 400
+    try:
+        idea = data.get("idea", "")
+        concept = analyze_idea(idea)
+        plan = create_scene_plan(concept)
+        profile = create_character_profile(plan["scenes"])
+        archive = create_character_motion_archive(
+            profile, plan["scenes"], visual_style=data.get("style", "cosmic")
+        )
+        filename = f"nexora_motion_{profile['character_id']}.zip"
         return send_file(
             BytesIO(archive), mimetype="application/zip",
             as_attachment=True, download_name=filename
