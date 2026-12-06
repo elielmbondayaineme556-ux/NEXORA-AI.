@@ -55,7 +55,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V5.0 — Character Motion Engine : export des sprites de personnages en PNG et ZIP.</p>
+    <p class="muted">Prototype V5.1 — Character Physics Engine : export des sprites de personnages en PNG et ZIP.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
