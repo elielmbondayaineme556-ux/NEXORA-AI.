@@ -65,6 +65,11 @@ MOBILE_HTML = """<!doctype html>
     </form>
   </section>
   <section class="panel" aria-live="polite">
+    <h2>État de l'atelier</h2>
+    <p id="system-status" class="status">Vérification du serveur NEXORA…</p>
+    <p id="system-details" class="hint">Le rendu vidéo est effectué par le serveur, pas directement par le téléphone.</p>
+  </section>
+  <section class="panel" aria-live="polite">
     <h2>Résultat</h2>
     <p id="status" class="status">En attente de ton idée.</p>
     <div id="results"></div>
@@ -79,6 +84,8 @@ MOBILE_HTML = """<!doctype html>
   const style = document.getElementById("style");
   const status = document.getElementById("status");
   const results = document.getElementById("results");
+  const systemStatus = document.getElementById("system-status");
+  const systemDetails = document.getElementById("system-details");
   const storyboardButton = document.getElementById("storyboard");
   const renderButton = document.getElementById("render");
   let busy = false;
@@ -90,6 +97,23 @@ MOBILE_HTML = """<!doctype html>
     status.className = value ? "status" : "status";
   };
   const payload = () => ({ idea: idea.value.trim(), mode: mode.value, style: style.value });
+  const checkSystem = async () => {
+    try {
+      const response = await fetch("/health", { headers: { "Accept": "application/json" } });
+      if (!response.ok) throw new Error("Serveur indisponible.");
+      const data = await response.json();
+      systemStatus.textContent = "Serveur connecté · NEXORA AI V" + data.version + " · moteur V" + data.engine_version;
+      systemDetails.textContent = "Rendu MP4 : " +
+        (data.local_renderer && data.local_renderer.can_render_video ? "disponible sur le serveur" : "non disponible") +
+        " · Styles : CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ" +
+        " · " + (data.speech_engine && data.speech_engine.available ? "Moteur vocal disponible" : "Narration vocale optionnelle non configurée");
+    } catch (error) {
+      systemStatus.textContent = "Connexion au serveur impossible.";
+      systemStatus.className = "status error";
+      systemDetails.textContent = "Vérifie que le serveur NEXORA fonctionne dans GitHub Codespaces et que son port est ouvert.";
+    }
+  };
+  checkSystem();
   const validIdea = () => {
     if (idea.value.trim().length < 8) {
       status.textContent = "Décris une idée d'au moins 8 caractères.";
