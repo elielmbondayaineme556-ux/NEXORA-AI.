@@ -2,9 +2,14 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V5.3 — Character Path Engine
+## Version actuelle : V5.8 — Cinematic Camera Engine
 
-Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
+Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural.
+
+### NEXORA CINEMATIC CAMERA ENGINE (V5.8)
+
+Le module `nexora_camera_engine.py` combine les mouvements prévus par le réalisateur avec un cadrage cinématographique léger. Les scènes d'action fictives reçoivent une poussée de caméra plus marquée au moment fort et un léger recadrage dynamique ; les scènes ordinaires bénéficient d'un rapprochement discret. Les profils CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ sont conservés. Les transformations restent bornées et la taille de chaque image MP4 ne change pas. Il s'agit d'une simulation de caméra 2D par zoom et translation Pillow, pas d'une caméra 3D réelle ni d'un ralenti physique.
+ Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
 
 ### NEXORA CHARACTER PATH ENGINE (V5.3)
 
