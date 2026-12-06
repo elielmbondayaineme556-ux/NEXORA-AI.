@@ -49,6 +49,9 @@ from nexora_character_scene_performance_engine import (
     create_scene_performance_plan, validate_scene_performance_plan,
 )
 from nexora_multi_character_renderer import create_multi_character_layout
+from nexora_character_interaction_engine import (
+    create_character_interaction_plan, validate_character_interaction_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -506,8 +509,13 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
 
     # V7.1: render a real cast of distinct 2D characters when the scene defines 2+ actors.
     cast_layout = create_multi_character_layout(scene, scene_performance_plan)
+    interaction_plan = create_character_interaction_plan(scene, scene_performance_plan, cast_layout, progress)
+    if not validate_character_interaction_plan(interaction_plan):
+        raise ValueError("Plan d'interaction invalide.")
+    interaction_by_id = {item["character_id"]: item for item in interaction_plan["actors"]}
     if len(cast_layout) >= 2:
         for actor_layout in cast_layout:
+            actor_interaction = interaction_by_id[actor_layout["character_id"]]
             actor_scene = {"title": actor_layout["character_id"],
                            "story_beat": actor_layout["description"]}
             actor_profile = get_character_style_profile(
@@ -535,6 +543,7 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 mouth_opening=actor_lipsync["mouth_opening"],
                 mouth_shape=actor_lipsync["mouth_shape"],
                 body_language_plan=actor_body_plan,
+                gaze_direction=actor_interaction["gaze_direction"],
             )
     # Preserve the established single-character renderer and sprite path unchanged.
     elif character_profile is not None:
