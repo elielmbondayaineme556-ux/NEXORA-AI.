@@ -15,10 +15,10 @@ class MobileFoundationTests(unittest.TestCase):
         self.assertIn(b"system-status", response.data)
         self.assertIn(b"checkSystem", response.data)
         self.assertIn(b"Description visuelle", response.data)
-        self.assertIn(b"scene_edits",
+        self.assertIn(b"scene_edits", response.data)
         self.assertIn(b"timeline_edits", response.data)
         self.assertIn(b"transition_to_next", response.data)
-        self.assertIn("Durée (secondes".encode("utf-8"), response.data) response.data)
+        self.assertIn("Durée (secondes".encode("utf-8"), response.data)
         self.assertIn(b"viewport", response.data)
 
     def test_health_reports_app_and_engine_versions(self):
