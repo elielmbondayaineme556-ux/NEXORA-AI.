@@ -244,3 +244,10 @@ Le moteur d'expression anime l'intensité visuelle au cours d'une scène avec qu
 ## V6.5 — NEXORA CHARACTER EYE ANIMATION ENGINE
 
 Le moteur anime les clignements à des moments déterministes adaptés au rythme de la scène et ajuste la direction du regard selon l'expression reconnue (curiosité, surprise, inquiétude, calme ou regard frontal). L'ouverture des yeux et l'intensité du clignement restent bornées. Le moteur est intégré au dessin du personnage et expose un plan par scène dans le manifeste de rendu. Il s'agit d'une animation 2D procédurale, sans capture oculaire ni suivi neuronal du regard.
+
+
+## V6.6 — NEXORA CHARACTER LIP-SYNC ENGINE
+
+Le moteur de synchronisation labiale relie les segments de narration chronométrés aux images de la scène. Pendant un segment vocal, il anime la bouche avec plusieurs formes simples (fermée, ouverte, large ou arrondie) ; en dehors des segments, la bouche reste fermée. Le calcul tient compte du rythme de la scène et conserve le même rendu pour les personnages humanoïdes et les robots, dans les modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ.
+
+**Limite actuelle :** la synchronisation utilise les horaires prévus des segments de narration. Elle n'analyse pas encore la forme d'onde audio et ne reconnaît pas les phonèmes ; les mouvements de bouche sont donc approximatifs et peuvent ne pas correspondre exactement à chaque syllabe. Le rendu reste une animation 2D procédurale.
