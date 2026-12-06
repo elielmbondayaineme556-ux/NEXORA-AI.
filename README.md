@@ -1,5 +1,19 @@
 # NEXORA AI
 
+## Version actuelle : V7.7 — Environment Attention Timing Engine
+
+Le moteur V7.7 structure dans le temps l'attention d'un personnage envers un élément de décor déjà identifié par le storyboard : anticipation, orientation, observation puis relâchement. Le plan est déterministe, borné et ajouté aux métadonnées du rendu. Il ne s'agit pas d'une perception visuelle autonome ni d'une animation humaine entraînée.
+
+### NEXORA ENVIRONMENT ATTENTION TIMING ENGINE (V7.7)
+
+Le module `nexora_environment_attention_timing_engine.py` transforme une cible d'attention issue de V7.6 en phases temporelles cohérentes. L'intensité est bornée entre 0 et 1 et revient à zéro en fin de scène. Le moteur vidéo expose ces plans dans le manifeste. Cette étape organise le rythme de l'attention ; elle ne crée pas à elle seule de nouveaux mouvements corporels ou de nouvelles images.
+
+### NEXORA ENVIRONMENT INTERACTION ENGINE (V7.6)
+
+Le module `nexora_environment_interaction_engine.py` identifie une cible explicitement fournie par la scène ou quelques indices textuels du storyboard (paysage, fenêtre, porte, ciel, forêt ou eau). Il calcule une direction de regard 2D pour les personnages d'une distribution multi-personnage et consigne le plan dans les métadonnées. Il ne possède pas de compréhension visuelle autonome du décor.
+
+---
+
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
 ## Version actuelle : V7.0 — Character Scene Performance Engine
