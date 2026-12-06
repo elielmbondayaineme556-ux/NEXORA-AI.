@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V6.0 — Cinematic Scene Director
+## Version actuelle : V6.2 — Character Continuity Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, varie les cadrages, adapte les transitions au rythme et encode une courte vidéo MP4 avec son moteur graphique procédural.
 
@@ -224,3 +224,8 @@ Le manifeste de rendu expose le mode artistique, le type de plan, la raison de t
 Le moteur de performance des personnages ajoute un déroulement temporel en trois phases : anticipation, action principale et récupération. Il adapte la progression des mouvements à ces phases, en tenant compte du rythme de la scène et des poses, expressions et gestes déjà reconnus. Le plan est calculé image par image et exposé dans le manifeste de rendu.
 
 Cette couche améliore le timing des animations 2D existantes ; elle ne crée pas encore de nouvelles performances par apprentissage automatique, de capture de mouvement ni d'animation 3D. Les deux directions artistiques continuent d'utiliser le même plan de performance.
+
+
+## V6.2 — NEXORA CHARACTER CONTINUITY ENGINE
+
+Le moteur analyse la séquence entière pour conserver un identifiant de personnage stable et décrire les changements d'expression et de pose entre scènes. Il distingue la continuité, le changement de pose, une évolution expressive douce et un changement expressif marqué. Chaque scène reçoit un score de continuité borné, et le plan est validé avant le rendu. Ces données complètent les phases d'anticipation, d'action principale et de récupération de V6.1. Il s'agit d'une analyse déterministe du storyboard, pas encore d'un suivi visuel neuronal ni d'une garantie de ressemblance parfaite entre images générées.
