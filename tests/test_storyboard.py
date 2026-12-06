@@ -2521,3 +2521,43 @@ class NexoraMultiCharacterSceneRendererV71Tests(unittest.TestCase):
     def test_multi_character_layout_returns_empty_for_no_cast(self):
         from nexora_multi_character_renderer import create_multi_character_layout
         self.assertEqual(create_multi_character_layout({}, {"actors": []}), [])
+
+
+class NexoraCharacterInteractionEngineV72Tests(unittest.TestCase):
+    def test_interaction_plan_points_listener_toward_speaker(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        from nexora_multi_character_renderer import create_multi_character_layout
+        from nexora_character_interaction_engine import create_character_interaction_plan
+        scene = {"characters": ["Amina", "Noah"], "speaker": "Amina"}
+        performance = create_scene_performance_plan(scene, 0.4)
+        layout = create_multi_character_layout(scene, performance)
+        plan = create_character_interaction_plan(scene, performance, layout, 0.4)
+        by_id = {actor["character_id"]: actor for actor in plan["actors"]}
+        self.assertEqual(by_id["Amina"]["gaze_direction"], "right")
+        self.assertEqual(by_id["Noah"]["gaze_direction"], "left")
+        self.assertEqual(by_id["Noah"]["reaction"], "attentive")
+
+    def test_interaction_plan_is_deterministic_and_validated(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        from nexora_multi_character_renderer import create_multi_character_layout
+        from nexora_character_interaction_engine import create_character_interaction_plan, validate_character_interaction_plan
+        scene = {"characters": ["Amina", "Noah", "Milo"], "speaker": "Noah"}
+        performance = create_scene_performance_plan(scene, 0.5)
+        layout = create_multi_character_layout(scene, performance)
+        first = create_character_interaction_plan(scene, performance, layout, 0.5)
+        self.assertEqual(first, create_character_interaction_plan(scene, performance, layout, 0.5))
+        self.assertTrue(validate_character_interaction_plan(first))
+        self.assertFalse(validate_character_interaction_plan({"version": "7.2", "actors": [{}]}))
+
+    def test_interaction_plan_handles_single_character(self):
+        from nexora_character_interaction_engine import create_character_interaction_plan
+        self.assertEqual(create_character_interaction_plan({}, {}, [], 0.2)["actors"], [])
+
+    def test_draw_character_accepts_coordinated_gaze(self):
+        from PIL import Image, ImageDraw
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"story_beat": "Une personne écoute."}])
+        for direction in ("left", "right", "forward"):
+            image = Image.new("RGBA", (160, 180), (0, 0, 0, 0))
+            draw_character(ImageDraw.Draw(image), profile, 80, 150, gaze_direction=direction)
+            self.assertEqual(image.size, (160, 180))
