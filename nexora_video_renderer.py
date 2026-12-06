@@ -26,6 +26,9 @@ from nexora_sound_effects_engine import (
 from nexora_audio_master_engine import (
     create_audio_master_plan, validate_audio_master_plan,
 )
+from nexora_music_generation_engine import (
+    create_music_plan, validate_music_plan, create_music_track,
+)
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
@@ -866,6 +869,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     ambient_volume_expression = build_ambient_volume_expression(sound_design_plan)
     sound_effects_plan = create_sound_effects_plan(timeline, art_mode=art_mode)
     validate_sound_effects_plan(sound_effects_plan)
+    music_plan = create_music_plan(timeline, art_mode=art_mode)
+    validate_music_plan(music_plan)
     world_consistency_plans = create_world_consistency_plans(timeline, art_mode)
     if any(not validate_world_consistency_plan(plan) for plan in world_consistency_plans):
         raise ValueError("Plan de cohérence des lieux invalide.")
@@ -892,9 +897,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     audio_path = destination.with_suffix(".audio.wav")
     effects_path = destination.with_suffix(".effects.wav")
+    music_path = destination.with_suffix(".music.wav")
     voice_paths = []
     audio_info = create_ambient_track(audio_path, total_duration, style=style)
     sound_effects_info = create_sound_effects_track(effects_path, sound_effects_plan)
+    music_info = create_music_track(music_path, music_plan)
     speech_info = {
         "speech_status": "not_requested" if narration_text is None and narration_segments is None else "unavailable",
         "engine": None, "segments_completed": 0, "segments": [],
@@ -961,17 +968,24 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "-f", "rawvideo", "-vcodec", "rawvideo",
         "-s", f"{WIDTH}x{HEIGHT}", "-pix_fmt", "rgb24",
         "-r", str(FPS), "-i", "-", "-i", str(audio_path),
-        "-i", str(effects_path),
+        "-i", str(effects_path), "-i", str(music_path),
     ]
     for voice_path in voice_paths:
         command.extend(["-i", str(voice_path)])
+    music_volume_expression = "0.240"
+    for interval in reversed(audio_master_plan["narration_intervals"]):
+        music_volume_expression = (
+            f"if(between(t,{interval['start_seconds']:.3f},"
+            f"{interval['end_seconds']:.3f}),0.080,{music_volume_expression})"
+        )
     filters = [
         f"[1:a]volume='{audio_master_plan['ambient_volume_expression']}'[bg]",
         f"[2:a]volume='{audio_master_plan['effects_volume_expression']}'[sfx]",
+        f"[3:a]volume='{music_volume_expression}'[music]",
     ]
     if voice_paths:
-        mix_inputs = ["[bg]", "[sfx]"]
-        for index, (voice_path, start, duration) in enumerate(completed, start=3):
+        mix_inputs = ["[bg]", "[sfx]", "[music]"]
+        for index, (voice_path, start, duration) in enumerate(completed, start=4):
             delay_ms = int(round(start * 1000))
             filters.append(
                 f"[{index}:a]atrim=duration={duration:.3f},asetpts=PTS-STARTPTS,"
@@ -989,7 +1003,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         ])
     else:
         filters.append(
-            "[bg][sfx]amix=inputs=2:duration=first:dropout_transition=2[mixed];"
+            "[bg][sfx][music]amix=inputs=3:duration=first:dropout_transition=2[mixed];"
             f"[mixed]alimiter=limit={audio_master_plan['master_limiter']['limit']:.2f}[aout]"
         )
         command.extend([
@@ -1077,6 +1091,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         process.wait()
         destination.unlink(missing_ok=True)
         audio_path.unlink(missing_ok=True)
+        effects_path.unlink(missing_ok=True)
+        music_path.unlink(missing_ok=True)
         for voice_path in voice_paths:
             voice_path.unlink(missing_ok=True)
         raise
@@ -1363,6 +1379,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "sound_design": sound_design_plan,
         "sound_effects": sound_effects_plan,
         "sound_effects_audio": sound_effects_info,
+        "music_module": "NEXORA MUSIC GENERATION ENGINE V9.8",
+        "music_plan": music_plan,
+        "music_audio": music_info,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "speech": speech_info,
