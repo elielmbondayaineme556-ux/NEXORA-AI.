@@ -396,7 +396,7 @@ Pour ouvrir l'atelier dans GitHub Codespaces, démarre l'application avec `pytho
 La branche moteur continue après V8.5, indépendamment de l'interface V9.0 :
 
 - **V8.6 — NEXORA SCENE DEPTH & PARALLAX ENGINE (intégré) :** trois couches 2D reçoivent des décalages bornés pilotés par la caméra, avec masques progressifs et métadonnées.
-- **V8.7 — NEXORA CINEMATIC ENVIRONMENT COMPOSITION (prévu) :** composition plus cohérente des plans, sujets et éléments du décor.
+- **V8.7 — NEXORA CINEMATIC ENVIRONMENT COMPOSITION (intégré) :** affinage du cadrage, de la hiérarchie visuelle et du placement du sujet selon les indications de plan et la taille du groupe.
 - **V8.8 — NEXORA SCENE VISUAL CONTINUITY (prévu) :** stabilité des détails visuels entre les plans d'un même lieu.
 - **V8.9 — NEXORA RENDER QUALITY CONTROL (prévu) :** contrôles de qualité et validation des rendus avant export.
 
@@ -408,3 +408,10 @@ Ces éléments sont une feuille de route, pas des fonctionnalités déjà termin
 Le module `nexora_depth_parallax_engine.py` calcule trois couches ordonnées — arrière-plan, plan intermédiaire et premier plan — avec des décalages horizontaux proportionnels à leur facteur de profondeur et au mouvement de caméra. Les décalages sont bornés, appliqués au rendu MP4 avec des masques adoucis et enregistrés dans les métadonnées. Le système reste léger et déterministe.
 
 **Limite actuelle :** la parallaxe est une approximation 2D par bandes superposées. Elle ne reconstruit pas une scène 3D et ne sépare pas automatiquement les objets à partir d'une image.
+
+
+## V8.7 — NEXORA CINEMATIC ENVIRONMENT COMPOSITION
+
+Le module `nexora_cinematic_composition_engine.py` affine la composition 2D en distinguant les plans orientés environnement, portrait et narration équilibrée. Il adapte les ancres de sujet au nombre de personnages, conserve les zones de texte protégées et applique le placement au rendu des personnages seuls. Les plans sont validés et exposés dans les métadonnées MP4.
+
+**Limite actuelle :** les décisions reposent sur des règles et les indications textuelles du storyboard. Le moteur ne possède pas encore de perception visuelle entraînée et ne recompose pas librement une image comme un directeur artistique humain.
