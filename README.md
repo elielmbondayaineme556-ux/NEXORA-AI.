@@ -303,3 +303,10 @@ Le module `nexora_multi_character_movement_engine.py` coordonne les déplacement
 Le moteur spatial relie le regard et, lorsque la scène le demande explicitement, un léger placement 2D des personnages aux objets déclarés dans `objects` ou `props`. La scène peut désigner une cible avec `focus_object` ou `interaction_target`. Un objet ne reçoit une position d'écran exploitable que si ses données contiennent `screen_x` ou `x` entre 0 et 640 ; sans objet correspondant, le moteur conserve le regard et le placement précédents. Les plans sont déterministes, validés et transmis aux métadonnées du rendu.
 
 **Limite actuelle :** ce système travaille en coordonnées d'écran 2D. Il ne crée pas d'accessoires absents du storyboard et ne réalise ni profondeur 3D, ni détection de collision, ni manipulation physique réaliste des objets.
+
+
+## V7.6 — NEXORA ENVIRONMENT INTERACTION ENGINE
+
+Le moteur d'interaction avec l'environnement prépare des indications d'attention à partir des éléments explicitement mentionnés dans le storyboard : paysage, fenêtre, porte, ciel, forêt ou étendue d'eau. Une cible plus précise peut être fournie dans `environment_focus`, avec une position d'écran facultative `screen_x` ou `x`. Le moteur produit une intensité d'attention progressive et une direction de regard 2D lorsque la position de la cible est connue. Le plan est validé, utilisé dans le rendu des groupes de personnages et exposé dans les métadonnées du rendu.
+
+**Limite actuelle :** le moteur interprète des indications textuelles et des coordonnées fournies ; il ne voit pas réellement l'image, ne comprend pas automatiquement chaque élément du décor et ne réalise pas de perception spatiale 3D.
