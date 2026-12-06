@@ -22,7 +22,7 @@ from nexora_character_engine import (create_character_profile, draw_character,
 from nexora_camera_engine import (get_camera_transform, apply_camera_transform, normalize_camera_motion,
                                   get_cinematic_camera_transform)
 from nexora_transition_engine import apply_transition, apply_fade_out, normalize_transition
-from nexora_director_engine import create_director_plan, validate_director_plan
+from nexora_director_engine import create_director_plan, validate_director_plan, infer_scene_pacing
 from nexora_lighting_engine import get_scene_lighting_plan
 from nexora_depth_engine import get_scene_depth_plan
 from nexora_atmosphere_engine import get_scene_atmosphere_plan, draw_scene_atmosphere
@@ -37,6 +37,7 @@ from nexora_asset_style_engine import get_scene_asset_style_plan
 from nexora_character_style_engine import get_character_style_profile, get_character_style_plan
 from nexora_character_asset_generator import generate_character_sprite, generate_character_sprite_set
 from nexora_character_motion_engine import get_scene_character_motion_plan
+from nexora_character_performance_engine import get_character_performance_plan
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
@@ -433,13 +434,18 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     draw_scene_materials(draw, material_plan)
 
     # The selected prop is attached to the character hand instead of being duplicated.
+    performance_plan = (
+        get_character_performance_plan(scene, progress, infer_scene_pacing(scene))
+        if character_profile is not None else None
+    )
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
+    acting_progress = performance_plan["motion_progress"] if performance_plan else progress
     character_motion_plan = (
-        get_scene_character_motion_plan(scene, progress)
+        get_scene_character_motion_plan(scene, acting_progress)
         if character_profile is not None else None
     )
     character_physics_plan = (
-        get_character_physics_plan(scene, progress)
+        get_character_physics_plan(scene, acting_progress)
         if character_profile is not None else None
     )
     character_movement_plan = (
@@ -833,6 +839,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             ],
             "emotion_module": "NEXORA CHARACTER EMOTION ENGINE",
             "motion_module": "NEXORA CHARACTER MOTION ENGINE V5.0",
+            "performance_module": "NEXORA CHARACTER PERFORMANCE ENGINE V6.1",
+            "performance_plans": [
+                {"scene": index + 1, **get_character_performance_plan(
+                    scene, 0.5, infer_scene_pacing(scene)
+                )}
+                for index, scene in enumerate(timeline)
+            ],
             "motion_plans": [
                 {"scene": index + 1, **get_scene_character_motion_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
