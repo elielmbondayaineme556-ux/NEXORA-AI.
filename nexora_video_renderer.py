@@ -55,6 +55,9 @@ from nexora_multi_character_movement_engine import (
 from nexora_character_interaction_engine import (
     create_character_interaction_plan, validate_character_interaction_plan,
 )
+from nexora_character_spatial_interaction_engine import (
+    create_character_spatial_interaction_plan, validate_character_spatial_interaction_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -522,6 +525,12 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if not validate_character_interaction_plan(interaction_plan):
         raise ValueError("Plan d'interaction invalide.")
     interaction_by_id = {item["character_id"]: item for item in interaction_plan["actors"]}
+    spatial_plan = create_character_spatial_interaction_plan(
+        scene, cast_layout, interaction_plan, progress
+    )
+    if not validate_character_spatial_interaction_plan(spatial_plan):
+        raise ValueError("Plan spatial invalide.")
+    spatial_by_id = {item["character_id"]: item for item in spatial_plan["actors"]}
     if len(cast_layout) >= 2:
         for actor_layout in cast_layout:
             actor_interaction = interaction_by_id[actor_layout["character_id"]]
@@ -550,15 +559,18 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 actor_interaction["interaction_intensity"],
             )
             actor_movement = movement_by_id[actor_layout["character_id"]]
+            actor_spatial = spatial_by_id[actor_layout["character_id"]]
             draw_character(
-                draw, actor_profile, actor_movement["x"], actor_layout["y"] + actor_movement["y_offset"],
+                draw, actor_profile,
+                max(42.0, min(598.0, actor_movement["x"] + actor_spatial["offset_x"])),
+                actor_layout["y"] + actor_movement["y_offset"],
                 scale=actor_layout["scale"], progress=progress,
                 expression=actor_emotion, pose="standing", art_mode=art_mode,
                 pacing=infer_scene_pacing(scene),
                 mouth_opening=actor_lipsync["mouth_opening"],
                 mouth_shape=actor_lipsync["mouth_shape"],
                 body_language_plan=actor_body_plan,
-                gaze_direction=actor_interaction["gaze_direction"],
+                gaze_direction=actor_spatial["gaze_direction"],
                 gesture_plan=actor_gesture_plan,
             )
     # Preserve the established single-character renderer and sprite path unchanged.
@@ -934,6 +946,19 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "body_language_module": "NEXORA CHARACTER BODY LANGUAGE ENGINE V6.9",
             "scene_performance_module": "NEXORA CHARACTER SCENE PERFORMANCE ENGINE V7.0",
             "multi_character_movement_module": "NEXORA MULTI-CHARACTER MOVEMENT ENGINE V7.4",
+            "character_spatial_interaction_module": "NEXORA CHARACTER SPATIAL INTERACTION ENGINE V7.5",
+            "character_spatial_interaction_plans": [
+                create_character_spatial_interaction_plan(
+                    scene, create_multi_character_layout(
+                        scene, create_scene_performance_plan(scene, 0.5)
+                    ), create_character_interaction_plan(
+                        scene, create_scene_performance_plan(scene, 0.5),
+                        create_multi_character_layout(
+                            scene, create_scene_performance_plan(scene, 0.5)
+                        ), 0.5
+                    ), 0.5
+                ) for scene in timeline
+            ],
             "multi_character_movement_plans": [
                 create_multi_character_movement_plan(
                     scene, create_scene_performance_plan(scene, 0.5),
