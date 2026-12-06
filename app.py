@@ -426,7 +426,7 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "4.5",
+            "version": "4.7",
             "world": world_blueprint,
             "assets": asset_catalog,
             "video": video,
