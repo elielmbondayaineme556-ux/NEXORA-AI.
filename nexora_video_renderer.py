@@ -42,6 +42,7 @@ from nexora_character_continuity_engine import (
     create_character_continuity_plan, validate_character_continuity_plan,
 )
 from nexora_character_eye_engine import get_character_eye_plan
+from nexora_character_lipsync_engine import get_character_lipsync_plan, validate_character_lipsync_plan
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
@@ -404,7 +405,9 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 frames_in_scene: int, style: str = "cosmic",
                 character_profile: dict | None = None,
                 character_sprite_set: dict | None = None,
-                art_mode: str = "cinema_realiste") -> Image.Image:
+                art_mode: str = "cinema_realiste",
+                speech_progress: float = 0.0,
+                speech_active: bool = False) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     deep, accent = _scene_palette(scene, style)
     image = Image.new("RGB", (WIDTH, HEIGHT), deep)
@@ -461,6 +464,14 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         if character_profile is not None else None
     )
     interaction = emotion_plan["interaction"] if emotion_plan else None
+    lipsync_plan = (
+        get_character_lipsync_plan(
+            speech_progress, speech_active, infer_scene_pacing(scene),
+            emotion_plan["emotion"] if emotion_plan else "neutral"
+        ) if character_profile is not None else None
+    )
+    if lipsync_plan is not None:
+        validate_character_lipsync_plan(lipsync_plan)
     skip_ids = {interaction["asset_id"]} if interaction else set()
     asset_style_plan = get_scene_asset_style_plan(scene, style)
     image, generated_asset_ids = _composite_catalog_asset_images(
@@ -488,6 +499,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                     visual_style=style,
                     progress=character_motion_plan["sprite_progress"],
                     art_mode=art_mode,
+                    mouth_opening=lipsync_plan["mouth_opening"],
+                    mouth_shape=lipsync_plan["mouth_shape"],
                 )
                 sprite_width = 112
                 sprite_height = max(1, round(sprite.height * sprite_width / sprite.width))
@@ -513,14 +526,18 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                                scale=1.0, progress=progress,
                                expression=emotion_plan["emotion"], pose=emotion_plan["pose"],
                                interaction=interaction, gesture=emotion_plan["gesture"],
-                                art_mode=art_mode, pacing=infer_scene_pacing(scene))
+                                art_mode=art_mode, pacing=infer_scene_pacing(scene),
+                               mouth_opening=lipsync_plan["mouth_opening"],
+                               mouth_shape=lipsync_plan["mouth_shape"])
         else:
             styled_character_profile = get_character_style_profile(character_profile, style)
             draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y, scale=1.0, progress=progress,
                           expression=emotion_plan["emotion"],
                           pose=emotion_plan["pose"], interaction=interaction,
                           gesture=emotion_plan["gesture"], art_mode=art_mode,
-                          pacing=infer_scene_pacing(scene))
+                          pacing=infer_scene_pacing(scene),
+                          mouth_opening=lipsync_plan["mouth_opening"],
+                          mouth_shape=lipsync_plan["mouth_shape"])
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     focal_x, focal_y = composition_plan["focal_anchor"]
@@ -754,11 +771,24 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             duration = scene["end_seconds"] - scene["start_seconds"]
             frame_count = max(1, int(round(duration * FPS)))
             for frame_index in range(frame_count):
+                absolute_time = float(scene["start_seconds"]) + frame_index / FPS
+                active_segment = next((
+                    item for item in (segments or [])
+                    if float(item["start_seconds"]) <= absolute_time < float(item["end_seconds"])
+                ), None)
+                if active_segment is not None:
+                    speech_progress = (
+                        absolute_time - float(active_segment["start_seconds"])
+                    ) / max(float(active_segment["end_seconds"]) - float(active_segment["start_seconds"]), 0.001)
+                else:
+                    speech_progress = 0.0
                 frame = _make_frame(scene, scene_index, len(timeline),
                                     frame_index, frame_count, style=style,
                                     character_profile=character_profile,
                                     character_sprite_set=character_sprite_set,
-                                    art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste"))
+                                    art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste"),
+                                    speech_progress=speech_progress,
+                                    speech_active=active_segment is not None)
                 camera_motion = director_scene["camera_motion"]
                 camera_transform = get_cinematic_camera_transform(
                     scene, frame_index / max(frame_count - 1, 1),
@@ -817,6 +847,14 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "continuity_module": "NEXORA CHARACTER CONTINUITY ENGINE V6.2",
             "continuity_plan": character_continuity_plan,
             "eye_animation_module": "NEXORA CHARACTER EYE ANIMATION ENGINE V6.5",
+            "lip_sync_module": "NEXORA CHARACTER LIP-SYNC ENGINE V6.6",
+            "lip_sync_mode": "approximate_narration_timing_not_phoneme_level",
+            "lip_sync_speech_segments": [
+                {"start_seconds": round(float(item["start_seconds"]), 2),
+                 "end_seconds": round(float(item["end_seconds"]), 2),
+                 "scene": item.get("scene")}
+                for item in (segments or [])
+            ],
             "eye_animation_plans": [
                 {"scene": index + 1, **get_character_eye_plan(
                     0.5, infer_scene_pacing(scene), get_scene_expression(scene)
