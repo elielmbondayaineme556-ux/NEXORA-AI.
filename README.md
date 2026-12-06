@@ -158,3 +158,15 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 ## Prochain objectif
 
 Étendre la direction artistique aux personnages et aux décors, puis étudier une architecture de génération d'images entraînable.
+
+
+## V5.4 — Deux modes de création
+
+NEXORA AI propose maintenant deux profils de direction artistique sélectionnables dans l'interface :
+
+- **CINEMA RÉALISTE** : priorise l'éclairage cinématographique, la profondeur, l'atmosphère et la composition de film.
+- **MANGA / DESSIN ANIMÉ** : priorise les silhouettes lisibles, les contours dessinés, les expressions et le cel-shading.
+
+Le module `nexora_art_direction_engine.py` produit un profil de direction artistique transmis au manifeste de rendu. Il s'agit d'une première couche de règles déterministes : elle ne transforme pas encore le rendu procédural en photoréalisme ni en véritable génération d'images par modèle entraîné.
+
+Le mode par défaut reste **CINEMA RÉALISTE** pour préserver la compatibilité avec les anciennes requêtes. Pour l'API, le champ facultatif `mode` accepte `cinema_realiste` ou `manga_animation`.
