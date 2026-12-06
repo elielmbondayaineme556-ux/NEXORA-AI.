@@ -192,3 +192,12 @@ Le générateur de sprites applique maintenant des détails de finition cohéren
 - **MANGA / DESSIN ANIMÉ** : contours plus marqués, accents graphiques et détails de costume stylisés.
 
 Le plan de finition est exposé dans les métadonnées du jeu de sprites. Le traitement reste un dessin 2D procédural avec Pillow ; il ne s'agit pas d'un modèle neuronal entraîné ni d'une génération autonome de visages réalistes.
+
+
+## V5.7 — NEXORA CINEMATIC ACTION ENGINE
+
+Le moteur détecte les scènes fictives d'action à partir du texte du storyboard et prépare une progression dramatique en trois phases (montée, climax, relâchement). Le rendu ajoute des lignes de vitesse abstraites, des anneaux lumineux et des accents graphiques adaptés aux deux directions artistiques. Les effets sont déterministes, légers et non graphiques ; ils évoquent une chorégraphie de cinéma sans décrire ni simuler des techniques de combat réelles. Cette version améliore la mise en scène visuelle, mais ne crée pas encore de véritables séquences vidéo génératives ni une caméra 3D.
+
+- **CINÉMA RÉALISTE** : accents lumineux subtils et énergie visuelle contrôlée.
+- **MANGA / DESSIN ANIMÉ** : lignes de vitesse et éclats graphiques plus marqués.
+- **Limite actuelle** : le moteur dessine des effets 2D procéduraux sur les images existantes ; les mouvements complexes entre plusieurs personnages et la génération neuronale restent des étapes futures.
