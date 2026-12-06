@@ -2276,3 +2276,40 @@ class NexoraCharacterLipSyncEngineV66Tests(unittest.TestCase):
             )
             self.assertEqual(frame.size, (640, 360))
             self.assertEqual(frame.mode, "RGB")
+
+
+class NexoraAudioActivityEngineV67Tests(unittest.TestCase):
+    def test_audio_activity_track_detects_silence_and_voice_energy(self):
+        from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "voice.wav"
+            with wave.open(str(path), "wb") as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(120)
+                samples = [0] * 12 + [12000] * 12 + [0] * 12
+                wav_file.writeframes(b"".join(int(value).to_bytes(2, "little", signed=True)
+                                               for value in samples))
+            track = build_audio_activity_track(path, fps=12)
+            self.assertEqual(len(track), 3)
+            self.assertEqual(get_audio_activity(track, 0.0, 12), 0.0)
+            self.assertGreater(get_audio_activity(track, 1.0, 12), 0.9)
+            self.assertEqual(get_audio_activity(track, 2.0, 12), 0.0)
+
+    def test_audio_activity_handles_empty_track_and_invalid_inputs(self):
+        from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
+        self.assertEqual(get_audio_activity([], 0.5), 0.0)
+        with self.assertRaises(ValueError):
+            build_audio_activity_track("missing.wav", fps=0)
+        with self.assertRaises(TypeError):
+            get_audio_activity("bad", 0.0)
+
+    def test_lipsync_plan_uses_real_audio_energy(self):
+        from nexora_character_lipsync_engine import get_character_lipsync_plan
+        quiet = get_character_lipsync_plan(0.4, True, audio_energy=0.0)
+        loud = get_character_lipsync_plan(0.4, True, audio_energy=1.0)
+        self.assertEqual(quiet["mouth_shape"], "closed")
+        self.assertEqual(quiet["mouth_opening"], 0.0)
+        self.assertGreater(loud["mouth_opening"], quiet["mouth_opening"])
+        with self.assertRaises(ValueError):
+            get_character_lipsync_plan(0.4, True, audio_energy=1.5)
