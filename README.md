@@ -2,15 +2,20 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V4.6 — Character Asset Generator
+## Version actuelle : V4.7 — Character Asset Exporter
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
+
+### NEXORA CHARACTER ASSET EXPORTER (V4.7)
+
+Le module `nexora_character_asset_exporter.py` exporte les sprites RGBA du générateur V4.6 en fichiers PNG individuels et crée une archive ZIP portable contenant les images et un `manifest.json`. Les noms de fichiers sont assainis, les dimensions et formats sont validés et les métadonnées indiquent la pose, l'expression, le style et l'identité du personnage. L'API `POST /api/character-assets/export` accepte une idée de vidéo et un style visuel, puis renvoie directement l'archive ZIP. Les images restent des illustrations 2D procédurales, pas des images issues d'un modèle neuronal entraîné.
 
 ### NEXORA CHARACTER ASSET GENERATOR (V4.6)
 
 Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il génère un jeu de variantes dédupliquées à partir des poses et expressions détectées dans les scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste), des identifiants de sprites stables et un paramètre de progression borné. L'identité du personnage est conservée. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
 
 ### Modules
+- **NEXORA CHARACTER ASSET EXPORTER (V4.7)** : exporte les sprites de personnages V4.6 en PNG transparents et les regroupe dans une archive ZIP avec manifeste JSON ; l'API de téléchargement est disponible via `POST /api/character-assets/export`. Les exports restent procéduraux.
 - **NEXORA CHARACTER ASSET GENERATOR (V4.6)** : produit des sprites de personnages RGBA transparents et réutilisables à partir du profil stable, de poses et d'expressions détectées dans les scènes ; les variantes sont dédupliquées et conservent le même identifiant. Le rendu est procédural et l'intégration directe des sprites au MP4 reste à réaliser.
 - **NEXORA CHARACTER STYLE ENGINE (V4.5)** : applique une palette cohérente au personnage selon le style vidéo choisi (cosmique, néon, coucher de soleil ou minimaliste). Le profil stylisé conserve l'identifiant, l'archétype, les accessoires et la silhouette du personnage ; la palette reste identique entre toutes les scènes d'une même vidéo. Il s'agit d'une direction artistique 2D déterministe, pas d'un modèle de personnage entraîné.
 - **NEXORA ASSET STYLE ENGINE (V4.4)** : choisit automatiquement un indice de variante de palette selon le style graphique sélectionné (cosmique, néon, coucher de soleil, minimaliste) et les indices explicites du décor (espace, ville, nature, océan, désert, village). Le rendu applique cette variante aux sprites d'accessoires sans changer leurs identifiants stables. La sélection est déterministe et fondée sur des règles, pas sur un modèle entraîné.
@@ -52,6 +57,8 @@ Le module `nexora_character_asset_generator.py` produit des sprites de personnag
 - **NEXORA VIDEO CORE** : contient le moteur de rendu original dans `nexora_video_renderer.py`. Il dessine des décors graphiques, anime des formes, affiche les scènes, ajoute les fondus et encode un MP4 avec une piste audio via FFmpeg.
 
 ## Ce que le moteur sait faire maintenant
+
+- Exporter les sprites de personnages en fichiers PNG réutilisables ou en archive ZIP contenant un manifeste JSON, via l'API dédiée.
 
 - Calculer des plans d'éclairage cohérents par scène et appliquer une teinte lumineuse légère au rendu.
 - Construire une mémoire de continuité commune aux scènes, sans inventer de détails absents du prompt.
