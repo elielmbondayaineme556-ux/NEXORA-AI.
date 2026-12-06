@@ -756,6 +756,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 for index, scene in enumerate(timeline)
             ],
             "emotion_module": "NEXORA CHARACTER EMOTION ENGINE",
+            "motion_module": "NEXORA CHARACTER MOTION ENGINE V5.0",
+            "motion_plans": [
+                {"scene": index + 1, **get_scene_character_motion_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
             "interaction_module": "NEXORA CHARACTER INTERACTION",
             "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE",
