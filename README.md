@@ -395,9 +395,16 @@ Pour ouvrir l'atelier dans GitHub Codespaces, démarre l'application avec `pytho
 
 La branche moteur continue après V8.5, indépendamment de l'interface V9.0 :
 
-- **V8.6 — NEXORA SCENE DEPTH & PARALLAX ENGINE (prévu) :** profondeur 2D en couches et parallaxe contrôlée par la caméra.
+- **V8.6 — NEXORA SCENE DEPTH & PARALLAX ENGINE (intégré) :** trois couches 2D reçoivent des décalages bornés pilotés par la caméra, avec masques progressifs et métadonnées.
 - **V8.7 — NEXORA CINEMATIC ENVIRONMENT COMPOSITION (prévu) :** composition plus cohérente des plans, sujets et éléments du décor.
 - **V8.8 — NEXORA SCENE VISUAL CONTINUITY (prévu) :** stabilité des détails visuels entre les plans d'un même lieu.
 - **V8.9 — NEXORA RENDER QUALITY CONTROL (prévu) :** contrôles de qualité et validation des rendus avant export.
 
 Ces éléments sont une feuille de route, pas des fonctionnalités déjà terminées. Chaque version sera ajoutée et testée séparément.
+
+
+## V8.6 — NEXORA SCENE DEPTH & PARALLAX ENGINE
+
+Le module `nexora_depth_parallax_engine.py` calcule trois couches ordonnées — arrière-plan, plan intermédiaire et premier plan — avec des décalages horizontaux proportionnels à leur facteur de profondeur et au mouvement de caméra. Les décalages sont bornés, appliqués au rendu MP4 avec des masques adoucis et enregistrés dans les métadonnées. Le système reste léger et déterministe.
+
+**Limite actuelle :** la parallaxe est une approximation 2D par bandes superposées. Elle ne reconstruit pas une scène 3D et ne sépare pas automatiquement les objets à partir d'une image.
