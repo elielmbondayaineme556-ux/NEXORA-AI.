@@ -67,6 +67,10 @@ from nexora_environment_attention_timing_engine import (
 from nexora_environment_reaction_engine import (
     create_environment_reaction_plan, validate_environment_reaction_plan,
 )
+from nexora_environment_animation_engine import (
+    create_environment_animation_plan, draw_environment_animation,
+    validate_environment_animation_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -464,6 +468,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     depth_plan = components["depth"]
     _draw_depth_layers(draw, depth_plan)
     _draw_environment_animation(draw, theme, accent, progress)
+    environment_animation_plan = create_environment_animation_plan(scene, progress, art_mode)
+    if not validate_environment_animation_plan(environment_animation_plan):
+        raise ValueError("Plan d'animation environnementale invalide.")
+    draw_environment_animation(draw, environment_animation_plan)
     lighting_plan = components["lighting"]
     image = _apply_scene_lighting(image, lighting_plan)
     draw = ImageDraw.Draw(image, "RGBA")
@@ -1098,7 +1106,12 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             ],
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
             "interaction_module": "NEXORA CHARACTER INTERACTION",
-            "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE",
+            "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE V7.9",
+            "environment_animation_plans": [
+                create_environment_animation_plan(scene, 0.5,
+                    manifest.get("art_direction", {}).get("mode", "cinema_realiste"))
+                for scene in timeline
+            ],
             "lighting_module": "NEXORA LIGHTING ENGINE",
             "depth_module": "NEXORA DEPTH ENGINE",
             "atmosphere_module": "NEXORA ATMOSPHERE ENGINE",
