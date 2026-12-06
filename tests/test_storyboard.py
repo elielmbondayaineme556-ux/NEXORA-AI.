@@ -255,6 +255,9 @@ class NexoraStoryboardTests(unittest.TestCase):
             self.assertEqual(sound["version"], "9.5")
             self.assertEqual(sound["tracks"][0]["scene"], 1)
             self.assertTrue(sound["tracks"][0]["ambient_gain"] <= 0.25)
+            effects = result["sound_effects"]
+            self.assertEqual(effects["version"], "9.6")
+            self.assertEqual(result["sound_effects_audio"]["status"], "completed")
 
     def test_video_renderer_rejects_invalid_narration_segment(self):
         manifest = create_render_manifest(self.plan, self.motion)
