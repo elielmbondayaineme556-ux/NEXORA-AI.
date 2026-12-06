@@ -511,13 +511,14 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y,
                                scale=1.0, progress=progress,
                                expression=emotion_plan["emotion"], pose=emotion_plan["pose"],
-                               interaction=interaction, gesture=emotion_plan["gesture"])
+                               interaction=interaction, gesture=emotion_plan["gesture"],
+                                art_mode=art_mode)
         else:
             styled_character_profile = get_character_style_profile(character_profile, style)
             draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y, scale=1.0, progress=progress,
                           expression=emotion_plan["emotion"],
                           pose=emotion_plan["pose"], interaction=interaction,
-                          gesture=emotion_plan["gesture"])
+                          gesture=emotion_plan["gesture"], art_mode=art_mode)
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     focal_x, focal_y = composition_plan["focal_anchor"]
