@@ -251,3 +251,10 @@ Le moteur anime les clignements à des moments déterministes adaptés au rythme
 Le moteur de synchronisation labiale relie les segments de narration chronométrés aux images de la scène. Pendant un segment vocal, il anime la bouche avec plusieurs formes simples (fermée, ouverte, large ou arrondie) ; en dehors des segments, la bouche reste fermée. Le calcul tient compte du rythme de la scène et conserve le même rendu pour les personnages humanoïdes et les robots, dans les modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ.
 
 **Limite actuelle :** la synchronisation utilise les horaires prévus des segments de narration. Elle n'analyse pas encore la forme d'onde audio et ne reconnaît pas les phonèmes ; les mouvements de bouche sont donc approximatifs et peuvent ne pas correspondre exactement à chaque syllabe. Le rendu reste une animation 2D procédurale.
+
+
+## V6.7 — NEXORA AUDIO-DRIVEN LIP-SYNC ENGINE
+
+Le moteur lit l'énergie RMS réelle des fichiers WAV de narration synthétisés et calcule une enveloppe légère par image vidéo. Cette énergie module l'ouverture de la bouche pendant la parole ; les passages presque silencieux réduisent ou ferment la bouche. L'analyse est préparée une fois par segment vocal pour éviter de relire le fichier à chaque image.
+
+**Limite actuelle :** l'énergie audio ne reconnaît ni les mots ni les phonèmes. Les mouvements restent une approximation basée sur le niveau sonore et le minutage de la narration. Si aucun fichier vocal n'est produit par le moteur de synthèse, NEXORA conserve le comportement approximatif V6.6 basé sur les horaires des segments.
