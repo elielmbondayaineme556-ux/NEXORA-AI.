@@ -1,6 +1,16 @@
 # NEXORA AI
 
-## Version actuelle : V10.1 — NEXORA Audio Quality Engine
+## Version actuelle : V10.2 — NEXORA Audio Waveform Analyzer
+
+### NEXORA AUDIO WAVEFORM ANALYZER — V10.2
+
+Le module `nexora_audio_waveform_analyzer.py` lit les échantillons PCM d'un WAV et calcule le pic d'échantillon, le RMS, le niveau en dBFS, l'offset continu et le nombre d'échantillons proches de la pleine échelle. Après l'export MP4, le moteur tente d'extraire la piste audio décodée en PCM pour mesurer le son réellement exporté. Si l'extraction échoue, le rendu vidéo est conservé et le rapport indique que l'analyse est indisponible. Les mesures utilisent la bibliothèque standard Python.
+
+**Limites :** cette version mesure le pic d'échantillon, pas le true peak inter-échantillons ni le loudness LUFS conforme à une norme de diffusion. L'analyse post-export dépend de la disponibilité de FFmpeg et de la piste audio du fichier.
+
+## Version précédente : V10.1 — NEXORA Audio Quality Engine
+
+### NEXORA AUDIO QUALITY ENGINE — V10.1
 
 ### NEXORA AUDIO QUALITY ENGINE — V10.1
 
