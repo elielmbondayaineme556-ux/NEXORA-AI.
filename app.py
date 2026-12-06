@@ -21,6 +21,7 @@ from nexora_character_engine import create_character_profile
 from nexora_character_asset_generator import generate_character_sprite_set
 from nexora_character_asset_exporter import create_character_sprite_archive
 from nexora_character_motion_exporter import create_character_motion_archive
+from nexora_mobile_ui import MOBILE_HTML
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -404,12 +405,19 @@ def home():
     return render_template_string(HTML)
 
 
+@app.get("/mobile")
+def mobile_home():
+    """Serve the lightweight, responsive NEXORA AI V9.0 mobile workspace."""
+    return render_template_string(MOBILE_HTML)
+
+
 @app.get("/health")
 def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "5.4",
+        "version": "9.0",
+        "engine_version": "8.5",
         "art_direction_modes": ["cinema_realiste", "manga_animation"],
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
@@ -469,7 +477,7 @@ def generate():
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "5.4",
+            "version": "9.0",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
