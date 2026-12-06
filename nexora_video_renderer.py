@@ -29,7 +29,8 @@ from nexora_texture_engine import get_scene_texture_plan, draw_scene_textures
 from nexora_material_engine import get_scene_material_plan, draw_scene_materials
 from nexora_visual_quality_engine import get_scene_visual_quality_plan
 from nexora_scene_composition_engine import get_scene_composition_plan
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter, ImageOps
+from nexora_art_direction_engine import create_art_direction_plan
 from nexora_image_asset_generator import generate_scene_asset_images
 from nexora_asset_style_engine import get_scene_asset_style_plan
 from nexora_character_style_engine import get_character_style_profile, get_character_style_plan
@@ -395,7 +396,8 @@ def _draw_depth_layers(draw: ImageDraw.ImageDraw, plan: dict) -> None:
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
                 frames_in_scene: int, style: str = "cosmic",
                 character_profile: dict | None = None,
-                character_sprite_set: dict | None = None) -> Image.Image:
+                character_sprite_set: dict | None = None,
+                art_mode: str = "cinema_realiste") -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     deep, accent = _scene_palette(scene, style)
     image = Image.new("RGB", (WIDTH, HEIGHT), deep)
@@ -544,7 +546,33 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         draw.text((46, 282 + line_index * 19), line, font=body_font,
                   fill=(205, 216, 235, 255))
 
-    return image
+    return _apply_art_direction(image, art_mode)
+
+
+
+def _apply_art_direction(image: Image.Image, mode: str = "cinema_realiste") -> Image.Image:
+    """Apply a lightweight final image treatment for the selected art pipeline."""
+    profile = create_art_direction_plan(mode)
+    result = image.convert("RGB")
+    if profile["mode"] == "manga_animation":
+        # Reduce tonal noise and add clean, restrained ink-like contours.
+        result = ImageOps.posterize(result, 4)
+        edges = ImageOps.grayscale(result.filter(ImageFilter.FIND_EDGES))
+        edges = ImageOps.autocontrast(edges)
+        edge_mask = edges.point(lambda value: 190 if value > 72 else 0)
+        ink = Image.new("RGB", result.size, (24, 27, 38))
+        result = Image.composite(ink, result, edge_mask)
+        result = ImageEnhance.Color(result).enhance(1.12)
+        result = ImageEnhance.Contrast(result).enhance(1.08)
+    else:
+        result = ImageEnhance.Color(result).enhance(1.08)
+        result = ImageEnhance.Contrast(result).enhance(1.07)
+        result = ImageEnhance.Sharpness(result).enhance(1.12)
+        # Discreet cinematic letterbox bars, kept clear of the storyboard text panel.
+        overlay = ImageDraw.Draw(result)
+        overlay.rectangle((0, 0, result.width, 5), fill=(0, 0, 0))
+        overlay.rectangle((0, result.height - 6, result.width, result.height), fill=(0, 0, 0))
+    return result
 
 
 
@@ -707,7 +735,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 frame = _make_frame(scene, scene_index, len(timeline),
                                     frame_index, frame_count, style=style,
                                     character_profile=character_profile,
-                                    character_sprite_set=character_sprite_set)
+                                    character_sprite_set=character_sprite_set,
+                                    art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste"))
                 camera_motion = director_scene["camera_motion"]
                 camera_transform = get_camera_transform(
                     camera_motion, frame_index / max(frame_count - 1, 1)
@@ -755,6 +784,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "video_type": "procedural_motion_graphics",
         "visual_style": style,
         "visual_style_label": VISUAL_STYLES[style]["label"],
+        "art_direction": create_art_direction_plan(
+            manifest.get("art_direction", {}).get("mode", "cinema_realiste")
+        ),
         "character": {
             "character_id": character_profile["character_id"],
             "character_assets": {
