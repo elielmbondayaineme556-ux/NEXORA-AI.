@@ -21,7 +21,7 @@ def apply_timeline_edits(scenes, edits=None):
     if len(edits) > MAX_SCENES:
         raise ValueError("Trop de modifications de timeline.")
 
-    by_index = {index: dict(scene) for index, scene in enumerate(scenes)}
+    by_index = {index: {**dict(scene), "_timeline_order": index} for index, scene in enumerate(scenes)}
     seen = set()
     for edit in edits:
         if not isinstance(edit, dict):
