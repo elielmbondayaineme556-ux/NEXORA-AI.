@@ -1541,7 +1541,7 @@ class NexoraCharacterAssetExporterV47Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             create_character_sprite_archive({"module": "OTHER", "sprites": {}})
         invalid = dict(self.sprite_set)
-        invalid["sprites"] = {"bad_key": Image.new("RGBA", (64, 64))}
+        invalid["sprites"] = {"bad-key": Image.new("RGBA", (64, 64))}
         with self.assertRaises(ValueError):
             create_character_sprite_archive(invalid)
         invalid = dict(self.sprite_set)
