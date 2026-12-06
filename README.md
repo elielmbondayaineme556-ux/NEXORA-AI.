@@ -239,3 +239,8 @@ Le rendu des personnages ajoute une couche de détails faciaux selon l'expressio
 ## V6.4 — NEXORA EXPRESSION TIMING ENGINE
 
 Le moteur d'expression anime l'intensité visuelle au cours d'une scène avec quatre étapes : anticipation, montée expressive, maintien et relâchement. Le rythme rapide atteint son intensité plus tôt ; le rythme lent conserve l'expression plus longtemps. Les accents faciaux du moteur V6.3 utilisent cette intensité pour faire évoluer progressivement leur opacité dans les deux modes artistiques. Le calcul reste déterministe et léger ; il ne s'agit pas encore d'une animation faciale neuronale ou d'une capture de performance réelle.
+
+
+## V6.5 — NEXORA CHARACTER EYE ANIMATION ENGINE
+
+Le moteur anime les clignements à des moments déterministes adaptés au rythme de la scène et ajuste la direction du regard selon l'expression reconnue (curiosité, surprise, inquiétude, calme ou regard frontal). L'ouverture des yeux et l'intensité du clignement restent bornées. Le moteur est intégré au dessin du personnage et expose un plan par scène dans le manifeste de rendu. Il s'agit d'une animation 2D procédurale, sans capture oculaire ni suivi neuronal du regard.
