@@ -18,6 +18,7 @@ def get_character_lipsync_plan(
     speech_active: bool = False,
     pacing: str = "normal",
     expression: str = "neutral",
+    audio_energy: float | None = None,
 ) -> dict:
     """Return a bounded mouth pose for an approximate active-speech interval."""
     if (not isinstance(progress, (int, float)) or isinstance(progress, bool)
@@ -29,6 +30,11 @@ def get_character_lipsync_plan(
         raise ValueError("Expression de personnage inconnue.")
     if not isinstance(speech_active, bool):
         raise TypeError("speech_active doit être un booléen.")
+    if audio_energy is not None and (
+        not isinstance(audio_energy, (int, float)) or isinstance(audio_energy, bool)
+        or not math.isfinite(audio_energy) or not 0.0 <= audio_energy <= 1.0
+    ):
+        raise ValueError("L’énergie audio doit être comprise entre 0 et 1.")
 
     position = max(0.0, min(1.0, float(progress)))
     if not speech_active:
@@ -49,6 +55,10 @@ def get_character_lipsync_plan(
             shape = "rounded"
         else:
             shape = "open"
+        if audio_energy is not None:
+            opening *= max(0.08, min(1.0, float(audio_energy)))
+            if audio_energy < 0.08:
+                shape = "closed"
         opening = max(0.0, min(0.84, opening))
 
     return {
@@ -60,6 +70,7 @@ def get_character_lipsync_plan(
         "mouth_shape": shape,
         "timing": "narration_segment_envelope_approximation",
         "phoneme_level": False,
+        "audio_energy": round(float(audio_energy), 4) if audio_energy is not None else None,
     }
 
 
