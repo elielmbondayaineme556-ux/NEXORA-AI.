@@ -1,0 +1,26 @@
+import unittest
+
+from app import app
+
+
+class MobileFoundationTests(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+
+    def test_mobile_page_is_available(self):
+        response = self.client.get("/mobile")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"NEXORA AI", response.data)
+        self.assertIn(b"V9.0", response.data)
+        self.assertIn(b"viewport", response.data)
+
+    def test_health_reports_app_and_engine_versions(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        data = response.get_json()
+        self.assertEqual(data["version"], "9.0")
+        self.assertEqual(data["engine_version"], "8.5")
+
+
+if __name__ == "__main__":
+    unittest.main()
