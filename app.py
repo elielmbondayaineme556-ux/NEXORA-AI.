@@ -50,7 +50,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V4.5 — Character Style Engine : palettes de personnages adaptées au style de la vidéo, identité préservée.</p>
+    <p class="muted">Prototype V4.6 — Character Asset Generator : sprites 2D réutilisables avec identité préservée.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
