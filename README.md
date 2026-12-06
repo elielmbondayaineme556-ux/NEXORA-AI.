@@ -234,3 +234,8 @@ Le moteur analyse la séquence entière pour conserver un identifiant de personn
 ## V6.3 — NEXORA CHARACTER EXPRESSION RENDERER
 
 Le rendu des personnages ajoute une couche de détails faciaux selon l'expression détectée : sourcils plus lisibles, accents discrets pour les personnages humanoïdes et signaux lumineux pour les robots. Le profil **CINÉMA RÉALISTE** utilise des accents sobres ; le profil **MANGA / DESSIN ANIMÉ** ajoute des traits graphiques et des rayons stylisés pour certaines expressions. Cette couche est intégrée au dessin du personnage et reçoit le mode artistique de la scène. Elle reste un dessin 2D procédural : elle n'utilise pas encore de modèle facial neuronal, de capture faciale ou de rendu photoréaliste.
+
+
+## V6.4 — NEXORA EXPRESSION TIMING ENGINE
+
+Le moteur d'expression anime l'intensité visuelle au cours d'une scène avec quatre étapes : anticipation, montée expressive, maintien et relâchement. Le rythme rapide atteint son intensité plus tôt ; le rythme lent conserve l'expression plus longtemps. Les accents faciaux du moteur V6.3 utilisent cette intensité pour faire évoluer progressivement leur opacité dans les deux modes artistiques. Le calcul reste déterministe et léger ; il ne s'agit pas encore d'une animation faciale neuronale ou d'une capture de performance réelle.
