@@ -45,8 +45,8 @@ def create_environment_deformation_plan(scene: dict, progress: float = 0.0) -> d
                         angle = (piece * math.tau / 4.0) + index * 0.37
                         distance = min(18.0, (phase - 0.25) * 24.0)
                         fragments.append({
-                            "x": round(x + math.cos(angle) * distance, 2),
-                            "y": round(y + math.sin(angle) * distance, 2),
+                            "x": round(max(0.0, min(639.0, x + math.cos(angle) * distance)), 2),
+                            "y": round(max(0.0, min(359.0, y + math.sin(angle) * distance)), 2),
                             "size": 3 + (piece % 2),
                         })
             events.append({
@@ -94,7 +94,7 @@ def validate_environment_deformation_plan(plan: dict) -> bool:
         for fragment in fragments:
             if not isinstance(fragment, dict):
                 return False
-            if not 0 <= fragment.get("x", -1) <= 657 or not 0 <= fragment.get("y", -1) <= 377:
+            if not 0 <= fragment.get("x", -1) <= 639 or not 0 <= fragment.get("y", -1) <= 359:
                 return False
             if not 1 <= fragment.get("size", 0) <= 4:
                 return False
