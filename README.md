@@ -8,7 +8,7 @@ Le projet transforme une idée en histoire structurée, conserve les repères na
 
 ### NEXORA CHARACTER ASSET GENERATOR (V4.6)
 
-Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il peut générer un jeu de variantes dédupliquées à partir des poses et émotions des scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste). L'identifiant du personnage est conservé. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
+Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il génère un jeu de variantes dédupliquées à partir des poses et expressions détectées dans les scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste), des identifiants de sprites stables et un paramètre de progression borné. L'identité du personnage est conservée. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
 
 ### Modules
 - **NEXORA CHARACTER ASSET GENERATOR (V4.6)** : produit des sprites de personnages RGBA transparents et réutilisables à partir du profil stable, de poses et d'expressions détectées dans les scènes ; les variantes sont dédupliquées et conservent le même identifiant. Le rendu est procédural et l'intégration directe des sprites au MP4 reste à réaliser.
