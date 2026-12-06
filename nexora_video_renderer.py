@@ -83,6 +83,9 @@ from nexora_scene_environment_generator import (
     create_scene_environment_plan, draw_scene_environment_plan,
     validate_scene_environment_plan,
 )
+from nexora_world_consistency_engine import (
+    create_world_consistency_plans, validate_world_consistency_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -454,7 +457,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 art_mode: str = "cinema_realiste",
                 speech_progress: float = 0.0,
                 speech_active: bool = False,
-                audio_energy: float | None = None) -> Image.Image:
+                audio_energy: float | None = None,
+                world_consistency_plan: dict | None = None) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     scene_performance_plan = create_scene_performance_plan(scene, progress)
     if not validate_scene_performance_plan(scene_performance_plan):
@@ -470,7 +474,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         draw.rectangle((0, y0, WIDTH, y0 + 20), fill=shade + (255,))
 
     # Build a deterministic 2D set from the scene description before adding motion.
-    scene_environment_plan = create_scene_environment_plan(scene, art_mode)
+    scene_environment_plan = (
+        world_consistency_plan.get("environment_plan")
+        if isinstance(world_consistency_plan, dict) else None
+    ) or create_scene_environment_plan(scene, art_mode)
     if not validate_scene_environment_plan(scene_environment_plan):
         raise ValueError("Plan de décor de scène invalide.")
     draw_scene_environment_plan(draw, scene_environment_plan, WIDTH, HEIGHT)
@@ -791,6 +798,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     if expected_start != total_duration:
         raise ValueError("La durée totale ne correspond pas à la chronologie.")
 
+    art_mode = manifest.get("art_direction", {}).get("mode", "cinema_realiste")
+    world_consistency_plans = create_world_consistency_plans(timeline, art_mode)
+    if any(not validate_world_consistency_plan(plan) for plan in world_consistency_plans):
+        raise ValueError("Plan de cohérence des lieux invalide.")
+
     director_plan = create_director_plan(
         timeline, art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste")
     )
@@ -932,7 +944,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                                     art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste"),
                                     speech_progress=speech_progress,
                                     speech_active=active_segment is not None,
-                                    audio_energy=audio_energy)
+                                    audio_energy=audio_energy,
+                                    world_consistency_plan=world_consistency_plans[scene_index - 1])
                 camera_motion = director_scene["camera_motion"]
                 camera_transform = get_cinematic_camera_transform(
                     scene, frame_index / max(frame_count - 1, 1),
@@ -1139,11 +1152,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "environment_deformation_module": "NEXORA ENVIRONMENT DEFORMATION ENGINE V8.1",
             "scene_environment_module": "NEXORA SCENE ENVIRONMENT GENERATOR V8.2",
             "scene_environment_plans": [
-                create_scene_environment_plan(
-                    scene, manifest.get("art_direction", {}).get("mode", "cinema_realiste")
-                )
-                for scene in timeline
+                plan["environment_plan"] for plan in world_consistency_plans
             ],
+            "world_consistency_module": "NEXORA WORLD CONSISTENCY ENGINE V8.3",
+            "world_consistency_plans": world_consistency_plans,
             "environment_deformation_plans": [
                 create_environment_deformation_plan(scene, 0.5)
                 for scene in timeline
