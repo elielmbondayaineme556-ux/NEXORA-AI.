@@ -79,6 +79,10 @@ from nexora_environment_deformation_engine import (
     create_environment_deformation_plan, draw_environment_deformation,
     validate_environment_deformation_plan,
 )
+from nexora_scene_environment_generator import (
+    create_scene_environment_plan, draw_scene_environment_plan,
+    validate_scene_environment_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -465,7 +469,13 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         shade = tuple(min(255, channel + band // 2) for channel in deep)
         draw.rectangle((0, y0, WIDTH, y0 + 20), fill=shade + (255,))
 
-    # A simple environment gives each scene a recognizable visual identity.
+    # Build a deterministic 2D set from the scene description before adding motion.
+    scene_environment_plan = create_scene_environment_plan(scene, art_mode)
+    if not validate_scene_environment_plan(scene_environment_plan):
+        raise ValueError("Plan de décor de scène invalide.")
+    draw_scene_environment_plan(draw, scene_environment_plan, WIDTH, HEIGHT)
+
+    # Existing environment animation and scene-specific overlays remain layered above the set.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
     action_plan = create_cinematic_action_plan(scene, progress, art_mode)
@@ -1127,6 +1137,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE V7.9",
             "environment_physics_module": "NEXORA ENVIRONMENT PHYSICS ENGINE V8.0",
             "environment_deformation_module": "NEXORA ENVIRONMENT DEFORMATION ENGINE V8.1",
+            "scene_environment_module": "NEXORA SCENE ENVIRONMENT GENERATOR V8.2",
+            "scene_environment_plans": [
+                create_scene_environment_plan(scene, art_mode)
+                for scene in timeline
+            ],
             "environment_deformation_plans": [
                 create_environment_deformation_plan(scene, 0.5)
                 for scene in timeline
