@@ -45,6 +45,9 @@ from nexora_character_continuity_engine import (
 from nexora_character_eye_engine import get_character_eye_plan
 from nexora_character_lipsync_engine import get_character_lipsync_plan, validate_character_lipsync_plan
 from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
+from nexora_character_body_language_engine import (
+    get_character_body_language_plan, validate_character_body_language_plan,
+)
 from nexora_character_emotion_performance_engine import (
     get_character_emotion_performance_plan, validate_character_emotion_performance_plan,
 )
@@ -452,6 +455,13 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         if character_profile is not None else None
     )
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
+    body_language_plan = (
+        get_character_body_language_plan(
+            emotion_plan["emotion"], progress, infer_scene_pacing(scene)
+        ) if emotion_plan else None
+    )
+    if body_language_plan is not None and not validate_character_body_language_plan(body_language_plan):
+        raise ValueError("Plan de langage corporel invalide.")
     acting_progress = performance_plan["motion_progress"] if performance_plan else progress
     character_motion_plan = (
         get_scene_character_motion_plan(scene, acting_progress)
@@ -535,7 +545,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                                interaction=interaction, gesture=emotion_plan["gesture"],
                                 art_mode=art_mode, pacing=infer_scene_pacing(scene),
                                mouth_opening=lipsync_plan["mouth_opening"],
-                               mouth_shape=lipsync_plan["mouth_shape"])
+                               mouth_shape=lipsync_plan["mouth_shape"],
+                               body_language_plan=body_language_plan)
         else:
             styled_character_profile = get_character_style_profile(character_profile, style)
             draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y, scale=1.0, progress=progress,
@@ -544,7 +555,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                           gesture=emotion_plan["gesture"], art_mode=art_mode,
                           pacing=infer_scene_pacing(scene),
                           mouth_opening=lipsync_plan["mouth_opening"],
-                          mouth_shape=lipsync_plan["mouth_shape"])
+                          mouth_shape=lipsync_plan["mouth_shape"],
+                          body_language_plan=body_language_plan)
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     focal_x, focal_y = composition_plan["focal_anchor"]
@@ -874,6 +886,12 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "lip_sync_mode": "wav_audio_energy_and_narration_timing_approximation",
             "audio_analysis_module": "NEXORA AUDIO ACTIVITY ENGINE V6.7",
             "emotion_performance_module": "NEXORA CHARACTER EMOTION PERFORMANCE ENGINE V6.8",
+            "body_language_module": "NEXORA CHARACTER BODY LANGUAGE ENGINE V6.9",
+            "body_language_plans": [
+                get_character_body_language_plan(
+                    get_scene_expression(scene), 0.5, infer_scene_pacing(scene)
+                ) for scene in timeline
+            ],
             "emotion_performance_plans": [
                 get_character_emotion_performance_plan(
                     get_scene_expression(scene), 0.5, infer_scene_pacing(scene)
