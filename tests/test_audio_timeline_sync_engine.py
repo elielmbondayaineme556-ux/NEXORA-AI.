@@ -30,6 +30,14 @@ class AudioTimelineSyncTests(unittest.TestCase):
         self.assertEqual(plan["narration_segments"], [])
         self.assertTrue(validate_audio_timeline_sync_plan(plan))
 
+    def test_supports_narration_spanning_the_full_video(self):
+        plan = create_audio_timeline_sync_plan(self.timeline, [
+            {"scene": None, "start_seconds": 0, "end_seconds": 9, "text": "Narration globale."}
+        ])
+        self.assertIsNone(plan["narration_segments"][0]["scene"])
+        self.assertEqual(plan["narration_segments"][0]["scene_progress_end"], 1.0)
+        self.assertTrue(validate_audio_timeline_sync_plan(plan))
+
     def test_rejects_segment_outside_its_scene(self):
         with self.assertRaises(ValueError):
             create_audio_timeline_sync_plan(self.timeline, [
