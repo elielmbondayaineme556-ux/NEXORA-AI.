@@ -247,6 +247,10 @@ class NexoraStoryboardTests(unittest.TestCase):
             self.assertEqual(result["speech"]["speech_status"], "completed")
             self.assertEqual(result["speech"]["segments_completed"], 1)
             self.assertEqual(result["speech"]["segments"][0]["start_seconds"], 0.25)
+            sync = result["audio_timeline_sync"]
+            self.assertEqual(sync["version"], "9.4")
+            self.assertEqual(sync["narration_segments"][0]["start_frame"], 3)
+            self.assertTrue(sync["scene_tracks"])
 
     def test_video_renderer_rejects_invalid_narration_segment(self):
         manifest = create_render_manifest(self.plan, self.motion)
