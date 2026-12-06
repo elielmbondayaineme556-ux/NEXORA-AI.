@@ -42,7 +42,7 @@ def get_character_path_plan(
     end_y = max(-14.0, min(0.0, end_y))
 
     # A small, action-specific control-point offset creates a gentle curved path.
-    curve_y = -6.0 if action in {"lateral", "approach"} else -2.0
+    curve_y = (-6.0 if action in {"lateral", "approach"} else -2.0) if action not in {"idle", "stop"} else 0.0
     curve_x = 0.0
     if direction == "left":
         curve_x = -4.0
