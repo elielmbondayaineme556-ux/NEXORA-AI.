@@ -55,6 +55,9 @@ def apply_timeline_edits(scenes, edits=None):
         raise ValueError("La durée totale de la vidéo ne peut pas dépasser 25 secondes.")
     for index, scene in enumerate(ordered, start=1):
         scene["scene"] = index
+        scene["transition_to_next"] = scene.get("transition_to_next", scene.get("transition", "crossfade"))
+        if index > 1:
+            scene["transition"] = ordered[index - 2]["transition_to_next"]
         scene.pop("_timeline_order", None)
     return ordered
 
