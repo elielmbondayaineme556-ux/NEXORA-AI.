@@ -2,9 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V5.1 — Character Physics Engine
+## Version actuelle : V5.2 — Character Movement Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
+
+### NEXORA CHARACTER MOVEMENT ENGINE (V5.2)
+
+Le module `nexora_character_movement_engine.py` transforme uniquement les indications explicites de la scène en déplacements 2D bornés : marche vers l'avant, approche, déplacement latéral à gauche ou à droite et arrêt. Les déplacements sont interpolés progressivement, limités à une petite amplitude et appliqués à l'ancrage du personnage dans le moteur vidéo. Une cible n'est indiquée que si elle existe déjà dans les références de scène ou dans le monde connu ; le moteur n'invente pas de destination. Le manifeste expose un plan de déplacement par scène. Cette logique est déterministe et procédurale, pas un système de navigation appris ni un modèle entraîné.
 
 ### NEXORA CHARACTER PHYSICS ENGINE (V5.1)
 
@@ -31,6 +35,7 @@ Le module `nexora_character_asset_exporter.py` exporte les sprites RGBA du gén�
 Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il génère un jeu de variantes dédupliquées à partir des poses et expressions détectées dans les scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste), des identifiants de sprites stables et un paramètre de progression borné. L'identité du personnage est conservée. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
 
 ### Modules
+- **NEXORA CHARACTER MOVEMENT ENGINE (V5.2)** : traduit les indications explicites en marche, approche, déplacement latéral ou arrêt ; limite les déplacements et n'utilise que des cibles déjà identifiées.
 - **NEXORA CHARACTER PHYSICS ENGINE (V5.1)** : ajoute une inclinaison, un rebond et un retour amorti bornés aux sprites du rendu MP4 ; expose les plans physiques dans le manifeste.
 - **NEXORA CHARACTER MOTION ENGINE (V5.0)** : synchronise la progression des sprites et les micro-déplacements avec chaque image MP4 ; expose les plans de mouvement dans le manifeste.
 - **NEXORA CHARACTER MOTION EXPORTER (V4.9)** : exporte quatre images PNG RGBA ordonnées par scène dans une archive ZIP avec manifeste de progression ; téléchargement via `POST /api/character-motion/export`.
