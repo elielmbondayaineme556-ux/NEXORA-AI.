@@ -72,6 +72,7 @@ HTML = """
     <button id="submit" type="submit">Créer le storyboard</button>
     <button id="render-video" type="button">Créer une vidéo animée test</button>
     <button id="export-characters" type="button">Exporter les personnages en PNG (ZIP)</button>
+    <button id="export-motion" type="button">Exporter les séquences animées (ZIP)</button>
   </form>
   <section aria-live="polite">
     <h2>Résultat</h2>
@@ -85,6 +86,7 @@ HTML = """
     const submit = document.getElementById("submit");
     const renderVideoButton = document.getElementById("render-video");
     const exportCharactersButton = document.getElementById("export-characters");
+    const exportMotionButton = document.getElementById("export-motion");
     const visualStyle = document.getElementById("visual-style");
     idea.addEventListener("input", () => {
       document.getElementById("counter").textContent = idea.value.length;
@@ -125,6 +127,45 @@ HTML = """
         output.className = "error";
       } finally {
         exportCharactersButton.disabled = false;
+      }
+    });
+
+
+    exportMotionButton.addEventListener("click", async () => {
+      if (idea.value.trim().length < 8) {
+        output.textContent = "Écris d'abord une idée d'au moins 8 caractères.";
+        output.className = "error";
+        return;
+      }
+      exportMotionButton.disabled = true;
+      output.textContent = "NEXORA CHARACTER MOTION EXPORTER prépare les séquences PNG...";
+      output.className = "muted";
+      try {
+        const response = await fetch("/api/character-motion/export", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({idea: idea.value, style: visualStyle.value})
+        });
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || "L'export des mouvements a échoué.");
+        }
+        const archive = await response.blob();
+        const url = URL.createObjectURL(archive);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "nexora-character-motion.zip";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        output.textContent = "Archive ZIP prête : séquences PNG RGBA ordonnées et manifeste de mouvement.";
+        output.className = "muted";
+      } catch (error) {
+        output.textContent = error.message;
+        output.className = "error";
+      } finally {
+        exportMotionButton.disabled = false;
       }
     });
 
