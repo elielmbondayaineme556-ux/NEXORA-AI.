@@ -35,6 +35,7 @@ from nexora_asset_style_engine import get_scene_asset_style_plan
 from nexora_character_style_engine import get_character_style_profile, get_character_style_plan
 from nexora_character_asset_generator import generate_character_sprite, generate_character_sprite_set
 from nexora_character_motion_engine import get_scene_character_motion_plan
+from nexora_character_physics_engine import get_character_physics_plan
 
 
 WIDTH = 640
@@ -429,6 +430,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         get_scene_character_motion_plan(scene, progress)
         if character_profile is not None else None
     )
+    character_physics_plan = (
+        get_character_physics_plan(scene, progress)
+        if character_profile is not None else None
+    )
     interaction = emotion_plan["interaction"] if emotion_plan else None
     skip_ids = {interaction["asset_id"]} if interaction else set()
     asset_style_plan = get_scene_asset_style_plan(scene, style)
@@ -454,8 +459,20 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 sprite_width = 112
                 sprite_height = max(1, round(sprite.height * sprite_width / sprite.width))
                 sprite = sprite.resize((sprite_width, sprite_height), Image.Resampling.LANCZOS)
+                sprite = sprite.rotate(
+                    -character_physics_plan["lean_degrees"],
+                    resample=Image.Resampling.BICUBIC,
+                    expand=False,
+                )
                 sprite_left = int(subject_x - sprite_width / 2 + character_motion_plan["horizontal_offset"])
-                sprite_top = int(subject_y - sprite_height * 0.68 + character_motion_plan["vertical_offset"])
+                physics_y = (
+                    character_physics_plan["settle_offset"]
+                    - character_physics_plan["bounce_offset"]
+                )
+                sprite_top = int(
+                    subject_y - sprite_height * 0.68
+                    + character_motion_plan["vertical_offset"] + physics_y
+                )
                 image.paste(sprite, (sprite_left, sprite_top), sprite)
             else:
                 styled_character_profile = get_character_style_profile(character_profile, style)
@@ -759,6 +776,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "motion_module": "NEXORA CHARACTER MOTION ENGINE V5.0",
             "motion_plans": [
                 {"scene": index + 1, **get_scene_character_motion_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
+            "physics_module": "NEXORA CHARACTER PHYSICS ENGINE V5.1",
+            "physics_plans": [
+                {"scene": index + 1, **get_character_physics_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
             ],
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
