@@ -2087,3 +2087,40 @@ class NexoraCharacterContinuityEngineV62Tests(unittest.TestCase):
         invalid["sequence"][1]["character_id"] = "different"
         with self.assertRaises(ValueError):
             validate_character_continuity_plan(invalid)
+
+
+class NexoraCharacterExpressionRendererV63Tests(unittest.TestCase):
+    def test_expression_plan_supports_both_art_modes(self):
+        from nexora_character_expression_renderer import get_expression_render_plan
+        cinema = get_expression_render_plan("happy", "cinema_realiste")
+        manga = get_expression_render_plan("happy", "manga_animation")
+        self.assertEqual(cinema["brow_style"], "soft")
+        self.assertEqual(manga["brow_style"], "inked")
+        self.assertEqual(manga["accent_style"], "manga_rays")
+        self.assertEqual(cinema["version"], "6.3")
+
+    def test_expression_plan_covers_all_character_emotions(self):
+        from nexora_character_expression_renderer import EXPRESSIONS, get_expression_render_plan
+        for expression in EXPRESSIONS:
+            plan = get_expression_render_plan(expression)
+            self.assertEqual(plan["expression"], expression)
+            self.assertGreaterEqual(plan["emphasis"], 0.0)
+            self.assertLessEqual(plan["emphasis"], 1.0)
+
+    def test_expression_renderer_draws_details_for_humanoid_and_robot(self):
+        from PIL import Image, ImageDraw
+        from nexora_character_expression_renderer import draw_expression_details
+        image = Image.new("RGBA", (160, 120), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        humanoid = draw_expression_details(draw, 80, 90, 1.0, "surprised", "manga_animation")
+        robot = draw_expression_details(draw, 80, 90, 1.0, "happy", "cinema_realiste", "robot")
+        self.assertEqual(humanoid["accent_style"], "manga_rays")
+        self.assertEqual(robot["expression"], "happy")
+        self.assertIsNotNone(image.getbbox())
+
+    def test_expression_renderer_rejects_invalid_style_and_expression(self):
+        from nexora_character_expression_renderer import get_expression_render_plan
+        with self.assertRaises(ValueError):
+            get_expression_render_plan("angry")
+        with self.assertRaises(ValueError):
+            get_expression_render_plan("happy", "unknown")
