@@ -1,5 +1,21 @@
 # NEXORA AI
 
+## Version actuelle : V9.3 — NEXORA Timeline Engine
+
+### NEXORA TIMELINE ENGINE — V9.3
+
+Le module `nexora_timeline_engine.py` permet de réordonner les scènes, de régler leur durée de 1 à 10 secondes et de choisir une transition vers la scène suivante : coupe, fondu, balayage ou glissement. La chronologie calcule les positions de début et de fin sans chevauchement et transmet les durées et transitions au manifeste MP4 et au moteur de rendu. L'atelier mobile `/mobile` propose les commandes Monter/Descendre et les réglages par scène.
+
+Les limites sont adaptées au rendu actuel : cinq scènes maximum et 25 secondes au total. Le moteur valide les index, l'ordre unique, les durées et les transitions.
+
+**Limite actuelle :** il s'agit d'une timeline séquentielle simple, pas encore d'un éditeur multipiste ni d'un moteur neuronal de génération vidéo. Le rendu visuel reste procédural 2D.
+
+### NEXORA VIDEO CREATION WORKSPACE — V9.2
+
+L'atelier mobile `/mobile` permet de modifier le titre et la direction visuelle de chaque scène après la génération du storyboard. Les modifications sont transmises au serveur lors du rendu MP4 et appliquées avant la préparation des mouvements et du manifeste vidéo. Les changements sont limités à 120 caractères pour le titre et 1 000 caractères pour la description visuelle, avec validation des index de scène et rejet des doublons.
+
+**Limite actuelle :** l'édition porte sur le texte des scènes et leur direction visuelle. Le rendu reste procédural 2D.
+
 ## Version actuelle : V9.2 — Editable Storyboard Workspace
 
 ### NEXORA VIDEO CREATION WORKSPACE — V9.2
