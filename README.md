@@ -2,12 +2,12 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V4.3 — Image Variation Engine
+## Version actuelle : V4.4 — Asset Style Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
 
 ### Modules
-- **NEXORA IMAGE VARIATION ENGINE (V4.3)** : calcule jusqu'à six variantes de palette reproductibles pour chaque référence d'asset. L'identifiant d'identité reste stable, tandis que la clé de variation et les couleurs changent ; le générateur d'images peut produire ces variantes en conservant la même silhouette de base. Il s'agit de variations graphiques procédurales, pas d'un modèle d'image entraîné.
+- **NEXORA ASSET STYLE ENGINE (V4.4)** : choisit automatiquement un indice de variante de palette selon le style graphique sélectionné (cosmique, néon, coucher de soleil, minimaliste) et les indices explicites du décor (espace, ville, nature, océan, désert, village). Le rendu applique cette variante aux sprites d'accessoires sans changer leurs identifiants stables. La sélection est déterministe et fondée sur des règles, pas sur un modèle entraîné.\n- **NEXORA IMAGE VARIATION ENGINE (V4.3)** : calcule jusqu'à six variantes de palette reproductibles pour chaque référence d'asset. L'identifiant d'identité reste stable, tandis que la clé de variation et les couleurs changent ; le générateur d'images peut produire ces variantes en conservant la même silhouette de base. Il s'agit de variations graphiques procédurales, pas d'un modèle d'image entraîné.
 - **NEXORA IMAGE ASSET GENERATOR (V4.2)** : transforme les références typées du catalogue en petites illustrations PNG/RGBA déterministes (personnages 2D, accessoires et vignettes de décor). Les sprites d'accessoires sont intégrés au rendu MP4 et réutilisés grâce à leurs identifiants stables. Ce générateur utilise des formes Pillow ; il ne s'agit pas d'un modèle d'image entraîné ni de génération photoréaliste.
 - **NEXORA SCENE COMPOSITION ENGINE (V4.1)** : calcule des points d'ancrage 2D pour le sujet et le point focal, reconnaît quelques indications de placement (gauche, droite, centre) et de cadrage (gros plan, plan large), et réserve la zone du texte. Le plan est déterministe et utilisé directement par le rendu ; il ne s'agit pas d'un modèle de vision entraîné.
 - **NEXORA VISUAL QUALITY ENGINE (V4.0)** : coordonne les plans d'éclairage, de profondeur, d'atmosphère, de textures et de matières. Il choisit un profil de composition déterministe et protège la zone de texte ; il réutilise les cinq moteurs existants sans recalculer leurs effets au rendu. C'est un coordinateur procédural, pas un modèle visuel entraîné.
@@ -112,4 +112,4 @@ Les tests automatisés couvrent l'analyse de prompt, l'enrichissement des scène
 
 ## Prochain objectif
 
-Relier les variantes aux choix artistiques des scènes, puis étudier une architecture de génération d'images entraînable.
+Étendre la direction artistique aux personnages et aux décors, puis étudier une architecture de génération d'images entraînable.
