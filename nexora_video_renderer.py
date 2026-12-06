@@ -634,7 +634,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     if expected_start != total_duration:
         raise ValueError("La durée totale ne correspond pas à la chronologie.")
 
-    director_plan = create_director_plan(timeline)
+    director_plan = create_director_plan(
+        timeline, art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste")
+    )
     validate_director_plan(director_plan)
     character_profile = create_character_profile(timeline)
     character_sprite_set = generate_character_sprite_set(
