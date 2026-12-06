@@ -885,7 +885,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     segments = narration_segments
     completed = []
     if narration_text is not None and segments is None:
-        segments = [{"scene": 1, "start_seconds": 0, "end_seconds": total_duration,
+        segments = [{"scene": None, "start_seconds": 0, "end_seconds": total_duration,
                      "duration_seconds": total_duration, "text": narration_text}]
     audio_timeline_sync_plan = create_audio_timeline_sync_plan(timeline, segments, fps=FPS)
     validate_audio_timeline_sync_plan(audio_timeline_sync_plan)
