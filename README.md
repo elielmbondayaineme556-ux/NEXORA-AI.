@@ -170,3 +170,15 @@ NEXORA AI propose maintenant deux profils de direction artistique sélectionnabl
 Le module `nexora_art_direction_engine.py` produit un profil de direction artistique transmis au manifeste de rendu. Il s'agit d'une première couche de règles déterministes : elle ne transforme pas encore le rendu procédural en photoréalisme ni en véritable génération d'images par modèle entraîné.
 
 Le mode par défaut reste **CINEMA RÉALISTE** pour préserver la compatibilité avec les anciennes requêtes. Pour l'API, le champ facultatif `mode` accepte `cinema_realiste` ou `manga_animation`.
+
+
+## V5.5 — NEXORA STYLE RENDERER
+
+Le rendu final applique maintenant un traitement différent selon le mode choisi :
+
+- **CINEMA RÉALISTE** : renforcement léger de la couleur, du contraste et de la netteté, avec de fines bandes cinématographiques.
+- **MANGA / DESSIN ANIMÉ** : réduction des niveaux de tonalité, accentuation des contours façon encrage et couleurs illustrées.
+
+Le traitement est appliqué image par image après la composition de la scène. Le résultat reste un rendu graphique procédural 2D : le filtre manga ne remplace pas un dessinateur, et le mode cinéma ne produit pas encore de photoréalisme. Le mode actif apparaît aussi dans les informations de la vidéo créée.
+
+Les tests dédiés se trouvent dans `tests/test_style_renderer.py`.
