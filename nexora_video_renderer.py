@@ -44,7 +44,10 @@ from nexora_character_continuity_engine import (
 )
 from nexora_character_eye_engine import get_character_eye_plan
 from nexora_character_lipsync_engine import get_character_lipsync_plan, validate_character_lipsync_plan
-from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity\nfrom nexora_character_emotion_performance_engine import (\n    get_character_emotion_performance_plan, validate_character_emotion_performance_plan,\n)
+from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
+from nexora_character_emotion_performance_engine import (
+    get_character_emotion_performance_plan, validate_character_emotion_performance_plan,
+)
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
