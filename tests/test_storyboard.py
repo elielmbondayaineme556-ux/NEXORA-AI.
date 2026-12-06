@@ -1335,3 +1335,62 @@ class NexoraAssetStyleEngineV44Tests(unittest.TestCase):
         self.assertEqual(first_ids, ["prop_palette_test"])
         self.assertNotEqual(first.tobytes(), second.tobytes())
 
+class NexoraCharacterStyleEngineV45Tests(unittest.TestCase):
+    def setUp(self):
+        from nexora_character_engine import create_character_profile
+        self.scenes = [
+            {"title": "Une exploratrice découvre une cité lumineuse",
+             "story_beat": "Elle avance avec son sac à dos."},
+            {"title": "L'exploratrice observe les étoiles",
+             "story_beat": "Elle reste déterminée."},
+        ]
+        self.profile = create_character_profile(self.scenes)
+
+    def test_character_style_is_deterministic(self):
+        from nexora_character_style_engine import get_character_style_profile
+        first = get_character_style_profile(self.profile, "cosmic")
+        second = get_character_style_profile(self.profile, "cosmic")
+        self.assertEqual(first, second)
+
+    def test_all_visual_styles_produce_distinct_character_palettes(self):
+        from nexora_character_style_engine import get_character_style_profile
+        styles = ("cosmic", "neon", "sunset", "minimal")
+        profiles = [get_character_style_profile(self.profile, style) for style in styles]
+        self.assertEqual(len({item["suit_color"] for item in profiles}), 4)
+        self.assertEqual(len({item["accent_color"] for item in profiles}), 4)
+
+    def test_style_preserves_character_identity_and_accessories(self):
+        from nexora_character_style_engine import get_character_style_profile
+        styled = get_character_style_profile(self.profile, "neon")
+        self.assertEqual(styled["character_id"], self.profile["character_id"])
+        self.assertEqual(styled["archetype"], self.profile["archetype"])
+        self.assertEqual(styled["accessory"], self.profile["accessory"])
+        self.assertEqual(styled["consistency"], self.profile["consistency"])
+        self.assertNotEqual(styled["suit_color"], self.profile["suit_color"])
+        self.assertTrue(styled["character_style"]["identity_preserved"])
+
+    def test_styling_does_not_mutate_the_original_profile(self):
+        from copy import deepcopy
+        from nexora_character_style_engine import get_character_style_profile
+        original = deepcopy(self.profile)
+        get_character_style_profile(self.profile, "sunset")
+        self.assertEqual(self.profile, original)
+
+    def test_style_plan_is_serializable_and_identifies_character(self):
+        from nexora_character_style_engine import get_character_style_plan
+        plan = get_character_style_plan(self.profile, "minimal")
+        self.assertEqual(plan["character_id"], self.profile["character_id"])
+        self.assertEqual(plan["style"], "minimal")
+        self.assertEqual(plan["version"], "4.5")
+        self.assertEqual(len(plan["suit_color"]), 3)
+        self.assertTrue(plan["identity_preserved"])
+
+    def test_style_engine_rejects_invalid_inputs(self):
+        from nexora_character_style_engine import get_character_style_profile
+        with self.assertRaises(TypeError):
+            get_character_style_profile(None, "cosmic")
+        with self.assertRaises(ValueError):
+            get_character_style_profile(self.profile, "unknown")
+        with self.assertRaises(ValueError):
+            get_character_style_profile({"character_id": "x"}, "cosmic")
+
