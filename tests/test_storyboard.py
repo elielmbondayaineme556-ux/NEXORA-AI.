@@ -1321,7 +1321,7 @@ class NexoraAssetStyleEngineV44Tests(unittest.TestCase):
 
     def test_renderer_uses_selected_asset_variation(self):
         from nexora_video_renderer import _composite_catalog_asset_images
-        image = Image.new("RGB", (120, 100), (0, 0, 0))
+        image = Image.new("RGB", (640, 360), (0, 0, 0))
         scene = {"asset_refs": [
             {"asset_id": "prop_palette_test", "category": "prop", "name": "cristal"}
         ]}
