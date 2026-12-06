@@ -1732,3 +1732,79 @@ class NexoraCharacterPhysicsEngineV51Tests(unittest.TestCase):
         self.assertTrue(planner.called)
         self.assertAlmostEqual(planner.call_args.args[1], 0.5)
         self.assertEqual(frame.size, (640, 360))
+
+
+
+class NexoraCharacterMovementEngineV52Tests(unittest.TestCase):
+    def test_movement_plan_is_deterministic_and_bounded(self):
+        from nexora_character_movement_engine import get_character_movement_plan
+        scene = {"title": "L'exploratrice se déplace à droite."}
+        first = get_character_movement_plan(scene, 0.5)
+        self.assertEqual(first, get_character_movement_plan(scene, 0.5))
+        self.assertEqual(first["action"], "lateral")
+        self.assertEqual(first["direction"], "right")
+        self.assertLessEqual(abs(first["displacement_x"]), 32.0)
+        self.assertLessEqual(abs(first["displacement_y"]), 14.0)
+
+    def test_movement_plan_detects_left_walk_approach_and_stop(self):
+        from nexora_character_movement_engine import get_character_movement_plan
+        left = get_character_movement_plan(
+            {"visual_prompt": "Le personnage marche vers la gauche."}, 0.5
+        )
+        walking = get_character_movement_plan(
+            {"visual_prompt": "Une exploratrice marche dans la forêt."}, 0.5
+        )
+        approach = get_character_movement_plan(
+            {"visual_prompt": "Le personnage s'approche du paysage.",
+             "world_design": {"world_id": "world-forest-01",
+                              "environment": "nature", "environment_label": "Forêt"}}, 0.5
+        )
+        stopped = get_character_movement_plan(
+            {"visual_prompt": "Le personnage s'arrête."}, 0.8
+        )
+        self.assertEqual((left["action"], left["direction"]), ("lateral", "left"))
+        self.assertEqual(walking["action"], "walk")
+        self.assertEqual(approach["action"], "approach")
+        self.assertEqual(approach["target_id"], "world-forest-01")
+        self.assertEqual(stopped["action"], "stop")
+        self.assertEqual(stopped["displacement_x"], 0.0)
+        self.assertEqual(stopped["displacement_y"], 0.0)
+
+    def test_movement_plan_never_invents_a_target(self):
+        from nexora_character_movement_engine import get_character_movement_plan
+        plan = get_character_movement_plan(
+            {"visual_prompt": "Le personnage avance vers une porte inconnue."}, 0.5
+        )
+        self.assertEqual(plan["action"], "approach")
+        self.assertEqual(plan["target_type"], "none")
+        self.assertIsNone(plan["target_id"])
+        self.assertIsNone(plan["target_name"])
+
+    def test_movement_plan_clamps_and_handles_invalid_progress(self):
+        from nexora_character_movement_engine import get_character_movement_plan
+        self.assertEqual(get_character_movement_plan({}, -2)["progress"], 0.0)
+        self.assertEqual(get_character_movement_plan({}, 3)["progress"], 1.0)
+        self.assertEqual(get_character_movement_plan({}, float("nan"))["progress"], 0.0)
+        self.assertEqual(get_character_movement_plan({}, "invalid")["progress"], 0.0)
+
+    def test_renderer_applies_movement_to_character_anchor(self):
+        from unittest.mock import patch
+        from nexora_character_engine import create_character_profile
+        from nexora_scene_composition_engine import get_scene_composition_plan
+        from nexora_video_renderer import _make_frame
+        scene = {"title": "Une exploratrice reste immobile dans la forêt."}
+        profile = create_character_profile([scene])
+        anchor_x, anchor_y = get_scene_composition_plan(scene, 0.5)["subject_anchor"]
+        movement = {
+            "displacement_x": 20.0, "displacement_y": -5.0,
+            "action": "lateral", "direction": "right"
+        }
+        with patch("nexora_video_renderer.get_character_movement_plan",
+                   return_value=movement) as planner, \
+             patch("nexora_video_renderer.draw_character") as draw_character:
+            frame = _make_frame(scene, 1, 1, 2, 5, character_profile=profile)
+        self.assertTrue(planner.called)
+        self.assertAlmostEqual(planner.call_args.args[1], 0.5)
+        self.assertAlmostEqual(draw_character.call_args.args[2], anchor_x + 20.0)
+        self.assertAlmostEqual(draw_character.call_args.args[3], anchor_y - 5.0)
+        self.assertEqual(frame.size, (640, 360))
