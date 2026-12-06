@@ -33,6 +33,7 @@ from PIL import Image, ImageDraw, ImageFont
 from nexora_image_asset_generator import generate_scene_asset_images
 from nexora_asset_style_engine import get_scene_asset_style_plan
 from nexora_character_style_engine import get_character_style_profile, get_character_style_plan
+from nexora_character_asset_generator import generate_character_sprite_set
 
 
 WIDTH = 640
@@ -389,7 +390,8 @@ def _draw_depth_layers(draw: ImageDraw.ImageDraw, plan: dict) -> None:
 
 def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: int,
                 frames_in_scene: int, style: str = "cosmic",
-                character_profile: dict | None = None) -> Image.Image:
+                character_profile: dict | None = None,
+                character_sprite_set: dict | None = None) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     deep, accent = _scene_palette(scene, style)
     image = Image.new("RGB", (WIDTH, HEIGHT), deep)
@@ -434,11 +436,28 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
         subject_x, subject_y = composition_plan["subject_anchor"]
-        styled_character_profile = get_character_style_profile(character_profile, style)
-        draw_character(draw, styled_character_profile, subject_x, subject_y, scale=1.0, progress=progress,
-                      expression=emotion_plan["emotion"],
-                      pose=emotion_plan["pose"], interaction=interaction,
-                      gesture=emotion_plan["gesture"])
+        if isinstance(character_sprite_set, dict):
+            sprite_key = f"{emotion_plan['pose']}_{emotion_plan['emotion']}"
+            sprite = character_sprite_set.get("sprites", {}).get(sprite_key)
+            if sprite is not None:
+                sprite_width = 112
+                sprite_height = max(1, round(sprite.height * sprite_width / sprite.width))
+                sprite = sprite.resize((sprite_width, sprite_height), Image.Resampling.LANCZOS)
+                sprite_left = int(subject_x - sprite_width / 2)
+                sprite_top = int(subject_y - sprite_height * 0.68)
+                image.paste(sprite, (sprite_left, sprite_top), sprite)
+            else:
+                styled_character_profile = get_character_style_profile(character_profile, style)
+                draw_character(draw, styled_character_profile, subject_x, subject_y,
+                               scale=1.0, progress=progress,
+                               expression=emotion_plan["emotion"], pose=emotion_plan["pose"],
+                               interaction=interaction, gesture=emotion_plan["gesture"])
+        else:
+            styled_character_profile = get_character_style_profile(character_profile, style)
+            draw_character(draw, styled_character_profile, subject_x, subject_y, scale=1.0, progress=progress,
+                          expression=emotion_plan["emotion"],
+                          pose=emotion_plan["pose"], interaction=interaction,
+                          gesture=emotion_plan["gesture"])
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     focal_x, focal_y = composition_plan["focal_anchor"]
@@ -541,6 +560,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     director_plan = create_director_plan(timeline)
     validate_director_plan(director_plan)
     character_profile = create_character_profile(timeline)
+    character_sprite_set = generate_character_sprite_set(
+        character_profile, timeline, visual_style=style
+    )
 
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -640,7 +662,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             for frame_index in range(frame_count):
                 frame = _make_frame(scene, scene_index, len(timeline),
                                     frame_index, frame_count, style=style,
-                                    character_profile=character_profile)
+                                    character_profile=character_profile,
+                                    character_sprite_set=character_sprite_set)
                 camera_motion = director_scene["camera_motion"]
                 camera_transform = get_camera_transform(
                     camera_motion, frame_index / max(frame_count - 1, 1)
@@ -690,6 +713,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "visual_style_label": VISUAL_STYLES[style]["label"],
         "character": {
             "character_id": character_profile["character_id"],
+            "character_assets": {
+                "module": "NEXORA CHARACTER ASSET GENERATOR",
+                "version": "4.6",
+                "sprite_count": character_sprite_set["sprite_count"],
+                "integrated_in_video": True,
+                "render_mode": "reusable_procedural_rgba_sprites",
+            },
             "archetype": character_profile["archetype"],
             "label": character_profile["label"],
             "consistency": character_profile["consistency"],
