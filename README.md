@@ -1,5 +1,13 @@
 # NEXORA AI
 
+## Version actuelle : V10.0 — NEXORA Cinematic Audio Experience
+
+### NEXORA CINEMATIC AUDIO EXPERIENCE — V10.0
+
+Le module `nexora_cinematic_audio_experience.py` réunit les pistes d'ambiance, les effets sonores procéduraux, la musique dirigée et les segments de narration dans un plan audio unique, scène par scène. Il vérifie l'alignement des durées, le mode artistique, les événements audio, les intervalles de narration et les niveaux de mixage. Le moteur MP4 utilise ce plan unifié pour préparer les pistes et conserve le détail dans les métadonnées. Les modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ sont pris en charge.
+
+**Limite actuelle :** l'orchestration reste déterministe et utilise des sons synthétiques procéduraux. Elle ne réalise pas encore de mastering professionnel mesuré, de bruitages enregistrés réalistes ou de synchronisation vocale phonème par phonème.
+
 ## Version actuelle : V9.9 — NEXORA Cinematic Music Director
 
 ### NEXORA CINEMATIC MUSIC DIRECTOR — V9.9
