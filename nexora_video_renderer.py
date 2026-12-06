@@ -86,6 +86,9 @@ from nexora_scene_environment_generator import (
 from nexora_world_consistency_engine import (
     create_world_consistency_plans, validate_world_consistency_plan,
 )
+from nexora_world_detail_engine import (
+    create_world_detail_plan, draw_world_detail_plan, validate_world_detail_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -481,6 +484,12 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if not validate_scene_environment_plan(scene_environment_plan):
         raise ValueError("Plan de décor de scène invalide.")
     draw_scene_environment_plan(draw, scene_environment_plan, WIDTH, HEIGHT)
+    world_detail_plan = create_world_detail_plan(
+        scene, scene_environment_plan, scene_number, art_mode
+    )
+    if not validate_world_detail_plan(world_detail_plan):
+        raise ValueError("Plan de détails du décor invalide.")
+    draw_world_detail_plan(draw, world_detail_plan, WIDTH, HEIGHT)
 
     # Existing environment animation and scene-specific overlays remain layered above the set.
     theme = _scene_theme(scene)
@@ -1156,6 +1165,16 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             ],
             "world_consistency_module": "NEXORA WORLD CONSISTENCY ENGINE V8.3",
             "world_consistency_plans": world_consistency_plans,
+            "world_detail_module": "NEXORA WORLD DETAIL ENGINE V8.4",
+            "world_detail_plans": [
+                create_world_detail_plan(
+                    scene,
+                    world_consistency_plans[index]["environment_plan"],
+                    index + 1,
+                    manifest.get("art_direction", {}).get("mode", "cinema_realiste"),
+                )
+                for index, scene in enumerate(timeline)
+            ],
             "environment_deformation_plans": [
                 create_environment_deformation_plan(scene, 0.5)
                 for scene in timeline
