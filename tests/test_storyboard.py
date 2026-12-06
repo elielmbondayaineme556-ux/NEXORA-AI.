@@ -567,6 +567,26 @@ class NexoraStoryboardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             get_camera_transform("zoom_in", 1.5)
 
+    def test_cinematic_camera_engine_adds_action_climax_framing(self):
+        from nexora_camera_engine import get_cinematic_camera_transform
+        scene = {"title": "Combat final", "visual_prompt": "Un duel spectaculaire"}
+        build = get_cinematic_camera_transform(scene, 0.1, "static", "cinema_realiste")
+        climax = get_cinematic_camera_transform(scene, 0.5, "static", "cinema_realiste")
+        self.assertTrue(climax["action_enabled"])
+        self.assertEqual(climax["action_phase"], "climax")
+        self.assertEqual(climax["camera_language"], "dynamic_push_and_reframe")
+        self.assertGreater(climax["scale"], build["scale"])
+        self.assertLessEqual(climax["scale"], 1.22)
+
+    def test_cinematic_camera_engine_gives_non_action_scenes_subtle_push(self):
+        from nexora_camera_engine import get_cinematic_camera_transform
+        scene = {"title": "Conversation", "visual_prompt": "Deux amis discutent"}
+        start = get_cinematic_camera_transform(scene, 0.0, "static")
+        end = get_cinematic_camera_transform(scene, 1.0, "static")
+        self.assertFalse(end["action_enabled"])
+        self.assertEqual(end["camera_language"], "subtle_dramatic_push")
+        self.assertGreater(end["scale"], start["scale"])
+
     def test_camera_engine_preserves_frame_dimensions(self):
         from nexora_camera_engine import apply_camera_transform, get_camera_transform
         image = Image.new("RGB", (640, 360), (12, 24, 36))
