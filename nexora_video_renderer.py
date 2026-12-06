@@ -45,6 +45,9 @@ from nexora_character_continuity_engine import (
 from nexora_character_eye_engine import get_character_eye_plan
 from nexora_character_lipsync_engine import get_character_lipsync_plan, validate_character_lipsync_plan
 from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
+from nexora_character_scene_performance_engine import (
+    create_scene_performance_plan, validate_scene_performance_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -418,6 +421,9 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 speech_active: bool = False,
                 audio_energy: float | None = None) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
+    scene_performance_plan = create_scene_performance_plan(scene, progress)
+    if not validate_scene_performance_plan(scene_performance_plan):
+        raise ValueError("Plan de performance de scène invalide.")
     deep, accent = _scene_palette(scene, style)
     image = Image.new("RGB", (WIDTH, HEIGHT), deep)
     draw = ImageDraw.Draw(image, "RGBA")
@@ -887,6 +893,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "audio_analysis_module": "NEXORA AUDIO ACTIVITY ENGINE V6.7",
             "emotion_performance_module": "NEXORA CHARACTER EMOTION PERFORMANCE ENGINE V6.8",
             "body_language_module": "NEXORA CHARACTER BODY LANGUAGE ENGINE V6.9",
+            "scene_performance_module": "NEXORA CHARACTER SCENE PERFORMANCE ENGINE V7.0",
+            "scene_performance_plans": [
+                create_scene_performance_plan(scene, 0.5)
+                for scene in timeline
+            ],
             "body_language_plans": [
                 get_character_body_language_plan(
                     get_scene_expression(scene), 0.5, infer_scene_pacing(scene)
