@@ -113,7 +113,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    mouth_opening: float = 0.0,
                    mouth_shape: str = "closed",
                    body_language_plan: dict | None = None,
-                   gaze_direction: str = "forward") -> None:
+                   gaze_direction: str = "forward",
+                   gesture_plan: dict | None = None) -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -181,6 +182,11 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     y += bob
     body_lean = body_language_plan["body_lean"] * 18.0 * scale
     head_tilt_offset = body_language_plan["head_tilt"] * 8.0 * scale
+    if gesture_plan is not None:
+        from nexora_character_gesture_engine import validate_character_gesture_plan
+        if not validate_character_gesture_plan(gesture_plan):
+            raise ValueError("Plan de geste invalide.")
+        head_tilt_offset += gesture_plan["head_nod"] * scale
     head = (x - 15*scale + body_lean * 0.35, y - 58*scale + head_tilt_offset,
             x + 15*scale + body_lean * 0.35, y - 28*scale + head_tilt_offset)
     if profile["archetype"] == "robot":
@@ -320,6 +326,17 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         swing = arm_swing if pose == "walking" else 0.0
         left_hand = (x - 25*scale, y - 2*scale - swing)
         right_hand = (x + 25*scale, y - 2*scale + swing)
+    if gesture_plan is not None:
+        lift = gesture_plan["arm_lift"] * scale
+        reach = gesture_plan["arm_reach"] * scale
+        cue = gesture_plan["gesture"]
+        if cue == "open_hand":
+            right_hand = (x + 31*scale + reach, y - 17*scale - lift)
+        elif cue == "small_nod":
+            left_hand = (x - 25*scale, y - 2*scale - lift * 0.18)
+            right_hand = (x + 25*scale, y - 2*scale - lift * 0.18)
+        elif cue == "group_attention":
+            left_hand = (x - 29*scale - reach * 0.3, y - 12*scale - lift * 0.35)
     shoulder_shift = body_lean
     draw.line((x - 14*scale + shoulder_shift, y - 18*scale, *left_hand), fill=accent + (255,), width=limb)
     draw.line((x + 14*scale + shoulder_shift, y - 18*scale, *right_hand), fill=accent + (255,), width=limb)
