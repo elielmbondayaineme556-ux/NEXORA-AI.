@@ -56,7 +56,7 @@ def get_character_lipsync_plan(
         else:
             shape = "open"
         if audio_energy is not None:
-            opening *= max(0.08, min(1.0, float(audio_energy)))
+            opening *= max(0.0, min(1.0, float(audio_energy)))
             if audio_energy < 0.08:
                 shape = "closed"
         opening = max(0.0, min(0.84, opening))
