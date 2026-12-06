@@ -43,6 +43,7 @@ from nexora_character_continuity_engine import (
 )
 from nexora_character_eye_engine import get_character_eye_plan
 from nexora_character_lipsync_engine import get_character_lipsync_plan, validate_character_lipsync_plan
+from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
@@ -467,7 +468,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     lipsync_plan = (
         get_character_lipsync_plan(
             speech_progress, speech_active, infer_scene_pacing(scene),
-            emotion_plan["emotion"] if emotion_plan else "neutral"
+            emotion_plan["emotion"] if emotion_plan else "neutral",
+            audio_energy=audio_energy
         ) if character_profile is not None else None
     )
     if lipsync_plan is not None:
@@ -727,6 +729,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             if completed else "Aucun segment vocal n'a pu être synthétisé ; seule l'ambiance sonore sera utilisée."
         )
 
+    voice_activity = []
+    for voice_path, start, duration in completed:
+        try:
+            voice_activity.append((start, duration, build_audio_activity_track(voice_path, FPS)))
+        except (OSError, ValueError, wave.Error):
+            voice_activity.append((start, duration, []))
+
     command = [
         ffmpeg, "-y", "-loglevel", "error",
         "-f", "rawvideo", "-vcodec", "rawvideo",
@@ -776,10 +785,17 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     item for item in (segments or [])
                     if float(item["start_seconds"]) <= absolute_time < float(item["end_seconds"])
                 ), None)
+                audio_energy = 0.0
                 if active_segment is not None:
                     speech_progress = (
                         absolute_time - float(active_segment["start_seconds"])
                     ) / max(float(active_segment["end_seconds"]) - float(active_segment["start_seconds"]), 0.001)
+                    for voice_start, voice_duration, activity_track in voice_activity:
+                        if voice_start <= absolute_time < voice_start + voice_duration:
+                            audio_energy = get_audio_activity(
+                                activity_track, absolute_time - voice_start, FPS
+                            )
+                            break
                 else:
                     speech_progress = 0.0
                 frame = _make_frame(scene, scene_index, len(timeline),
@@ -788,7 +804,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                                     character_sprite_set=character_sprite_set,
                                     art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste"),
                                     speech_progress=speech_progress,
-                                    speech_active=active_segment is not None)
+                                    speech_active=active_segment is not None,
+                                    audio_energy=audio_energy)
                 camera_motion = director_scene["camera_motion"]
                 camera_transform = get_cinematic_camera_transform(
                     scene, frame_index / max(frame_count - 1, 1),
@@ -847,8 +864,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "continuity_module": "NEXORA CHARACTER CONTINUITY ENGINE V6.2",
             "continuity_plan": character_continuity_plan,
             "eye_animation_module": "NEXORA CHARACTER EYE ANIMATION ENGINE V6.5",
-            "lip_sync_module": "NEXORA CHARACTER LIP-SYNC ENGINE V6.6",
-            "lip_sync_mode": "approximate_narration_timing_not_phoneme_level",
+            "lip_sync_module": "NEXORA CHARACTER LIP-SYNC ENGINE V6.7",
+            "lip_sync_mode": "wav_audio_energy_and_narration_timing_approximation",
+            "audio_analysis_module": "NEXORA AUDIO ACTIVITY ENGINE V6.7",
             "lip_sync_speech_segments": [
                 {"start_seconds": round(float(item["start_seconds"]), 2),
                  "end_seconds": round(float(item["end_seconds"]), 2),
