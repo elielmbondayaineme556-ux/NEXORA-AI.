@@ -1801,6 +1801,8 @@ class NexoraCharacterMovementEngineV52Tests(unittest.TestCase):
         }
         with patch("nexora_video_renderer.get_character_movement_plan",
                    return_value=movement) as planner, \
+             patch("nexora_video_renderer.get_character_path_plan",
+                   return_value={"offset_x": 20.0, "offset_y": -5.0}), \
              patch("nexora_video_renderer.draw_character") as draw_character:
             frame = _make_frame(scene, 1, 1, 2, 5, character_profile=profile)
         self.assertTrue(planner.called)
