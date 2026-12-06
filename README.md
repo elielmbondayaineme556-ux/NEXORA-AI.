@@ -182,3 +182,13 @@ Le rendu final applique maintenant un traitement différent selon le mode choisi
 Le traitement est appliqué image par image après la composition de la scène. Le résultat reste un rendu graphique procédural 2D : le filtre manga ne remplace pas un dessinateur, et le mode cinéma ne produit pas encore de photoréalisme. Le mode actif apparaît aussi dans les informations de la vidéo créée.
 
 Les tests dédiés se trouvent dans `tests/test_style_renderer.py`.
+
+
+## V5.6 — NEXORA CHARACTER ART ENGINE
+
+Le générateur de sprites applique maintenant des détails de finition cohérents au personnage : coutures et panneaux de tenue, accents de col et de manche, repères de visage et contours adaptés au mode artistique. Le profil, l'identifiant et les couleurs de base restent stables entre les scènes.
+
+- **CINEMA RÉALISTE** : détails de tenue plus discrets et finition douce.
+- **MANGA / DESSIN ANIMÉ** : contours plus marqués, accents graphiques et détails de costume stylisés.
+
+Le plan de finition est exposé dans les métadonnées du jeu de sprites. Le traitement reste un dessin 2D procédural avec Pillow ; il ne s'agit pas d'un modèle neuronal entraîné ni d'une génération autonome de visages réalistes.
