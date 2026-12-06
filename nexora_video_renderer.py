@@ -15,6 +15,10 @@ from pathlib import Path
 
 import imageio_ffmpeg
 from nexora_audio import create_ambient_track
+from nexora_sound_design_engine import (
+    create_sound_design_plan, validate_sound_design_plan,
+    build_ambient_volume_expression,
+)
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
@@ -850,6 +854,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         raise ValueError("La durée totale ne correspond pas à la chronologie.")
 
     art_mode = manifest.get("art_direction", {}).get("mode", "cinema_realiste")
+    sound_design_plan = create_sound_design_plan(timeline, art_mode=art_mode, style=style)
+    validate_sound_design_plan(sound_design_plan)
+    ambient_volume_expression = build_ambient_volume_expression(sound_design_plan)
     world_consistency_plans = create_world_consistency_plans(timeline, art_mode)
     if any(not validate_world_consistency_plan(plan) for plan in world_consistency_plans):
         raise ValueError("Plan de cohérence des lieux invalide.")
@@ -942,8 +949,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     ]
     for voice_path in voice_paths:
         command.extend(["-i", str(voice_path)])
+    filters = [f"[1:a]volume='{ambient_volume_expression}'[bg]"]
     if voice_paths:
-        filters = ["[1:a]volume=0.32[bg]"]
         mix_inputs = ["[bg]"]
         for index, (voice_path, start, duration) in enumerate(completed, start=2):
             delay_ms = int(round(start * 1000))
@@ -961,7 +968,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "-map", "0:v:0", "-map", "[aout]",
         ])
     else:
-        command.extend(["-map", "0:v:0", "-map", "1:a:0"])
+        command.extend([
+            "-filter_complex", ";".join(filters),
+            "-map", "0:v:0", "-map", "[bg]",
+        ])
     command.extend([
         "-c:v", VIDEO_CODEC, "-preset", "ultrafast",
         "-c:a", "aac", "-b:a", "96k", "-shortest",
@@ -1326,6 +1336,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "transition_types": [normalize_transition(scene.get("transition", "crossfade")) for scene in timeline],
         "transition_frames": TRANSITION_FRAMES,
         "audio": audio_info,
+        "sound_design": sound_design_plan,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
         "file": destination.name,
