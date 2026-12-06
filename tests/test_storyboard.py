@@ -1685,3 +1685,50 @@ class NexoraCharacterMotionEngineV50Tests(unittest.TestCase):
         self.assertTrue(planner.called)
         self.assertAlmostEqual(planner.call_args.args[1], 0.5)
         self.assertEqual(frame.size, (640, 360))
+
+
+class NexoraCharacterPhysicsEngineV51Tests(unittest.TestCase):
+    def test_physics_plan_is_deterministic_and_bounded(self):
+        from nexora_character_physics_engine import get_character_physics_plan
+        scene = {"title": "Une exploratrice marche dans la forêt."}
+        first = get_character_physics_plan(scene, 0.35)
+        self.assertEqual(first, get_character_physics_plan(scene, 0.35))
+        self.assertLessEqual(abs(first["lean_degrees"]), 2.0)
+        self.assertLessEqual(first["bounce_offset"], 2.0)
+        self.assertLessEqual(abs(first["settle_offset"]), 2.0)
+        self.assertEqual(first["version"], "5.1")
+
+    def test_physics_plan_responds_to_motion_type(self):
+        from nexora_character_physics_engine import get_character_physics_plan
+        walking = get_character_physics_plan(
+            {"title": "Le personnage marche dans la ville."}, 0.25
+        )
+        idle = get_character_physics_plan(
+            {"title": "Le personnage reste calme."}, 0.25
+        )
+        self.assertEqual(walking["motion"], "walk_cycle")
+        self.assertEqual(idle["motion"], "idle")
+        self.assertNotEqual(walking["lean_degrees"], idle["lean_degrees"])
+
+    def test_physics_plan_clamps_and_handles_invalid_progress(self):
+        from nexora_character_physics_engine import get_character_physics_plan
+        self.assertEqual(get_character_physics_plan({}, -2)["progress"], 0.0)
+        self.assertEqual(get_character_physics_plan({}, 3)["progress"], 1.0)
+        self.assertEqual(get_character_physics_plan({}, float("nan"))["progress"], 0.0)
+
+    def test_renderer_applies_physics_plan_to_character(self):
+        from unittest.mock import patch
+        from nexora_character_engine import create_character_profile
+        from nexora_character_asset_generator import generate_character_sprite_set
+        from nexora_video_renderer import _make_frame
+        scenes = [{"title": "Une exploratrice marche dans la forêt."}]
+        profile = create_character_profile(scenes)
+        sprites = generate_character_sprite_set(profile, scenes)
+        with patch("nexora_video_renderer.get_character_physics_plan",
+                   wraps=__import__("nexora_character_physics_engine").get_character_physics_plan) as planner:
+            frame = _make_frame(scenes[0], 1, 1, 2, 5,
+                                character_profile=profile,
+                                character_sprite_set=sprites)
+        self.assertTrue(planner.called)
+        self.assertAlmostEqual(planner.call_args.args[1], 0.5)
+        self.assertEqual(frame.size, (640, 360))
