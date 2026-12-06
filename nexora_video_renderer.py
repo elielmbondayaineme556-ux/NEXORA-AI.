@@ -75,6 +75,10 @@ from nexora_environment_physics_engine import (
     create_environment_physics_plan, draw_environment_physics,
     validate_environment_physics_plan,
 )
+from nexora_environment_deformation_engine import (
+    create_environment_deformation_plan, draw_environment_deformation,
+    validate_environment_deformation_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -482,6 +486,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if not validate_environment_physics_plan(environment_physics_plan):
         raise ValueError("Plan physique environnemental invalide.")
     draw_environment_physics(draw, environment_physics_plan)
+    environment_deformation_plan = create_environment_deformation_plan(scene, progress)
+    if not validate_environment_deformation_plan(environment_deformation_plan):
+        raise ValueError("Plan de déformation environnementale invalide.")
+    draw_environment_deformation(draw, environment_deformation_plan)
     lighting_plan = components["lighting"]
     image = _apply_scene_lighting(image, lighting_plan)
     draw = ImageDraw.Draw(image, "RGBA")
@@ -1118,6 +1126,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "interaction_module": "NEXORA CHARACTER INTERACTION",
             "environment_animation_module": "NEXORA ENVIRONMENT ANIMATION ENGINE V7.9",
             "environment_physics_module": "NEXORA ENVIRONMENT PHYSICS ENGINE V8.0",
+            "environment_deformation_module": "NEXORA ENVIRONMENT DEFORMATION ENGINE V8.1",
+            "environment_deformation_plans": [
+                create_environment_deformation_plan(scene, 0.5)
+                for scene in timeline
+            ],
             "environment_physics_plans": [
                 create_environment_physics_plan(
                     scene,
