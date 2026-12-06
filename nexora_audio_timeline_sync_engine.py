@@ -71,11 +71,17 @@ def create_audio_timeline_sync_plan(timeline, narration_segments=None, fps=12):
                 or start < 0 or end <= start or end > cursor
                 or not isinstance(text, str) or not text.strip()):
             raise ValueError("Un segment vocal possède des bornes ou un texte invalide.")
-        if isinstance(scene_number, bool) or not isinstance(scene_number, int) or scene_number not in scene_by_number:
-            raise ValueError("Le segment vocal référence une scène inconnue.")
-        scene_start, scene_end, _ = scene_by_number[scene_number]
-        if start < scene_start or end > scene_end:
-            raise ValueError("Le segment vocal doit rester dans les limites de sa scène.")
+        if scene_number is None:
+            scene_start, scene_end = 0.0, cursor
+            scene_progress_start, scene_progress_end = start / cursor, end / cursor
+        else:
+            if isinstance(scene_number, bool) or not isinstance(scene_number, int) or scene_number not in scene_by_number:
+                raise ValueError("Le segment vocal référence une scène inconnue.")
+            scene_start, scene_end, _ = scene_by_number[scene_number]
+            if start < scene_start or end > scene_end:
+                raise ValueError("Le segment vocal doit rester dans les limites de sa scène.")
+            scene_progress_start = (start - scene_start) / (scene_end - scene_start)
+            scene_progress_end = (end - scene_start) / (scene_end - scene_start)
         normalized.append({
             **segment,
             "scene": scene_number,
@@ -84,8 +90,8 @@ def create_audio_timeline_sync_plan(timeline, narration_segments=None, fps=12):
             "duration_seconds": round(float(end - start), 3),
             "start_frame": int(round(start * fps)),
             "end_frame": int(math.ceil(end * fps)),
-            "scene_progress_start": round((start - scene_start) / (scene_end - scene_start), 4),
-            "scene_progress_end": round((end - scene_start) / (scene_end - scene_start), 4),
+            "scene_progress_start": round(scene_progress_start, 4),
+            "scene_progress_end": round(scene_progress_end, 4),
         })
 
     normalized.sort(key=lambda item: (item["start_seconds"], item["scene"]))
