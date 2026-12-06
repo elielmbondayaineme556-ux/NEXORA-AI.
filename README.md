@@ -284,3 +284,9 @@ Les deux modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ sont pris en charge. *
 Le moteur coordonne maintenant les regards entre personnages selon leur placement et la personne qui parle. Les auditeurs orientent leur regard vers l'intervenant ; celui-ci garde un regard dirigé vers le groupe. Des indications de réaction et de geste (écoute attentive, petit hochement, geste d'ouverture de la main ou attention au groupe) sont calculées de façon déterministe et validées. Le moteur de dessin applique également une légère direction latérale des yeux dans les deux modes artistiques.
 
 **Limite actuelle :** les gestes de réaction sont encore des indications de jeu associées à une animation corporelle procédurale simple ; ils ne constituent pas une animation complète des mains ou une capture de performance.
+
+## V7.3 — NEXORA CHARACTER GESTURE ANIMATION ENGINE
+
+Le rendu multi-personnage applique maintenant des gestes visibles et synchronisés à la progression de la scène : ouverture mesurée de la main pour l’intervenant, léger mouvement de tête pour l’auditeur et petite réaction de posture pour les observateurs. Les amplitudes sont bornées et déterministes. Les deux modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ utilisent ces mêmes plans de geste.
+
+**Limite actuelle :** il s’agit d’animation 2D procédurale de bras et de tête, pas d’une capture de mouvement, d’une animation 3D ni d’une simulation complexe des mains.
