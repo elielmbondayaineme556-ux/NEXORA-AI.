@@ -1464,3 +1464,101 @@ class NexoraCharacterAssetGeneratorV46Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             generate_character_sprite_set(self.profile, scenes=[{}] * 6)
 
+
+
+class NexoraCharacterAssetExporterV47Tests(unittest.TestCase):
+    def setUp(self):
+        from nexora_character_engine import create_character_profile
+        from nexora_character_asset_generator import generate_character_sprite_set
+        self.scenes = [
+            {"title": "Une exploratrice avance joyeusement dans la forêt."},
+            {"title": "L'exploratrice observe au loin, déterminée."},
+        ]
+        self.profile = create_character_profile(self.scenes)
+        self.sprite_set = generate_character_sprite_set(
+            self.profile, self.scenes, visual_style="neon"
+        )
+
+    def test_zip_archive_contains_png_sprites_and_json_manifest(self):
+        import json
+        from io import BytesIO
+        from zipfile import ZipFile
+        from nexora_character_asset_exporter import create_character_sprite_archive
+        archive_bytes = create_character_sprite_archive(self.sprite_set)
+        with ZipFile(BytesIO(archive_bytes)) as archive:
+            names = archive.namelist()
+            self.assertIn("manifest.json", names)
+            png_names = [name for name in names if name.endswith(".png")]
+            self.assertEqual(len(png_names), self.sprite_set["sprite_count"])
+            manifest = json.loads(archive.read("manifest.json"))
+            self.assertEqual(manifest["version"], "4.7")
+            self.assertEqual(manifest["character_id"], self.profile["character_id"])
+            self.assertEqual(manifest["sprite_count"], len(png_names))
+            for name in png_names:
+                with Image.open(BytesIO(archive.read(name))) as image:
+                    self.assertEqual(image.mode, "RGBA")
+                    self.assertIsNotNone(image.getchannel("A").getbbox())
+
+    def test_zip_archive_is_deterministic(self):
+        from nexora_character_asset_exporter import create_character_sprite_archive
+        self.assertEqual(
+            create_character_sprite_archive(self.sprite_set),
+            create_character_sprite_archive(self.sprite_set)
+        )
+
+    def test_export_writes_png_files_and_manifest(self):
+        import json
+        from nexora_character_asset_exporter import export_character_sprite_set
+        with tempfile.TemporaryDirectory() as directory:
+            result = export_character_sprite_set(self.sprite_set, directory)
+            self.assertEqual(result["version"], "4.7")
+            self.assertEqual(result["sprite_count"], self.sprite_set["sprite_count"])
+            self.assertTrue(Path(result["manifest"]).exists())
+            self.assertEqual(len(result["files"]), self.sprite_set["sprite_count"])
+            for filename in result["files"]:
+                with Image.open(filename) as image:
+                    self.assertEqual(image.mode, "RGBA")
+            manifest = json.loads(Path(result["manifest"]).read_text(encoding="utf-8"))
+            self.assertEqual(manifest["sprite_count"], result["sprite_count"])
+
+    def test_export_sanitizes_character_identifier(self):
+        from nexora_character_asset_exporter import create_character_sprite_archive
+        from io import BytesIO
+        from zipfile import ZipFile
+        unsafe = dict(self.sprite_set)
+        unsafe["character_id"] = "../../outside/unsafe"
+        archive = create_character_sprite_archive(unsafe)
+        with ZipFile(BytesIO(archive)) as zipped:
+            self.assertTrue(all("/" not in name and "\\\\" not in name
+                                for name in zipped.namelist()))
+            manifest = __import__("json").loads(zipped.read("manifest.json"))
+            self.assertEqual(manifest["safe_character_id"], "outside_unsafe")
+
+    def test_exporter_rejects_invalid_sprite_sets(self):
+        from nexora_character_asset_exporter import create_character_sprite_archive
+        with self.assertRaises(TypeError):
+            create_character_sprite_archive(None)
+        with self.assertRaises(ValueError):
+            create_character_sprite_archive({"module": "OTHER", "sprites": {}})
+        invalid = dict(self.sprite_set)
+        invalid["sprites"] = {"bad_key": Image.new("RGBA", (64, 64))}
+        with self.assertRaises(ValueError):
+            create_character_sprite_archive(invalid)
+        invalid = dict(self.sprite_set)
+        invalid["sprites"] = {"standing_neutral": Image.new("RGB", (64, 64))}
+        with self.assertRaises(ValueError):
+            create_character_sprite_archive(invalid)
+
+    def test_character_asset_export_api_returns_zip_download(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from app import app
+        client = app.test_client()
+        response = client.post("/api/character-assets/export", json={
+            "idea": "Une exploratrice découvre une cité lumineuse.",
+            "style": "cosmic",
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "application/zip")
+        with ZipFile(BytesIO(response.data)) as archive:
+            self.assertIn("manifest.json", archive.namelist())
