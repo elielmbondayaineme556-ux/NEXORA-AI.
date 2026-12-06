@@ -1139,7 +1139,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "environment_deformation_module": "NEXORA ENVIRONMENT DEFORMATION ENGINE V8.1",
             "scene_environment_module": "NEXORA SCENE ENVIRONMENT GENERATOR V8.2",
             "scene_environment_plans": [
-                create_scene_environment_plan(scene, art_mode)
+                create_scene_environment_plan(
+                    scene, manifest.get("art_direction", {}).get("mode", "cinema_realiste")
+                )
                 for scene in timeline
             ],
             "environment_deformation_plans": [
