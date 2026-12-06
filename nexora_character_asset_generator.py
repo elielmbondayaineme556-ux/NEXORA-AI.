@@ -13,6 +13,7 @@ from nexora_character_engine import (
     get_scene_emotion_plan,
 )
 from nexora_character_style_engine import get_character_style_profile
+from nexora_character_art_engine import apply_character_art_details, create_character_art_plan
 
 
 _ALLOWED_POSES = {"standing", "walking", "pointing", "celebrating"}
@@ -29,6 +30,7 @@ def generate_character_sprite(
     visual_style: str = "cosmic",
     size: tuple[int, int] = (128, 160),
     progress: float = 0.0,
+    art_mode: str = "cinema_realiste",
 ) -> Image.Image:
     """Return one transparent reusable sprite while preserving character identity."""
     if not isinstance(character_profile, dict):
@@ -55,6 +57,7 @@ def generate_character_sprite(
         scale=min(width / 128, height / 160), progress=float(progress),
         expression=expression, pose=pose,
     )
+    apply_character_art_details(image, styled, art_mode)
     return image
 
 
@@ -63,6 +66,7 @@ def generate_character_sprite_set(
     scenes: list[dict] | None = None,
     visual_style: str = "cosmic",
     size: tuple[int, int] = (128, 160),
+    art_mode: str = "cinema_realiste",
 ) -> dict:
     """Create deduplicated pose/expression sprites for a character's scenes."""
     if not isinstance(character_profile, dict):
@@ -82,12 +86,12 @@ def generate_character_sprite_set(
         key = f"{pose}_{expression}"
         if key not in variants:
             variants[key] = generate_character_sprite(
-                character_profile, pose, expression, visual_style, size
+                character_profile, pose, expression, visual_style, size, art_mode=art_mode
             )
 
     if not variants:
         variants["standing_neutral"] = generate_character_sprite(
-            character_profile, visual_style=visual_style, size=size
+            character_profile, visual_style=visual_style, size=size, art_mode=art_mode
         )
 
     return {
@@ -95,6 +99,7 @@ def generate_character_sprite_set(
         "version": "4.6",
         "character_id": character_profile.get("character_id"),
         "visual_style": visual_style,
+        "art_direction": create_character_art_plan(character_profile, art_mode),
         "identity_preserved": True,
         "sprite_count": len(variants),
         "sprites": variants,
