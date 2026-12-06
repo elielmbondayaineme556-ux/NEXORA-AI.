@@ -44,7 +44,7 @@ from nexora_character_continuity_engine import (
 )
 from nexora_character_eye_engine import get_character_eye_plan
 from nexora_character_lipsync_engine import get_character_lipsync_plan, validate_character_lipsync_plan
-from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
+from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity\nfrom nexora_character_emotion_performance_engine import (\n    get_character_emotion_performance_plan, validate_character_emotion_performance_plan,\n)
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
@@ -869,7 +869,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "eye_animation_module": "NEXORA CHARACTER EYE ANIMATION ENGINE V6.5",
             "lip_sync_module": "NEXORA CHARACTER LIP-SYNC ENGINE V6.7",
             "lip_sync_mode": "wav_audio_energy_and_narration_timing_approximation",
-            "audio_analysis_module": "NEXORA AUDIO ACTIVITY ENGINE V6.7",
+            "audio_analysis_module": "NEXORA AUDIO ACTIVITY ENGINE V6.7",\n            "emotion_performance_module": "NEXORA CHARACTER EMOTION PERFORMANCE ENGINE V6.8",\n            "emotion_performance_plans": [\n                get_character_emotion_performance_plan(\n                    get_scene_expression(scene), 0.5, infer_scene_pacing(scene)\n                ) for scene in timeline\n            ],
             "lip_sync_speech_segments": [
                 {"start_seconds": round(float(item["start_seconds"]), 2),
                  "end_seconds": round(float(item["end_seconds"]), 2),
