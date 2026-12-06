@@ -1,5 +1,13 @@
 # NEXORA AI
 
+## Version actuelle : V9.7 — NEXORA Audio Master Engine
+
+### NEXORA AUDIO MASTER ENGINE — V9.7
+
+Le module `nexora_audio_master_engine.py` coordonne les pistes d'ambiance, les effets sonores procéduraux et les segments de narration. Il réduit automatiquement l'ambiance et légèrement les effets pendant les intervalles de narration, conserve le gain vocal et applique un limiteur de crête au mixage final. Le plan est validé et enregistré dans les métadonnées du rendu MP4.
+
+**Limite actuelle :** le mixage est déterministe et utilise des niveaux bornés ; il ne mesure pas la loudness intégrée et ne garantit pas une norme de diffusion. Les sons restent procéduraux et abstraits : ce module ne crée pas encore de musique complète ni de bruitages réalistes enregistrés.
+
 ## Version actuelle : V9.6 — NEXORA Sound Effects Engine
 
 ### NEXORA SOUND EFFECTS ENGINE — V9.6
