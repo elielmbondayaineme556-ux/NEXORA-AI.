@@ -2212,3 +2212,67 @@ class NexoraCharacterEyeAnimationEngineV65Tests(unittest.TestCase):
         draw_character(draw, profile, 80, 110, progress=0.36,
                        expression="curious", art_mode="manga_animation", pacing="normal")
         self.assertIsNotNone(image.getbbox())
+
+
+class NexoraCharacterLipSyncEngineV66Tests(unittest.TestCase):
+    def test_lipsync_plan_is_deterministic_and_validated(self):
+        from nexora_character_lipsync_engine import (
+            get_character_lipsync_plan, validate_character_lipsync_plan,
+        )
+        first = get_character_lipsync_plan(0.35, True, "normal", "neutral")
+        self.assertEqual(first, get_character_lipsync_plan(0.35, True, "normal", "neutral"))
+        self.assertEqual(first["version"], "6.6")
+        self.assertTrue(validate_character_lipsync_plan(first))
+        self.assertFalse(first["phoneme_level"])
+
+    def test_silence_keeps_mouth_closed(self):
+        from nexora_character_lipsync_engine import get_character_lipsync_plan
+        plan = get_character_lipsync_plan(0.7, False)
+        self.assertEqual(plan["mouth_shape"], "closed")
+        self.assertEqual(plan["mouth_opening"], 0.0)
+
+    def test_active_speech_produces_bounded_mouth_motion(self):
+        from nexora_character_lipsync_engine import get_character_lipsync_plan
+        plans = [get_character_lipsync_plan(value, True, "fast")
+                 for value in (0.1, 0.25, 0.4, 0.6, 0.8)]
+        self.assertTrue(any(item["mouth_opening"] > 0 for item in plans))
+        self.assertTrue(all(0.0 <= item["mouth_opening"] <= 0.84 for item in plans))
+        self.assertTrue(all(item["mouth_shape"] in {"closed", "open", "wide", "rounded"}
+                            for item in plans))
+
+    def test_lipsync_clamps_progress_and_rejects_invalid_values(self):
+        from nexora_character_lipsync_engine import get_character_lipsync_plan
+        self.assertEqual(get_character_lipsync_plan(-2, True)["progress"], 0.0)
+        self.assertEqual(get_character_lipsync_plan(3, True)["progress"], 1.0)
+        with self.assertRaises(TypeError):
+            get_character_lipsync_plan("0.5", True)
+        with self.assertRaises(ValueError):
+            get_character_lipsync_plan(0.5, True, "extreme")
+        with self.assertRaises(TypeError):
+            get_character_lipsync_plan(0.5, "yes")
+
+    def test_character_sprite_accepts_lipsync_for_humanoid_and_robot(self):
+        from nexora_character_engine import create_character_profile
+        from nexora_character_asset_generator import generate_character_sprite
+        humanoid = create_character_profile([{"title": "Une exploratrice"}])
+        robot = create_character_profile([{"title": "Un robot"}])
+        for profile in (humanoid, robot):
+            sprite = generate_character_sprite(
+                profile, mouth_opening=0.55, mouth_shape="rounded",
+                art_mode="manga_animation",
+            )
+            self.assertEqual(sprite.mode, "RGBA")
+            self.assertEqual(sprite.size, (128, 160))
+
+    def test_frame_renderer_integrates_lipsync_in_both_art_modes(self):
+        from nexora_character_engine import create_character_profile
+        from nexora_video_renderer import _make_frame
+        profile = create_character_profile([{"title": "Une exploratrice parle"}])
+        for mode in ("cinema_realiste", "manga_animation"):
+            frame = _make_frame(
+                {"title": "Narration", "visual_prompt": "Le personnage raconte son voyage."},
+                1, 1, 3, 12, character_profile=profile,
+                art_mode=mode, speech_progress=0.4, speech_active=True,
+            )
+            self.assertEqual(frame.size, (640, 360))
+            self.assertEqual(frame.mode, "RGB")
