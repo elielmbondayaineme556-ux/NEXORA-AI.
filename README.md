@@ -1,5 +1,15 @@
 # NEXORA AI
 
+## Version actuelle : V9.6 — NEXORA Sound Effects Engine
+
+### NEXORA SOUND EFFECTS ENGINE — V9.6
+
+Le module `nexora_sound_effects_engine.py` crée des effets audio WAV originaux et procéduraux : petites sonorités de découverte, mouvements stylisés, pulsations abstraites et balayages de transition. Les effets sont placés sur la chronologie puis mixés avec l'ambiance et, si disponible, la narration. Les niveaux et durées sont bornés ; les deux modes artistiques sont pris en charge.
+
+**Limite actuelle :** ces sons sont synthétiques et abstraits, pas des enregistrements réalistes de bruitages ni une bibliothèque de Foley. Les événements sont déterminés par le texte des scènes ou par des repères `sound_cues` explicites.
+
+## Version précédente : V9.5 — NEXORA Sound Design Engine
+
 ## Version actuelle : V9.5 — NEXORA Sound Design Engine
 
 ### NEXORA SOUND DESIGN ENGINE — V9.5
