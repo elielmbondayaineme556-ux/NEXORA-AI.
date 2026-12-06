@@ -81,3 +81,44 @@ def apply_camera_transform(image: Image.Image, transform: dict) -> Image.Image:
     top = round((height - resized.height) / 2 + offset_y)
     canvas.paste(resized, (left, top))
     return canvas
+
+
+
+def get_cinematic_camera_transform(scene: dict, progress: float,
+                                   base_motion: str | None = None,
+                                   art_mode: str = "cinema_realiste") -> dict:
+    """Combine director camera cues with bounded cinematic framing for each scene."""
+    from nexora_cinematic_action_engine import create_cinematic_action_plan
+
+    if not isinstance(scene, dict):
+        raise TypeError("La scène caméra doit être un objet.")
+    if art_mode not in {"cinema_realiste", "manga_animation"}:
+        raise ValueError("Mode artistique inconnu.")
+    action = create_cinematic_action_plan(scene, progress, art_mode)
+    motion = normalize_camera_motion(base_motion)
+    transform = get_camera_transform(motion, progress)
+    phase = action["phase"]
+    if action["enabled"]:
+        # A gentle build, a stronger climax push, then a controlled release.
+        boost = 0.025 if phase == "build" else 0.075 if phase == "climax" else 0.015
+        transform["scale"] = round(min(1.22, transform["scale"] + boost * action["energy"]), 5)
+        if phase == "climax":
+            transform["offset_x"] = round(max(-45.0, min(45.0,
+                transform["offset_x"] + math.sin(progress * math.pi * 4) * 9.0)), 3)
+            transform["offset_y"] = round(math.cos(progress * math.pi * 4) * 4.0, 3)
+        language = "dynamic_push_and_reframe"
+    else:
+        # A restrained push-in gives dialogue and discovery scenes a filmic cadence.
+        eased = progress * progress * (3 - 2 * progress)
+        if motion == "static":
+            transform["scale"] = round(1.0 + 0.025 * eased, 5)
+        language = "subtle_dramatic_push" if motion == "static" else "director_motion"
+    transform.update({
+        "module": "NEXORA CINEMATIC CAMERA ENGINE",
+        "version": "5.8",
+        "camera_language": language,
+        "action_enabled": action["enabled"],
+        "action_phase": phase,
+        "art_mode": art_mode,
+    })
+    return transform
