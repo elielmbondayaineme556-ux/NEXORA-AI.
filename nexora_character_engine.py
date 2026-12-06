@@ -107,7 +107,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    scale: float = 1.0, progress: float = 0.0,
                    expression: str = "neutral", pose: str = "standing",
                    interaction: dict | None = None,
-                   gesture: str | None = None) -> None:
+                   gesture: str | None = None,
+                   art_mode: str = "cinema_realiste") -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -217,6 +218,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                            fill=suit + (255,))
             draw.rectangle((x - 11*scale, y - 70*scale, x + 11*scale, y - 58*scale),
                            fill=suit + (255,))
+    from nexora_character_expression_renderer import draw_expression_details
+    draw_expression_details(draw, x, y, scale, expression, art_mode, profile["archetype"])
     draw.rounded_rectangle((x - 17*scale, y - 28*scale, x + 17*scale, y + 15*scale),
                            radius=max(2, int(7*scale)), fill=suit + (255,))
     if profile.get("accessory") == "backpack":
