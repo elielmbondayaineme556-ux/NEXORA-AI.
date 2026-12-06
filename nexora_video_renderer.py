@@ -29,6 +29,10 @@ from nexora_audio_master_engine import (
 from nexora_music_generation_engine import (
     create_music_plan, validate_music_plan, create_music_track,
 )
+from nexora_cinematic_music_director import (
+    create_cinematic_music_direction_plan,
+    validate_cinematic_music_direction_plan,
+)
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
@@ -919,6 +923,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         sound_design_plan, sound_effects_plan, segments
     )
     validate_audio_master_plan(audio_master_plan)
+    music_direction_plan = create_cinematic_music_direction_plan(
+        timeline, music_plan, segments
+    )
+    validate_cinematic_music_direction_plan(music_direction_plan)
     completed = []
     if segments is not None:
         if not isinstance(segments, list) or len(segments) > MAX_SCENES:
@@ -972,12 +980,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     ]
     for voice_path in voice_paths:
         command.extend(["-i", str(voice_path)])
-    music_volume_expression = "0.240"
-    for interval in reversed(audio_master_plan["narration_intervals"]):
-        music_volume_expression = (
-            f"if(between(t,{interval['start_seconds']:.3f},"
-            f"{interval['end_seconds']:.3f}),0.080,{music_volume_expression})"
-        )
+    music_volume_expression = music_direction_plan["music_volume_expression"]
     filters = [
         f"[1:a]volume='{audio_master_plan['ambient_volume_expression']}'[bg]",
         f"[2:a]volume='{audio_master_plan['effects_volume_expression']}'[sfx]",
@@ -1382,6 +1385,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "music_module": "NEXORA MUSIC GENERATION ENGINE V9.8",
         "music_plan": music_plan,
         "music_audio": music_info,
+        "music_director_module": "NEXORA CINEMATIC MUSIC DIRECTOR V9.9",
+        "music_direction": music_direction_plan,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "speech": speech_info,
