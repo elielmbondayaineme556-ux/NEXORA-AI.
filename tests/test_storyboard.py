@@ -2221,7 +2221,7 @@ class NexoraCharacterLipSyncEngineV66Tests(unittest.TestCase):
         )
         first = get_character_lipsync_plan(0.35, True, "normal", "neutral")
         self.assertEqual(first, get_character_lipsync_plan(0.35, True, "normal", "neutral"))
-        self.assertEqual(first["version"], "6.6")
+        self.assertEqual(first["version"], "6.7")
         self.assertTrue(validate_character_lipsync_plan(first))
         self.assertFalse(first["phoneme_level"])
 
