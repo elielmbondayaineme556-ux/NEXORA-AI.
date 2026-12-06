@@ -5,6 +5,7 @@ character profile and renderer. This is procedural 2D artwork, not a trained mod
 """
 from __future__ import annotations
 
+import math
 from PIL import Image, ImageDraw
 
 from nexora_character_engine import (
@@ -27,6 +28,7 @@ def generate_character_sprite(
     expression: str = "neutral",
     visual_style: str = "cosmic",
     size: tuple[int, int] = (128, 160),
+    progress: float = 0.0,
 ) -> Image.Image:
     """Return one transparent reusable sprite while preserving character identity."""
     if not isinstance(character_profile, dict):
@@ -40,12 +42,17 @@ def generate_character_sprite(
                    or not 64 <= v <= 512 for v in size)):
         raise ValueError("La taille doit contenir deux entiers entre 64 et 512.")
 
+    if (not isinstance(progress, (int, float)) or isinstance(progress, bool)
+            or not math.isfinite(progress) or not 0.0 <= progress <= 1.0):
+        raise ValueError("La progression doit être comprise entre 0 et 1.")
+
     styled = get_character_style_profile(character_profile, visual_style)
     width, height = size
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image, "RGBA")
     draw_character(
-        draw, styled, width // 2, height - 12, scale=min(width / 128, height / 160),
+        draw, styled, width // 2, round(height * 0.68),
+        scale=min(width / 128, height / 160), progress=float(progress),
         expression=expression, pose=pose,
     )
     return image
