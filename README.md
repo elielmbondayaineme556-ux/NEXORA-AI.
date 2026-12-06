@@ -1,12 +1,18 @@
 # NEXORA AI
 
-## Version actuelle : V7.8 — Environment Reaction Engine
+## Version actuelle : V7.9 — Environment Animation Engine
 
 Le moteur V7.8 transforme les changements environnementaux décrits explicitement dans une scène en indications de réaction bornées : pluie, vent, brouillard, éclair ou changement de lumière. Les plans sont enregistrés dans les métadonnées vidéo. Ils ne déclenchent pas encore une perception visuelle autonome, ne génèrent pas de nouveaux éléments météo et ne remplacent pas les moteurs visuels d'atmosphère et d'éclairage.
 
 ### NEXORA ENVIRONMENT REACTION ENGINE (V7.8)
 
 Le module `nexora_environment_reaction_engine.py` lit les changements déclarés dans `environment_changes` ou quelques indices textuels du storyboard. Il produit des réactions descriptives déterministes et une intensité comprise entre 0 et 1. Les événements non reconnus sont ignorés. Le rendu conserve les effets visuels déjà fournis par les moteurs d'atmosphère et d'éclairage.
+
+### NEXORA ENVIRONMENT ANIMATION ENGINE (V7.9)
+
+Le module `nexora_environment_animation_engine.py` transforme les indications explicites de pluie, vent, brouillard, éclair ou changement de lumière en overlays 2D animés image par image. Les effets sont déterministes, bornés et légers : petites traînées de pluie, courbes de vent, nappes de brouillard et variations lumineuses. Le rendu prend en charge CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ, avec des accents graphiques plus marqués en mode manga. Les plans sont également exposés dans les métadonnées vidéo.
+
+**Limite actuelle :** ces effets sont des superpositions graphiques procédurales ; ils ne constituent pas une simulation physique de la météo, une génération de décor par modèle neuronal ou une perception visuelle autonome.
 
 ## Version actuelle : V7.7 — Environment Attention Timing Engine
 
