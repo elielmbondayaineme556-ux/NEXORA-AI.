@@ -61,6 +61,9 @@ from nexora_character_spatial_interaction_engine import (
 from nexora_environment_interaction_engine import (
     create_environment_interaction_plan, validate_environment_interaction_plan,
 )
+from nexora_environment_attention_timing_engine import (
+    get_environment_attention_timing_plan, validate_environment_attention_timing_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -964,6 +967,19 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                         scene, create_scene_performance_plan(scene, 0.5)
                     ), 0.5
                 ) for scene in timeline
+            ],
+            "environment_attention_timing_module": "NEXORA ENVIRONMENT ATTENTION TIMING ENGINE V7.7",
+            "environment_attention_timing_plans": [
+                get_environment_attention_timing_plan(
+                    environment_plan["attention_target"], 0.5,
+                    max((actor["attention_intensity"] for actor in environment_plan["actors"]), default=0.0)
+                ) for environment_plan in [
+                    create_environment_interaction_plan(
+                        scene, create_multi_character_layout(
+                            scene, create_scene_performance_plan(scene, 0.5)
+                        ), 0.5
+                    ) for scene in timeline
+                ]
             ],
             "character_spatial_interaction_plans": [
                 create_character_spatial_interaction_plan(
