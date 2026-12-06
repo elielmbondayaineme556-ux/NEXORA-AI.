@@ -57,7 +57,7 @@ HTML = """
 <body>
   <header>
     <h1>NEXORA AI</h1>
-    <p class="muted">Prototype V5.3 — Character Path Engine : export des sprites de personnages en PNG et ZIP.</p>
+    <p class="muted">Atelier historique. Pour la nouvelle interface mobile, ouvre <a href="/mobile">NEXORA AI V9.0</a>.</p>
   </header>
   <form id="idea-form">
     <label for="idea">Décris la vidéo que tu imagines :</label>
