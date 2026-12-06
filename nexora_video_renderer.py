@@ -695,10 +695,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     if narration_text is not None and segments is None:
         segments = [{"scene": 1, "start_seconds": 0, "end_seconds": total_duration,
                      "duration_seconds": total_duration, "text": narration_text}]
+    completed = []
     if segments is not None:
         if not isinstance(segments, list) or len(segments) > MAX_SCENES:
             raise ValueError("La narration doit contenir au maximum cinq segments.")
-        completed = []
         for index, segment in enumerate(segments, start=1):
             if not isinstance(segment, dict):
                 raise TypeError("Chaque segment de narration doit être un objet.")
@@ -789,17 +789,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     if float(item["start_seconds"]) <= absolute_time < float(item["end_seconds"])
                 ), None)
                 audio_energy = 0.0
-                audio_energy = 0.0
                 if active_segment is not None:
                     speech_progress = (
                         absolute_time - float(active_segment["start_seconds"])
                     ) / max(float(active_segment["end_seconds"]) - float(active_segment["start_seconds"]), 0.001)
-                    for voice_start, voice_duration, activity_track in voice_activity:
-                        if voice_start <= absolute_time < voice_start + voice_duration:
-                            audio_energy = get_audio_activity(
-                                activity_track, absolute_time - voice_start, FPS
-                            )
-                            break
                     for voice_start, voice_duration, activity_track in voice_activity:
                         if voice_start <= absolute_time < voice_start + voice_duration:
                             audio_energy = get_audio_activity(
