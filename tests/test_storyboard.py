@@ -2041,3 +2041,49 @@ class NexoraCharacterPerformanceEngineV61Tests(unittest.TestCase):
             get_character_performance_plan({}, 0.5, "extreme")
         with self.assertRaises(TypeError):
             get_character_performance_plan("not a scene", 0.5)
+
+
+class NexoraCharacterContinuityEngineV62Tests(unittest.TestCase):
+    def setUp(self):
+        self.scenes = [
+            {"title": "Une exploratrice observe calmement la planète."},
+            {"title": "Elle contemple paisiblement la planète."},
+            {"title": "Elle découvre une lumière incroyable."},
+            {"title": "Elle célèbre joyeusement sa découverte."},
+        ]
+
+    def test_continuity_plan_keeps_one_character_identity(self):
+        from nexora_character_continuity_engine import (
+            create_character_continuity_plan, validate_character_continuity_plan,
+        )
+        plan = create_character_continuity_plan(self.scenes)
+        self.assertTrue(plan["identity_consistent"])
+        self.assertEqual(len({item["character_id"] for item in plan["sequence"]}), 1)
+        self.assertTrue(validate_character_continuity_plan(plan))
+
+    def test_continuity_plan_classifies_expression_and_pose_changes(self):
+        from nexora_character_continuity_engine import create_character_continuity_plan
+        sequence = create_character_continuity_plan(self.scenes)["sequence"]
+        self.assertEqual(sequence[0]["transition"], "opening")
+        self.assertEqual(sequence[1]["transition"], "held")
+        self.assertIn(sequence[2]["transition"], {"soft_expression_change", "clear_expression_change"})
+        self.assertEqual(sequence[3]["transition"], "clear_expression_change")
+
+    def test_continuity_plan_is_deterministic_and_scores_are_bounded(self):
+        from nexora_character_continuity_engine import create_character_continuity_plan
+        first = create_character_continuity_plan(self.scenes)
+        self.assertEqual(first, create_character_continuity_plan(self.scenes))
+        self.assertTrue(all(0.0 <= item["continuity_score"] <= 1.0 for item in first["sequence"]))
+
+    def test_continuity_plan_rejects_invalid_sequences_and_identity_changes(self):
+        from nexora_character_continuity_engine import (
+            create_character_continuity_plan, validate_character_continuity_plan,
+        )
+        with self.assertRaises(ValueError):
+            create_character_continuity_plan([])
+        with self.assertRaises(TypeError):
+            create_character_continuity_plan([{}, None])
+        invalid = create_character_continuity_plan(self.scenes)
+        invalid["sequence"][1]["character_id"] = "different"
+        with self.assertRaises(ValueError):
+            validate_character_continuity_plan(invalid)
