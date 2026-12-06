@@ -20,7 +20,7 @@ MOODS = {
 KEYWORDS = {
     "wonder": ("merveille", "découvr", "decouvr", "magique", "étoile", "etoile", "myst"),
     "tension": ("mystère", "mystere", "secret", "suspense", "inqui", "attend"),
-    "joy": ("joie", "heureux", "fête", "fete", "célébr", "celebr", "sourire"),
+    "joy": ("joie", "joyeux", "joyeuse", "heureux", "heureuse", "fête", "fete", "célébr", "celebr", "sourire"),
     "action": ("combat", "course", "poursuite", "action", "affront", "mouvement"),
     "calm": ("calme", "paisible", "repos", "silence", "doucement"),
 }
