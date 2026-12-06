@@ -112,7 +112,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    pacing: str = "normal",
                    mouth_opening: float = 0.0,
                    mouth_shape: str = "closed",
-                   body_language_plan: dict | None = None) -> None:
+                   body_language_plan: dict | None = None,
+                   gaze_direction: str = "forward") -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -120,6 +121,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         raise ValueError("Profil de personnage NEXORA invalide.")
     if scale <= 0:
         raise ValueError("L'échelle doit être positive.")
+    if gaze_direction not in {"left", "right", "forward"}:
+        raise ValueError("Direction de regard invalide.")
     if (not isinstance(mouth_opening, (int, float)) or isinstance(mouth_opening, bool)
             or not 0.0 <= mouth_opening <= 0.84):
         raise ValueError("L'ouverture de bouche doit être comprise entre 0 et 0.84.")
@@ -164,6 +167,10 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     eye_plan = get_character_eye_plan(progress, pacing, expression)
     eye_opening = eye_plan["eye_opening"]
     gaze_x = eye_plan["gaze_x"] * scale
+    if gaze_direction == "left":
+        gaze_x -= 1.5 * scale
+    elif gaze_direction == "right":
+        gaze_x += 1.5 * scale
     gaze_y = eye_plan["gaze_y"] * scale
     suit, accent = tuple(profile["suit_color"]), tuple(profile["accent_color"])
     phase = (progress % 1.0) * math.tau * 2
