@@ -1,6 +1,14 @@
 # NEXORA AI
 
-## Version actuelle : V9.8 — NEXORA Music Generation Engine
+## Version actuelle : V9.9 — NEXORA Cinematic Music Director
+
+### NEXORA CINEMATIC MUSIC DIRECTOR — V9.9
+
+Le module `nexora_cinematic_music_director.py` dirige la piste musicale V9.8 sur la chronologie : il repère les ouvertures, révélations, moments de tension, scènes d'action, passages calmes et conclusions à partir du storyboard. Il prépare une montée, un pic et un relâchement par scène, conserve la continuité du motif musical et réduit le niveau de la musique pendant la narration. Le plan est validé, appliqué au mixage MP4 et exposé dans les métadonnées. Les gains restent bornés et les deux modes artistiques sont pris en charge.
+
+**Limite actuelle :** le directeur applique des règles déterministes à une musique synthétique procédurale. Il ne compose pas encore comme un compositeur humain, ne produit pas d'orchestre réaliste et ne repose pas sur un modèle musical neuronal entraîné.
+
+## Version précédente : V9.8 — NEXORA Music Generation Engine
 
 ### NEXORA MUSIC GENERATION ENGINE — V9.8
 
