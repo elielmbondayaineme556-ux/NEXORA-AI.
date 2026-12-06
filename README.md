@@ -415,3 +415,10 @@ Le module `nexora_depth_parallax_engine.py` calcule trois couches ordonnées —
 Le module `nexora_cinematic_composition_engine.py` affine la composition 2D en distinguant les plans orientés environnement, portrait et narration équilibrée. Il adapte les ancres de sujet au nombre de personnages, conserve les zones de texte protégées et applique le placement au rendu des personnages seuls. Les plans sont validés et exposés dans les métadonnées MP4.
 
 **Limite actuelle :** les décisions reposent sur des règles et les indications textuelles du storyboard. Le moteur ne possède pas encore de perception visuelle entraînée et ne recompose pas librement une image comme un directeur artistique humain.
+
+
+## V8.8 — NEXORA SCENE VISUAL CONTINUITY ENGINE
+
+Le module `nexora_scene_visual_continuity_engine.py` construit une signature visuelle par lieu à partir des plans de monde V8.3 : thème, palette, ligne d'horizon, nombre de repères et mode artistique. Il distingue l'ouverture, la coupe dans un même lieu et le changement de lieu. Les plans sont enregistrés dans les métadonnées du rendu MP4 et testés pour les deux directions artistiques.
+
+**Limite actuelle :** cette continuité est pilotée par les identifiants de lieux et les métadonnées du storyboard. Elle ne suit pas automatiquement des objets dans les pixels et ne remplace pas encore un système d'IA de suivi visuel.
