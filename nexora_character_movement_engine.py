@@ -88,4 +88,3 @@ def get_character_movement_plan(scene: dict, progress: float) -> dict:
         "capability": "deterministic_bounded_2d_character_translation",
         "limitation": "rule_based_2d_movement_not_navigation_or_a_trained_model",
     }
-}
