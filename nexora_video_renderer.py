@@ -1151,6 +1151,14 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     finally:
         waveform_path.unlink(missing_ok=True)
 
+    from nexora_audio_intelligence_engine import (
+        create_audio_intelligence_plan, validate_audio_intelligence_plan,
+    )
+    audio_intelligence_plan = create_audio_intelligence_plan(
+        audio_waveform_report, audio_quality_plan
+    )
+    validate_audio_intelligence_plan(audio_intelligence_plan)
+
     return {
         "render_status": "completed",
         "renderer": "NEXORA VIDEO CORE",
@@ -1437,6 +1445,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "audio_quality": audio_quality_plan,
         "audio_waveform_module": "NEXORA AUDIO WAVEFORM ANALYZER V10.2",
         "audio_waveform_analysis": audio_waveform_report,
+        "audio_intelligence_module": "NEXORA AUDIO INTELLIGENCE ENGINE V10.3",
+        "audio_intelligence": audio_intelligence_plan,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "speech": speech_info,
