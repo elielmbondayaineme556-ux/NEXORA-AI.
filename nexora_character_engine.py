@@ -108,7 +108,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    expression: str = "neutral", pose: str = "standing",
                    interaction: dict | None = None,
                    gesture: str | None = None,
-                   art_mode: str = "cinema_realiste") -> None:
+                   art_mode: str = "cinema_realiste",
+                   pacing: str = "normal") -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -142,6 +143,11 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         "hold_prop", "present_prop", "inspect_prop", "reach_to_prop"
     }:
         raise ValueError("Le geste ne correspond pas à l'interaction avec l'objet.")
+    from nexora_character_eye_engine import get_character_eye_plan
+    eye_plan = get_character_eye_plan(progress, pacing, expression)
+    eye_opening = eye_plan["eye_opening"]
+    gaze_x = eye_plan["gaze_x"] * scale
+    gaze_y = eye_plan["gaze_y"] * scale
     suit, accent = tuple(profile["suit_color"]), tuple(profile["accent_color"])
     phase = (progress % 1.0) * math.tau * 2
     bob_amount = 3.0 if pose == "walking" else 1.5
@@ -153,11 +159,17 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     if profile["archetype"] == "robot":
         draw.rounded_rectangle((x - 20*scale, y - 55*scale, x + 20*scale, y - 17*scale),
                                radius=max(2, int(7*scale)), fill=accent + (255,))
-        eye_y = y - 39*scale
-        draw.ellipse((x - 11*scale, eye_y - 3*scale, x - 5*scale, eye_y + 3*scale),
-                     fill=(20, 28, 45, 255))
-        draw.ellipse((x + 5*scale, eye_y - 3*scale, x + 11*scale, eye_y + 3*scale),
-                     fill=(20, 28, 45, 255))
+        eye_y = y - 39*scale + gaze_y
+        eye_color = (20, 28, 45, 255)
+        for eye_x in (x - 8*scale, x + 8*scale):
+            if eye_opening <= 0.35:
+                draw.line((eye_x - 3*scale, eye_y, eye_x + 3*scale, eye_y),
+                          fill=eye_color, width=max(1, int(2*scale)))
+            else:
+                half_height = 3*scale*eye_opening
+                draw.ellipse((eye_x - 3*scale + gaze_x, eye_y - half_height,
+                              eye_x + 3*scale + gaze_x, eye_y + half_height),
+                             fill=eye_color)
         mouth_y = y - 27*scale
         draw.line((x - 6*scale, mouth_y, x + 6*scale, mouth_y),
                   fill=(20, 28, 45, 255), width=max(1, int(2*scale)))
@@ -169,13 +181,20 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
     else:
         draw.ellipse(head, fill=accent + (255,),
                      outline=(235, 240, 255, 255), width=max(1, int(2*scale)))
-        eye_y = y - 45*scale
+        eye_y = y - 45*scale + gaze_y
         eye_radius = 2.3 if expression in {"surprised", "curious"} else 1.8
         eye_offset = 1.0*scale if expression == "curious" else 0.0
         for eye_x in (x - 6*scale, x + 6*scale):
-            draw.ellipse((eye_x - eye_radius*scale, eye_y - eye_radius*scale - eye_offset,
-                          eye_x + eye_radius*scale, eye_y + eye_radius*scale - eye_offset),
-                         fill=(25, 32, 48, 255))
+            center_x = eye_x + gaze_x
+            if eye_opening <= 0.35:
+                draw.line((center_x - eye_radius*scale, eye_y - eye_offset,
+                           center_x + eye_radius*scale, eye_y - eye_offset),
+                          fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
+            else:
+                half_height = eye_radius*scale*eye_opening
+                draw.ellipse((center_x - eye_radius*scale, eye_y - half_height - eye_offset,
+                              center_x + eye_radius*scale, eye_y + half_height - eye_offset),
+                             fill=(25, 32, 48, 255))
         mouth_y = y - 37*scale
         if expression == "curious":
             draw.line((x - 10*scale, eye_y - 7*scale, x - 3*scale, eye_y - 8*scale),
