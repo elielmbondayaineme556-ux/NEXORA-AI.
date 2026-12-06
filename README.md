@@ -4,7 +4,7 @@ NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique 
 
 ## Version actuelle : V4.4 — Asset Style Engine
 
-Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et peut maintenant encoder une courte vidéo MP4 avec son propre moteur graphique procédural.
+Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte désormais les palettes des accessoires au contexte de chaque scène.
 
 ### Modules
 - **NEXORA ASSET STYLE ENGINE (V4.4)** : choisit automatiquement un indice de variante de palette selon le style graphique sélectionné (cosmique, néon, coucher de soleil, minimaliste) et les indices explicites du décor (espace, ville, nature, océan, désert, village). Le rendu applique cette variante aux sprites d'accessoires sans changer leurs identifiants stables. La sélection est déterministe et fondée sur des règles, pas sur un modèle entraîné.\n- **NEXORA IMAGE VARIATION ENGINE (V4.3)** : calcule jusqu'à six variantes de palette reproductibles pour chaque référence d'asset. L'identifiant d'identité reste stable, tandis que la clé de variation et les couleurs changent ; le générateur d'images peut produire ces variantes en conservant la même silhouette de base. Il s'agit de variations graphiques procédurales, pas d'un modèle d'image entraîné.
