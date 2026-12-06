@@ -1,6 +1,14 @@
 # NEXORA AI
 
-## Version actuelle : V10.2 — NEXORA Audio Waveform Analyzer
+## Version actuelle : V10.3 — NEXORA Audio Intelligence Engine
+
+### NEXORA AUDIO INTELLIGENCE ENGINE — V10.3
+
+Le module `nexora_audio_intelligence_engine.py` interprète le rapport de forme d'onde V10.2 : écrêtage, niveau RMS très faible ou élevé, silence numérique, marge de crête et offset continu. Il produit des diagnostics et des recommandations bornées, avec un niveau maître indicatif compris entre 0,85 et 1,10. Les recommandations sont intégrées aux métadonnées du rendu MP4 ; aucun changement automatique n'est appliqué au fichier exporté.
+
+**Limites :** les recommandations nécessitant un changement demandent un nouvel export. Les échantillons déjà écrêtés ne peuvent pas être restaurés. V10.3 ne mesure ni le loudness LUFS ni le true peak et ne remplace pas une écoute de contrôle.
+
+## Version précédente : V10.2 — NEXORA Audio Waveform Analyzer
 
 ### NEXORA AUDIO WAVEFORM ANALYZER — V10.2
 
