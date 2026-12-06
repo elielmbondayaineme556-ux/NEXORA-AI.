@@ -32,6 +32,7 @@ from nexora_scene_composition_engine import get_scene_composition_plan
 from PIL import Image, ImageDraw, ImageFont
 from nexora_image_asset_generator import generate_scene_asset_images
 from nexora_asset_style_engine import get_scene_asset_style_plan
+from nexora_character_style_engine import get_character_style_profile, get_character_style_plan
 
 
 WIDTH = 640
@@ -433,7 +434,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A recurring illustrated character remains visually consistent across scenes.
     if character_profile is not None:
         subject_x, subject_y = composition_plan["subject_anchor"]
-        draw_character(draw, character_profile, subject_x, subject_y, scale=1.0, progress=progress,
+        styled_character_profile = get_character_style_profile(character_profile, style)
+        draw_character(draw, styled_character_profile, subject_x, subject_y, scale=1.0, progress=progress,
                       expression=emotion_plan["emotion"],
                       pose=emotion_plan["pose"], interaction=interaction,
                       gesture=emotion_plan["gesture"])
@@ -693,6 +695,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "consistency": character_profile["consistency"],
             "color_name": character_profile["color_name"],
             "accessory": character_profile["accessory"],
+            "character_style_module": "NEXORA CHARACTER STYLE ENGINE V4.5",
+            "character_style_plan": get_character_style_plan(character_profile, style),
             "expressions": sorted({get_scene_emotion_plan(scene)["emotion"] for scene in timeline}),
             "emotion_plans": [
                 {"scene": index + 1, "emotion": plan["emotion"],
