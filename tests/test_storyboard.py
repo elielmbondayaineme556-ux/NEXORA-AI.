@@ -2313,3 +2313,37 @@ class NexoraAudioActivityEngineV67Tests(unittest.TestCase):
         self.assertGreater(loud["mouth_opening"], quiet["mouth_opening"])
         with self.assertRaises(ValueError):
             get_character_lipsync_plan(0.4, True, audio_energy=1.5)
+
+
+class NexoraCharacterEmotionPerformanceV68Tests(unittest.TestCase):
+    def test_emotion_performance_arc_has_four_phases(self):
+        from nexora_character_emotion_performance_engine import get_character_emotion_performance_plan
+        phases = [get_character_emotion_performance_plan("happy", p)["phase"]
+                  for p in (0.05, 0.35, 0.65, 0.9)]
+        self.assertEqual(phases, ["anticipation", "build", "hold", "release"])
+
+    def test_emotion_intensity_is_bounded_and_expression_aware(self):
+        from nexora_character_emotion_performance_engine import (
+            get_character_emotion_performance_plan, validate_character_emotion_performance_plan
+        )
+        calm = get_character_emotion_performance_plan("calm", 0.65)
+        excited = get_character_emotion_performance_plan("happy", 0.65)
+        self.assertLess(calm["intensity"], excited["intensity"])
+        self.assertTrue(validate_character_emotion_performance_plan(excited))
+        self.assertTrue(0.0 <= excited["intensity"] <= 1.0)
+
+    def test_audio_energy_increases_vocal_emphasis_without_unbounded_values(self):
+        from nexora_character_emotion_performance_engine import get_character_emotion_performance_plan
+        quiet = get_character_emotion_performance_plan("determined", 0.6, audio_energy=0.0)
+        voiced = get_character_emotion_performance_plan("determined", 0.6, audio_energy=1.0)
+        self.assertGreater(voiced["mouth_emphasis"], quiet["mouth_emphasis"])
+        self.assertLessEqual(voiced["mouth_emphasis"], 1.15)
+
+    def test_emotion_performance_rejects_invalid_inputs(self):
+        from nexora_character_emotion_performance_engine import get_character_emotion_performance_plan
+        with self.assertRaises(ValueError):
+            get_character_emotion_performance_plan("angry")
+        with self.assertRaises(ValueError):
+            get_character_emotion_performance_plan("happy", 0.5, audio_energy=1.5)
+        with self.assertRaises(TypeError):
+            get_character_emotion_performance_plan("happy", "half")
