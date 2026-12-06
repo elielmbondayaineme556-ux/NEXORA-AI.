@@ -31,6 +31,7 @@ from nexora_visual_quality_engine import get_scene_visual_quality_plan
 from nexora_scene_composition_engine import get_scene_composition_plan
 from PIL import Image, ImageDraw, ImageFont
 from nexora_image_asset_generator import generate_scene_asset_images
+from nexora_asset_style_engine import get_scene_asset_style_plan
 
 
 WIDTH = 640
@@ -306,7 +307,8 @@ def _draw_catalog_assets(draw: ImageDraw.ImageDraw, scene: dict,
 
 def _composite_catalog_asset_images(image: Image.Image, scene: dict,
                                     progress: float,
-                                    skip_asset_ids: set[str] | None = None):
+                                    skip_asset_ids: set[str] | None = None,
+                                    variation_index: int = 0):
     """Composite generated transparent prop sprites from stable catalog references."""
     references = scene.get("asset_refs", [])
     if not isinstance(references, list):
@@ -319,7 +321,8 @@ def _composite_catalog_asset_images(image: Image.Image, scene: dict,
                       and ref.get("asset_id") in skip_asset_ids)]
     if not props:
         return image, []
-    images = generate_scene_asset_images(props, size=(42, 42))
+    images = generate_scene_asset_images(props, size=(42, 42),
+                                         variation_index=variation_index)
     canvas = image.convert("RGBA")
     drawn = []
     prop_index = 0
@@ -420,8 +423,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
     interaction = emotion_plan["interaction"] if emotion_plan else None
     skip_ids = {interaction["asset_id"]} if interaction else set()
+    asset_style_plan = get_scene_asset_style_plan(scene, style)
     image, generated_asset_ids = _composite_catalog_asset_images(
-        image, scene, progress, skip_asset_ids=skip_ids
+        image, scene, progress, skip_asset_ids=skip_ids,
+        variation_index=asset_style_plan["variation_index"]
     )
     draw = ImageDraw.Draw(image, "RGBA")
 
