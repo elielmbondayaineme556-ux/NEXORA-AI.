@@ -5,6 +5,7 @@ from __future__ import annotations
 from nexora_camera_engine import normalize_camera_motion
 from nexora_character_engine import get_scene_expression
 from nexora_transition_engine import normalize_transition
+from nexora_shot_director import create_cinematic_shot_plan
 
 
 PACE_KEYWORDS = {
@@ -65,6 +66,7 @@ def create_director_plan(scenes: list, motion_plan: list | None = None) -> dict:
             "camera_motion": normalize_camera_motion(camera),
             "transition": normalize_transition(transition),
             "character_expression": get_scene_expression(scene),
+            "shot": create_cinematic_shot_plan(scene, index),
             "visual_direction": str(scene.get("visual_direction") or scene.get("visual_prompt") or "")[:240],
         })
 
@@ -78,7 +80,7 @@ def create_director_plan(scenes: list, motion_plan: list | None = None) -> dict:
         "scene_count": len(sequence),
         "overall_pacing": overall,
         "sequence": sequence,
-        "coordination": ["camera", "transitions", "character", "scene_pacing"],
+        "coordination": ["camera", "shot_selection", "transitions", "character", "scene_pacing"],
         "production_note": (
             "Le réalisateur coordonne les modules existants avec des règles explicites. "
             "Il ne s'agit pas encore d'un modèle d'IA entraîné."
@@ -96,6 +98,8 @@ def validate_director_plan(plan: dict) -> bool:
     for expected, item in enumerate(sequence, start=1):
         if not isinstance(item, dict) or item.get("scene") != expected:
             raise ValueError("L'ordre des scènes du réalisateur est invalide.")
+        if not isinstance(item.get("shot"), dict) or item["shot"].get("module") != "NEXORA CINEMATIC SHOT DIRECTOR":
+            raise ValueError("Le plan de cadrage d’une scène est invalide.")
         if item.get("pacing") not in {"slow", "normal", "fast"}:
             raise ValueError("Le rythme d'une scène est invalide.")
         if item.get("transition") not in {"cut", "crossfade", "fade", "wipe_left", "wipe_right", "slide_left", "slide_right"}:
