@@ -1,5 +1,14 @@
 # NEXORA AI
 
+## Version actuelle : V9.5 — NEXORA Sound Design Engine
+
+### NEXORA SOUND DESIGN ENGINE — V9.5
+
+Le module `nexora_sound_design_engine.py` prépare une piste sonore par scène : ambiance adaptée à l'intention narrative (merveille, tension, joie, action, calme ou équilibre), niveau sonore borné, piste de narration et type de transition audio. Le moteur MP4 applique une automatisation de volume de l'ambiance à partir des intervalles de la timeline et conserve le plan sonore dans ses métadonnées. Les profils fonctionnent en CINÉMA RÉALISTE et en MANGA / DESSIN ANIMÉ.
+
+**Limite actuelle :** l'ambiance reste une tonalité procédurale originale et les profils sont des choix déterministes fondés sur le texte. Les effets sonores détaillés et une bibliothèque musicale ne sont pas encore générés ; les indications d'effets sont des repères de conception, pas des fichiers audio.
+
+## Version précédente : V9.4 — NEXORA Audio & Timeline Sync Engine
 ## Version actuelle : V9.4 — NEXORA Audio & Timeline Sync Engine
 
 ### NEXORA AUDIO & TIMELINE SYNC ENGINE — V9.4
