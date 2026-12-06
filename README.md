@@ -2,9 +2,9 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V5.9 — Cinematic Shot Director
+## Version actuelle : V6.0 — Cinematic Scene Director
 
-Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural.
+Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, varie les cadrages, adapte les transitions au rythme et encode une courte vidéo MP4 avec son moteur graphique procédural.
 
 ### NEXORA CINEMATIC CAMERA ENGINE (V5.8)
 
@@ -210,3 +210,10 @@ Le moteur détecte les scènes fictives d'action à partir du texte du storyboar
 
 ## NEXORA CINEMATIC SHOT DIRECTOR (V5.9)
 Le module `nexora_shot_director.py` sélectionne un cadrage par scène à partir du storyboard : plan large d’établissement, gros plan émotionnel, cadrage moyen du personnage ou cadrage dynamique pour une scène d’action fictive. Le choix est déterministe, tient compte du profil CINÉMA RÉALISTE ou MANGA / DESSIN ANIMÉ et alimente le moteur de caméra. Les facteurs de zoom restent bornés. Cette version est un réalisateur de plans à règles explicites, pas un modèle génératif entraîné ni une caméra 3D.
+
+
+## V6.0 — NEXORA CINEMATIC SCENE DIRECTOR
+
+Le directeur de scènes coordonne maintenant la séquence complète : il évite autant que possible deux cadrages identiques consécutifs, choisit une coupe franche pour les scènes rapides, conserve les transitions explicitement demandées et termine la séquence par un fondu lorsque le storyboard ne précise pas de transition. Il expose aussi une intensité de rythme et indique si l'expression du personnage reste stable ou change d'une scène à l'autre. Les deux modes — CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ — sont transmis à chaque plan de cadrage.
+
+Cette version reste un système déterministe à règles explicites. La continuité est estimée à partir des informations présentes dans le storyboard ; elle ne comprend pas encore les intentions complexes d'un réalisateur humain et ne transforme pas le rendu 2D en génération vidéo photoréaliste.
