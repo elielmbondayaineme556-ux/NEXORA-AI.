@@ -219,7 +219,8 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
             draw.rectangle((x - 11*scale, y - 70*scale, x + 11*scale, y - 58*scale),
                            fill=suit + (255,))
     from nexora_character_expression_renderer import draw_expression_details
-    draw_expression_details(draw, x, y, scale, expression, art_mode, profile["archetype"])
+    draw_expression_details(draw, x, y, scale, expression, art_mode,
+                            profile["archetype"], progress=progress)
     draw.rounded_rectangle((x - 17*scale, y - 28*scale, x + 17*scale, y + 15*scale),
                            radius=max(2, int(7*scale)), fill=suit + (255,))
     if profile.get("accessory") == "backpack":
