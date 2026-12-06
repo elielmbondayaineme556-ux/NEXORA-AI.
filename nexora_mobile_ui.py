@@ -40,7 +40,7 @@ MOBILE_HTML = """<!doctype html>
 <body>
 <main>
   <header>
-    <div class="eyebrow">ATELIER DE CRÉATION · V9.2</div>
+    <div class="eyebrow">ATELIER DE CRÉATION · V9.3</div>
     <h1>NEXORA AI</h1>
     <p class="intro">Transforme ton idée en storyboard, puis lance une courte vidéo animée de démonstration.</p>
     <span class="tag">Optimisé pour écran mobile</span>
@@ -77,7 +77,7 @@ MOBILE_HTML = """<!doctype html>
     <p id="status" class="status">En attente de ton idée.</p>
     <div id="results"></div>
   </section>
-  <p class="hint">Prototype V9.2 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
+  <p class="hint">Prototype V9.3 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
 </main>
 <script>
 (() => {
@@ -119,35 +119,34 @@ MOBILE_HTML = """<!doctype html>
   };
   checkSystem();
   const renderSceneEditor = (scenes) => {
-    currentScenes = scenes.map((scene) => ({
-      title: scene.title || "Séquence",
-      visual_direction: scene.visual_direction || scene.description || ""
-    }));
+    currentScenes = scenes.map((scene, index) => ({ source_index: index, title: scene.title || "Séquence", visual_direction: scene.visual_direction || scene.description || "", duration_seconds: Number(scene.duration_seconds || 5), transition_to_next: scene.transition_to_next || scene.transition || "crossfade" }));
+    drawSceneEditors();
+  };
+  const drawSceneEditors = () => {
     results.replaceChildren();
     currentScenes.forEach((scene, index) => {
-      const article = document.createElement("article");
-      article.className = "scene";
-      const heading = document.createElement("h3");
-      heading.textContent = "Scène " + (index + 1) + " · Modifier";
-      const titleLabel = document.createElement("label");
-      titleLabel.textContent = "Titre de la scène";
-      const titleInput = document.createElement("input");
-      titleInput.type = "text";
-      titleInput.maxLength = 120;
-      titleInput.value = scene.title;
-      titleInput.setAttribute("aria-label", "Titre de la scène " + (index + 1));
-      titleInput.addEventListener("input", () => { currentScenes[index].title = titleInput.value; });
-      const directionLabel = document.createElement("label");
-      directionLabel.textContent = "Description visuelle";
-      const directionInput = document.createElement("textarea");
-      directionInput.maxLength = 1000;
-      directionInput.value = scene.visual_direction;
-      directionInput.setAttribute("aria-label", "Description visuelle de la scène " + (index + 1));
-      directionInput.addEventListener("input", () => { currentScenes[index].visual_direction = directionInput.value; });
-      article.append(heading, titleLabel, titleInput, directionLabel, directionInput);
-      results.appendChild(article);
+      const article = document.createElement("article"); article.className = "scene";
+      const heading = document.createElement("h3"); heading.textContent = "Scène " + (index + 1) + " · Modifier";
+      const reorder = document.createElement("div"); reorder.className = "row";
+      const up = document.createElement("button"); up.type = "button"; up.className = "secondary"; up.textContent = "↑ Monter"; up.disabled = index === 0; up.addEventListener("click", () => moveScene(index, -1));
+      const down = document.createElement("button"); down.type = "button"; down.className = "secondary"; down.textContent = "↓ Descendre"; down.disabled = index === currentScenes.length - 1; down.addEventListener("click", () => moveScene(index, 1));
+      reorder.append(up, down);
+      const titleLabel = document.createElement("label"); titleLabel.textContent = "Titre de la scène";
+      const titleInput = document.createElement("input"); titleInput.type = "text"; titleInput.maxLength = 120; titleInput.value = scene.title; titleInput.addEventListener("input", () => { currentScenes[index].title = titleInput.value; });
+      const directionLabel = document.createElement("label"); directionLabel.textContent = "Description visuelle";
+      const directionInput = document.createElement("textarea"); directionInput.maxLength = 1000; directionInput.value = scene.visual_direction; directionInput.addEventListener("input", () => { currentScenes[index].visual_direction = directionInput.value; });
+      const durationLabel = document.createElement("label"); durationLabel.textContent = "Durée (secondes, 1 à 10)";
+      const durationInput = document.createElement("input"); durationInput.type = "number"; durationInput.min = "1"; durationInput.max = "10"; durationInput.step = "0.5"; durationInput.value = String(scene.duration_seconds);
+      durationInput.addEventListener("change", () => { const value = Number(durationInput.value); if (Number.isFinite(value) && value >= 1 && value <= 10) currentScenes[index].duration_seconds = value; else durationInput.value = String(currentScenes[index].duration_seconds); });
+      const transitionLabel = document.createElement("label"); transitionLabel.textContent = "Transition vers la scène suivante";
+      const transitionSelect = document.createElement("select");
+      [["crossfade","Fondu enchaîné"],["cut","Coupe directe"],["fade","Fondu au noir"],["wipe_left","Balayage gauche"],["wipe_right","Balayage droite"],["slide_left","Glissement gauche"],["slide_right","Glissement droite"]].forEach(([value,label]) => { const option = document.createElement("option"); option.value = value; option.textContent = label; transitionSelect.appendChild(option); });
+      transitionSelect.value = scene.transition_to_next; transitionSelect.addEventListener("change", () => { currentScenes[index].transition_to_next = transitionSelect.value; });
+      article.append(heading, reorder, titleLabel, titleInput, directionLabel, directionInput, durationLabel, durationInput, transitionLabel, transitionSelect); results.appendChild(article);
     });
   };
+  const moveScene = (index, offset) => { const target = index + offset; if (target < 0 || target >= currentScenes.length) return; [currentScenes[index], currentScenes[target]] = [currentScenes[target], currentScenes[index]]; drawSceneEditors(); };
+  const timelineEdits = () => currentScenes.map((scene, order) => ({ index: scene.source_index, order, duration_seconds: scene.duration_seconds, transition_to_next: scene.transition_to_next }));
   const validIdea = () => {
     if (idea.value.trim().length < 8) {
       status.textContent = "Décris une idée d'au moins 8 caractères.";
@@ -181,7 +180,7 @@ MOBILE_HTML = """<!doctype html>
     results.replaceChildren();
     try {
       const response = await fetch("/api/render", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ ...payload(), scene_edits: currentScenes.map((scene, index) => ({ index, title: scene.title, visual_direction: scene.visual_direction })) })
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ ...payload(), scene_edits: currentScenes.map((scene) => ({ index: scene.source_index, title: scene.title, visual_direction: scene.visual_direction })), timeline_edits: timelineEdits() })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Le rendu vidéo a échoué.");
