@@ -94,7 +94,7 @@ def create_audio_timeline_sync_plan(timeline, narration_segments=None, fps=12):
             "scene_progress_end": round(scene_progress_end, 4),
         })
 
-    normalized.sort(key=lambda item: (item["start_seconds"], item["scene"]))
+    normalized.sort(key=lambda item: item["start_seconds"])
     for previous, current in zip(normalized, normalized[1:]):
         if current["start_seconds"] < previous["end_seconds"]:
             raise ValueError("Les segments vocaux ne doivent pas se chevaucher.")
