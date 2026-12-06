@@ -1701,10 +1701,10 @@ class NexoraCharacterPhysicsEngineV51Tests(unittest.TestCase):
     def test_physics_plan_responds_to_motion_type(self):
         from nexora_character_physics_engine import get_character_physics_plan
         walking = get_character_physics_plan(
-            {"title": "Le personnage marche dans la ville."}, 0.25
+            {"title": "Le personnage marche dans la ville."}, 0.125
         )
         idle = get_character_physics_plan(
-            {"title": "Le personnage reste calme."}, 0.25
+            {"title": "Le personnage reste calme."}, 0.125
         )
         self.assertEqual(walking["motion"], "walk_cycle")
         self.assertEqual(idle["motion"], "idle")
