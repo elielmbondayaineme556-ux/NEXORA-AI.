@@ -62,7 +62,7 @@ def get_scene_expression(scene: dict) -> str:
     text = " ".join(str(scene.get(key, "")) for key in
                     ("title", "story_beat", "visual_prompt", "visual_direction")).lower()
     expressions = {
-        "happy": ("heureux", "heureuse", "joie", "sourit", "sourire", "content", "contente", "ravi"),
+        "happy": ("heureux", "heureuse", "joie", "joyeusement", "avec joie", "sourit", "sourire", "content", "contente", "ravi"),
         "surprised": ("surpris", "surprise", "étonné", "étonnée", "étonnement", "découvre", "découverte", "incroyable"),
         "concerned": ("inquiet", "inquiète", "peur", "danger", "problème", "triste", "préoccupé"),
         "curious": ("curieux", "curieuse", "se demande", "cherche à comprendre", "intrigué", "intriguée"),
