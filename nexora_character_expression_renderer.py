@@ -4,6 +4,8 @@ Adds restrained, mode-aware facial accents to the existing lightweight 2D charac
 """
 from __future__ import annotations
 
+from nexora_expression_timing_engine import get_expression_timing_plan
+
 EXPRESSIONS = {"neutral", "happy", "surprised", "concerned", "curious", "determined", "calm"}
 ART_MODES = {"cinema_realiste", "manga_animation"}
 
@@ -35,17 +37,23 @@ def get_expression_render_plan(expression: str, art_mode: str = "cinema_realiste
 
 def draw_expression_details(draw, x: float, y: float, scale: float,
                             expression: str, art_mode: str = "cinema_realiste",
-                            archetype: str = "protagonist") -> dict:
-    """Draw small eyebrow and expression accents around the already-rendered face."""
+                            archetype: str = "protagonist",
+                            progress: float = 0.5, pacing: str = "normal") -> dict:
+    """Draw facial accents whose visual strength evolves through the scene."""
     plan = get_expression_render_plan(expression, art_mode)
+    timing = get_expression_timing_plan(expression, progress, pacing)
     if scale <= 0:
         raise ValueError("L'échelle doit être positive.")
-    dark = (35, 40, 55, 210)
-    width = max(1, int((2.4 if art_mode == "manga_animation" else 1.5) * scale))
+    opacity = timing["accent_opacity"]
+    if opacity <= 0.01:
+        return {**plan, "timing": timing}
+    alpha = max(0, min(255, int(210 * opacity)))
+    dark = (35, 40, 55, alpha)
+    width = max(1, int((2.4 if art_mode == "manga_animation" else 1.5) * scale * max(0.35, timing["expression_strength"]))))
     eye_y = y - (39 if archetype == "robot" else 45) * scale
     if archetype == "robot":
         if expression in {"happy", "surprised"}:
-            glow = (255, 220, 120, 210) if expression == "happy" else (120, 220, 255, 210)
+            glow = (255, 220, 120, alpha) if expression == "happy" else (120, 220, 255, alpha)
             draw.ellipse((x - 13*scale, eye_y - 5*scale, x - 3*scale, eye_y + 5*scale),
                          outline=glow, width=width)
             draw.ellipse((x + 3*scale, eye_y - 5*scale, x + 13*scale, eye_y + 5*scale),
@@ -67,15 +75,15 @@ def draw_expression_details(draw, x: float, y: float, scale: float,
                       fill=dark, width=width)
 
     if plan["accent_style"] == "manga_rays":
-        ray = (255, 245, 210, 225)
+        ray = (255, 245, 210, alpha)
         draw.line((x - 20*scale, y - 56*scale, x - 25*scale, y - 63*scale),
                   fill=ray, width=width)
         draw.line((x + 20*scale, y - 56*scale, x + 25*scale, y - 63*scale),
                   fill=ray, width=width)
     elif plan["accent_style"] == "manga_focus":
-        ray = (245, 225, 175, 210)
+        ray = (245, 225, 175, alpha)
         draw.line((x - 20*scale, y - 42*scale, x - 24*scale, y - 45*scale),
                   fill=ray, width=width)
         draw.line((x + 20*scale, y - 42*scale, x + 24*scale, y - 45*scale),
                   fill=ray, width=width)
-    return plan
+    return {**plan, "timing": timing}
