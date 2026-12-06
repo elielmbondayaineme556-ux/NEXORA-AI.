@@ -380,3 +380,24 @@ Le moteur spatial relie le regard et, lorsque la scène le demande explicitement
 Le moteur d'interaction avec l'environnement prépare des indications d'attention à partir des éléments explicitement mentionnés dans le storyboard : paysage, fenêtre, porte, ciel, forêt ou étendue d'eau. Une cible plus précise peut être fournie dans `environment_focus`, avec une position d'écran facultative `screen_x` ou `x`. Le moteur produit une intensité d'attention progressive et une direction de regard 2D lorsque la position de la cible est connue. Le plan est validé, utilisé dans le rendu des groupes de personnages et exposé dans les métadonnées du rendu.
 
 **Limite actuelle :** le moteur interprète des indications textuelles et des coordonnées fournies ; il ne voit pas réellement l'image, ne comprend pas automatiquement chaque élément du décor et ne réalise pas de perception spatiale 3D.
+
+
+
+## V9.0 — ANDROID APP FOUNDATION
+
+La route `/mobile` fournit une interface web responsive conçue pour les écrans Android modestes. Elle permet de saisir une idée, de choisir CINÉMA RÉALISTE ou MANGA / DESSIN ANIMÉ, de préparer un storyboard avec `/api/generate`, puis de lancer un court rendu MP4 avec `/api/render`. La page utilise le moteur serveur existant : le téléphone pilote l'application et n'a pas besoin d'exécuter les moteurs vidéo localement.
+
+Pour ouvrir l'atelier dans GitHub Codespaces, démarre l'application avec `python app.py`, ouvre l'onglet **Ports**, puis le port **5000** et ajoute `/mobile` à l'adresse. Cette version est une interface web mobile de prototype, pas encore un APK Android installable.
+
+**État technique :** l'interface V9.0 est reliée au moteur procédural 2D existant. Elle ne constitue pas encore une génération neuronale de vidéo, de scènes photoréalistes ou d'animation dessinée automatiquement par un modèle entraîné. Les générations MP4 restent effectuées côté serveur.
+
+## Suite du développement du moteur
+
+La branche moteur continue après V8.5, indépendamment de l'interface V9.0 :
+
+- **V8.6 — NEXORA SCENE DEPTH & PARALLAX ENGINE (prévu) :** profondeur 2D en couches et parallaxe contrôlée par la caméra.
+- **V8.7 — NEXORA CINEMATIC ENVIRONMENT COMPOSITION (prévu) :** composition plus cohérente des plans, sujets et éléments du décor.
+- **V8.8 — NEXORA SCENE VISUAL CONTINUITY (prévu) :** stabilité des détails visuels entre les plans d'un même lieu.
+- **V8.9 — NEXORA RENDER QUALITY CONTROL (prévu) :** contrôles de qualité et validation des rendus avant export.
+
+Ces éléments sont une feuille de route, pas des fonctionnalités déjà terminées. Chaque version sera ajoutée et testée séparément.
