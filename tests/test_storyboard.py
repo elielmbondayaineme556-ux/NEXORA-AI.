@@ -2124,3 +2124,48 @@ class NexoraCharacterExpressionRendererV63Tests(unittest.TestCase):
             get_expression_render_plan("angry")
         with self.assertRaises(ValueError):
             get_expression_render_plan("happy", "unknown")
+
+
+class NexoraExpressionTimingEngineV64Tests(unittest.TestCase):
+    def test_expression_timing_has_anticipation_rise_hold_and_release(self):
+        from nexora_expression_timing_engine import get_expression_timing_plan
+        self.assertEqual(get_expression_timing_plan("happy", 0.05)["phase"], "anticipation")
+        self.assertEqual(get_expression_timing_plan("happy", 0.35)["phase"], "expression_rise")
+        self.assertEqual(get_expression_timing_plan("happy", 0.65)["phase"], "hold")
+        self.assertEqual(get_expression_timing_plan("happy", 0.98)["phase"], "release")
+
+    def test_expression_intensity_is_bounded_and_deterministic(self):
+        from nexora_expression_timing_engine import get_expression_timing_plan
+        first = get_expression_timing_plan("surprised", 0.6, "fast")
+        self.assertEqual(first, get_expression_timing_plan("surprised", 0.6, "fast"))
+        self.assertGreaterEqual(first["expression_strength"], 0.0)
+        self.assertLessEqual(first["expression_strength"], 1.0)
+        self.assertGreaterEqual(first["accent_opacity"], 0.0)
+        self.assertLessEqual(first["accent_opacity"], 1.0)
+
+    def test_pacing_changes_expression_timing(self):
+        from nexora_expression_timing_engine import get_expression_timing_plan
+        fast = get_expression_timing_plan("happy", 0.2, "fast")
+        slow = get_expression_timing_plan("happy", 0.2, "slow")
+        self.assertGreater(fast["expression_strength"], slow["expression_strength"])
+
+    def test_neutral_expression_has_no_accents_and_progress_is_clamped(self):
+        from nexora_expression_timing_engine import get_expression_timing_plan
+        neutral = get_expression_timing_plan("neutral", 2.0)
+        self.assertEqual(neutral["expression_strength"], 0.0)
+        self.assertEqual(neutral["progress"], 1.0)
+        self.assertEqual(get_expression_timing_plan("happy", -1)["progress"], 0.0)
+
+    def test_expression_renderer_uses_timing_and_rejects_invalid_values(self):
+        from PIL import Image, ImageDraw
+        from nexora_character_expression_renderer import draw_expression_details
+        image = Image.new("RGBA", (160, 120), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        early = draw_expression_details(draw, 80, 90, 1.0, "happy",
+                                        "manga_animation", progress=0.05)
+        active = draw_expression_details(draw, 80, 90, 1.0, "happy",
+                                         "manga_animation", progress=0.6)
+        self.assertEqual(early["timing"]["accent_opacity"], 0.0)
+        self.assertGreater(active["timing"]["accent_opacity"], 0.0)
+        with self.assertRaises(ValueError):
+            draw_expression_details(draw, 80, 90, 1.0, "happy", pacing="extreme")
