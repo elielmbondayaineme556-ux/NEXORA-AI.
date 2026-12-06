@@ -14,6 +14,7 @@ from nexora_video_renderer import render_manifest_to_mp4
 from pathlib import Path
 from uuid import uuid4
 from nexora_video_core import evaluate_video_route
+from nexora_art_direction_engine import create_art_direction_plan
 from nexora_voice import create_narration_script
 from nexora_speech_engine import get_speech_engine_status
 from nexora_character_engine import create_character_profile
@@ -61,7 +62,12 @@ HTML = """
     <label for="idea">Décris la vidéo que tu imagines :</label>
     <textarea id="idea" maxlength="4000" required minlength="8" placeholder="Exemple : Une exploratrice arrive sur une planète inconnue. Elle découvre une ville lumineuse."></textarea>
     <div class="meta"><span id="counter">0</span>/4000 caractères</div>
-    <label for="visual-style">Style visuel de la vidéo :</label>
+    <label for="creation-mode">Mode de création :</label>
+    <select id="creation-mode" style="display:block;width:100%;margin-top:8px;padding:12px;border-radius:8px;background:#1b2435;color:white;border:1px solid #46536a;font:inherit;">
+      <option value="cinema_realiste">CINEMA RÉALISTE — films et séries</option>
+      <option value="manga_animation">MANGA / DESSIN ANIMÉ</option>
+    </select>
+    <label for="visual-style">Style visuel complémentaire :</label>
     <select id="visual-style" style="display:block;width:100%;margin-top:8px;padding:12px;border-radius:8px;background:#1b2435;color:white;border:1px solid #46536a;font:inherit;">
       <option value="cosmic">Cosmique</option>
       <option value="neon">Néon</option>
@@ -88,6 +94,7 @@ HTML = """
     const exportCharactersButton = document.getElementById("export-characters");
     const exportMotionButton = document.getElementById("export-motion");
     const visualStyle = document.getElementById("visual-style");
+    const creationMode = document.getElementById("creation-mode");
     idea.addEventListener("input", () => {
       document.getElementById("counter").textContent = idea.value.length;
     });
@@ -183,7 +190,7 @@ HTML = """
         const response = await fetch("/api/render", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({idea: idea.value, style: visualStyle.value, include_voice: document.getElementById("include-voice").checked})
+          body: JSON.stringify({idea: idea.value, mode: creationMode.value, style: visualStyle.value, include_voice: document.getElementById("include-voice").checked})
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "La création vidéo a échoué.");
@@ -230,7 +237,7 @@ HTML = """
         const response = await fetch("/api/generate", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({idea: idea.value})
+          body: JSON.stringify({idea: idea.value, mode: creationMode.value})
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Une erreur est survenue.");
@@ -402,7 +409,8 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "5.3",
+        "version": "5.4",
+        "art_direction_modes": ["cinema_realiste", "manga_animation"],
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
         "local_renderer": {
@@ -455,11 +463,13 @@ def generate():
         plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
+        art_direction = create_art_direction_plan(data.get("mode", "cinema_realiste"))
+        render_manifest["art_direction"] = art_direction
         engine_job = prepare_engine_job(render_manifest)
         video_core = evaluate_video_route(device_ram_gb=2, budget_usd=0)
         return jsonify({
             "project": "NEXORA AI",
-            "version": "5.3",
+            "version": "5.4",
             "type": "original_procedural_video_renderer",
             "prompt_intelligence": prompt_analysis,
             "story": story,
@@ -469,6 +479,7 @@ def generate():
             "plan": plan,
             "motion": motion,
             "render_manifest": render_manifest,
+            "art_direction": art_direction,
             "engine_job": engine_job,
             "video_core": video_core
         })
@@ -496,6 +507,8 @@ def render_video():
         plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
         motion = create_motion_plan(plan["scenes"])
         manifest = create_render_manifest(plan, motion, output_format="mp4")
+        art_direction = create_art_direction_plan(data.get("mode", "cinema_realiste"))
+        manifest["art_direction"] = art_direction
         filename = f"nexora_{uuid4().hex}.mp4"
         VIDEO_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         output_path = VIDEO_OUTPUT_DIR / filename
@@ -509,7 +522,8 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "5.3",
+            "version": "5.4",
+            "art_direction": art_direction,
             "world": world_blueprint,
             "assets": asset_catalog,
             "video": video,
