@@ -33,7 +33,8 @@ from PIL import Image, ImageDraw, ImageFont
 from nexora_image_asset_generator import generate_scene_asset_images
 from nexora_asset_style_engine import get_scene_asset_style_plan
 from nexora_character_style_engine import get_character_style_profile, get_character_style_plan
-from nexora_character_asset_generator import generate_character_sprite_set
+from nexora_character_asset_generator import generate_character_sprite, generate_character_sprite_set
+from nexora_character_motion_engine import get_scene_character_motion_plan
 
 
 WIDTH = 640
@@ -424,6 +425,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
 
     # The selected prop is attached to the character hand instead of being duplicated.
     emotion_plan = get_scene_emotion_plan(scene) if character_profile is not None else None
+    character_motion_plan = (
+        get_scene_character_motion_plan(scene, progress)
+        if character_profile is not None else None
+    )
     interaction = emotion_plan["interaction"] if emotion_plan else None
     skip_ids = {interaction["asset_id"]} if interaction else set()
     asset_style_plan = get_scene_asset_style_plan(scene, style)
@@ -437,14 +442,20 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if character_profile is not None:
         subject_x, subject_y = composition_plan["subject_anchor"]
         if isinstance(character_sprite_set, dict):
-            sprite_key = f"{emotion_plan['pose']}_{emotion_plan['emotion']}"
-            sprite = character_sprite_set.get("sprites", {}).get(sprite_key)
-            if sprite is not None:
+            sprite_key = f"{character_motion_plan['pose']}_{character_motion_plan['expression']}"
+            if sprite_key in character_sprite_set.get("sprites", {}):
+                sprite = generate_character_sprite(
+                    character_profile,
+                    pose=character_motion_plan["pose"],
+                    expression=character_motion_plan["expression"],
+                    visual_style=style,
+                    progress=character_motion_plan["sprite_progress"],
+                )
                 sprite_width = 112
                 sprite_height = max(1, round(sprite.height * sprite_width / sprite.width))
                 sprite = sprite.resize((sprite_width, sprite_height), Image.Resampling.LANCZOS)
-                sprite_left = int(subject_x - sprite_width / 2)
-                sprite_top = int(subject_y - sprite_height * 0.68)
+                sprite_left = int(subject_x - sprite_width / 2 + character_motion_plan["horizontal_offset"])
+                sprite_top = int(subject_y - sprite_height * 0.68 + character_motion_plan["vertical_offset"])
                 image.paste(sprite, (sprite_left, sprite_top), sprite)
             else:
                 styled_character_profile = get_character_style_profile(character_profile, style)
