@@ -86,8 +86,9 @@ def apply_camera_transform(image: Image.Image, transform: dict) -> Image.Image:
 
 def get_cinematic_camera_transform(scene: dict, progress: float,
                                    base_motion: str | None = None,
-                                   art_mode: str = "cinema_realiste") -> dict:
-    """Combine director camera cues with bounded cinematic framing for each scene."""
+                                   art_mode: str = "cinema_realiste",
+                                   shot_plan: dict | None = None) -> dict:
+    """Combine director camera cues with bounded cinematic framing and shot selection."""
     from nexora_cinematic_action_engine import create_cinematic_action_plan
 
     if not isinstance(scene, dict):
@@ -98,6 +99,14 @@ def get_cinematic_camera_transform(scene: dict, progress: float,
     motion = normalize_camera_motion(base_motion)
     transform = get_camera_transform(motion, progress)
     phase = action["phase"]
+    if shot_plan is not None:
+        if not isinstance(shot_plan, dict) or shot_plan.get("module") != "NEXORA CINEMATIC SHOT DIRECTOR":
+            raise ValueError("Le plan de cadrage cinématographique est invalide.")
+        factor = shot_plan.get("scale_factor", 1.0)
+        if isinstance(factor, bool) or not isinstance(factor, (int, float)) or not math.isfinite(factor) or not 0.9 <= factor <= 1.1:
+            raise ValueError("Le facteur de cadrage est hors limites.")
+        eased = progress * progress * (3 - 2 * progress)
+        transform["scale"] = round(max(0.9, min(1.24, transform["scale"] * (1.0 + (factor - 1.0) * eased))), 5)
     if action["enabled"]:
         # A gentle build, a stronger climax push, then a controlled release.
         boost = 0.025 if phase == "build" else 0.075 if phase == "climax" else 0.015
@@ -120,5 +129,7 @@ def get_cinematic_camera_transform(scene: dict, progress: float,
         "action_enabled": action["enabled"],
         "action_phase": phase,
         "art_mode": art_mode,
+        "shot_type": shot_plan.get("shot_type") if shot_plan else "unspecified",
+        "shot_framing": shot_plan.get("framing") if shot_plan else "unspecified",
     })
     return transform
