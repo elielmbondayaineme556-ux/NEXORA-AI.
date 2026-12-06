@@ -1994,3 +1994,50 @@ class NexoraCinematicSceneDirectorV60Tests(unittest.TestCase):
         self.assertEqual(plan["sequence"][0]["emotional_continuity"], "opening")
         with self.assertRaises(ValueError):
             create_director_plan([{}], art_mode="unknown")
+
+
+class NexoraCharacterPerformanceEngineV61Tests(unittest.TestCase):
+    def test_performance_plan_has_three_timing_phases(self):
+        from nexora_character_performance_engine import get_character_performance_plan
+        scene = {"title": "Une exploratrice marche dans la forêt."}
+        self.assertEqual(get_character_performance_plan(scene, 0.05)["phase"], "anticipation")
+        self.assertEqual(get_character_performance_plan(scene, 0.5)["phase"], "main_action")
+        self.assertEqual(get_character_performance_plan(scene, 0.95)["phase"], "recovery")
+
+    def test_performance_plan_is_deterministic_and_bounded(self):
+        from nexora_character_performance_engine import get_character_performance_plan
+        scene = {"title": "Le personnage célèbre joyeusement sa victoire."}
+        first = get_character_performance_plan(scene, 0.63, "fast")
+        self.assertEqual(first, get_character_performance_plan(scene, 0.63, "fast"))
+        self.assertEqual(first["module"], "NEXORA CHARACTER PERFORMANCE ENGINE")
+        self.assertEqual(first["version"], "6.1")
+        self.assertGreaterEqual(first["motion_progress"], 0.0)
+        self.assertLessEqual(first["motion_progress"], 1.0)
+        self.assertGreaterEqual(first["acting_intensity"], 0.0)
+        self.assertLessEqual(first["acting_intensity"], 1.0)
+        self.assertGreaterEqual(first["performance_weight"], 0.0)
+        self.assertLessEqual(first["performance_weight"], 1.0)
+
+    def test_performance_plan_adapts_energy_to_pacing(self):
+        from nexora_character_performance_engine import get_character_performance_plan
+        scene = {"title": "Le personnage marche."}
+        slow = get_character_performance_plan(scene, 0.5, "slow")
+        fast = get_character_performance_plan(scene, 0.5, "fast")
+        self.assertGreater(fast["acting_intensity"], slow["acting_intensity"])
+
+    def test_performance_plan_preserves_emotion_pose_and_gesture(self):
+        from nexora_character_performance_engine import get_character_performance_plan
+        scene = {"title": "Une exploratrice célèbre joyeusement sa victoire."}
+        plan = get_character_performance_plan(scene, 0.5)
+        self.assertEqual(plan["emotion"], "happy")
+        self.assertEqual(plan["pose"], "celebrating")
+        self.assertEqual(plan["gesture"], "celebrate")
+
+    def test_performance_plan_clamps_progress_and_rejects_unknown_pacing(self):
+        from nexora_character_performance_engine import get_character_performance_plan
+        self.assertEqual(get_character_performance_plan({}, -2)["progress"], 0.0)
+        self.assertEqual(get_character_performance_plan({}, 2)["progress"], 1.0)
+        with self.assertRaises(ValueError):
+            get_character_performance_plan({}, 0.5, "extreme")
+        with self.assertRaises(TypeError):
+            get_character_performance_plan("not a scene", 0.5)
