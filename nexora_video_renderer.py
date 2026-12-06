@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import math
 import subprocess
+import wave
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -408,7 +409,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 character_sprite_set: dict | None = None,
                 art_mode: str = "cinema_realiste",
                 speech_progress: float = 0.0,
-                speech_active: bool = False) -> Image.Image:
+                speech_active: bool = False,
+                audio_energy: float | None = None) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     deep, accent = _scene_palette(scene, style)
     image = Image.new("RGB", (WIDTH, HEIGHT), deep)
@@ -689,6 +691,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "note": "Aucune narration vocale demandée."
     }
     segments = narration_segments
+    completed = []
     if narration_text is not None and segments is None:
         segments = [{"scene": 1, "start_seconds": 0, "end_seconds": total_duration,
                      "duration_seconds": total_duration, "text": narration_text}]
@@ -786,10 +789,17 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     if float(item["start_seconds"]) <= absolute_time < float(item["end_seconds"])
                 ), None)
                 audio_energy = 0.0
+                audio_energy = 0.0
                 if active_segment is not None:
                     speech_progress = (
                         absolute_time - float(active_segment["start_seconds"])
                     ) / max(float(active_segment["end_seconds"]) - float(active_segment["start_seconds"]), 0.001)
+                    for voice_start, voice_duration, activity_track in voice_activity:
+                        if voice_start <= absolute_time < voice_start + voice_duration:
+                            audio_energy = get_audio_activity(
+                                activity_track, absolute_time - voice_start, FPS
+                            )
+                            break
                     for voice_start, voice_duration, activity_track in voice_activity:
                         if voice_start <= absolute_time < voice_start + voice_duration:
                             audio_energy = get_audio_activity(
