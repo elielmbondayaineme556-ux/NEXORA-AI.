@@ -2,9 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V4.9 — Character Motion Exporter
+## Version actuelle : V5.0 — Character Motion Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
+
+### NEXORA CHARACTER MOTION ENGINE (V5.0)
+
+Le module `nexora_character_motion_engine.py` calcule un état de mouvement déterministe pour chaque image : cycle de marche, pointage, célébration, interaction ou repos. Il synchronise la progression du sprite et de petits déplacements bornés avec la progression temporelle de la scène. Le moteur vidéo régénère le sprite RGBA à la progression calculée et l'intègre dans l'image MP4. Le manifeste expose les plans de mouvement par scène. Ce système est une animation 2D procédurale, pas un modèle de mouvement neuronal entraîné.
 
 ### NEXORA CHARACTER MOTION EXPORTER (V4.9)
 
@@ -23,6 +27,7 @@ Le module `nexora_character_asset_exporter.py` exporte les sprites RGBA du gén�
 Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il génère un jeu de variantes dédupliquées à partir des poses et expressions détectées dans les scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste), des identifiants de sprites stables et un paramètre de progression borné. L'identité du personnage est conservée. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
 
 ### Modules
+- **NEXORA CHARACTER MOTION ENGINE (V5.0)** : synchronise la progression des sprites et les micro-déplacements avec chaque image MP4 ; expose les plans de mouvement dans le manifeste.
 - **NEXORA CHARACTER MOTION EXPORTER (V4.9)** : exporte quatre images PNG RGBA ordonnées par scène dans une archive ZIP avec manifeste de progression ; téléchargement via `POST /api/character-motion/export`.
 - **NEXORA CHARACTER ASSET EXPORTER (V4.7)** : exporte les sprites de personnages V4.6 en PNG transparents et les regroupe dans une archive ZIP avec manifeste JSON ; l'API de téléchargement est disponible via `POST /api/character-assets/export`. Les exports restent procéduraux.
 - **NEXORA CHARACTER ASSET GENERATOR (V4.6)** : produit des sprites de personnages RGBA transparents et réutilisables à partir du profil stable, de poses et d'expressions détectées dans les scènes ; les variantes sont dédupliquées et conservent le même identifiant. Le rendu est procédural et les sprites réutilisables sont intégrés dans les images MP4 depuis V4.8.
