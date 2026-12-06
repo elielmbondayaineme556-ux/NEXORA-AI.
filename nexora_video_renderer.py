@@ -37,6 +37,7 @@ from nexora_character_asset_generator import generate_character_sprite, generate
 from nexora_character_motion_engine import get_scene_character_motion_plan
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
+from nexora_character_path_engine import get_character_path_plan
 
 
 WIDTH = 640
@@ -439,6 +440,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         get_character_movement_plan(scene, progress)
         if character_profile is not None else None
     )
+    character_path_plan = (
+        get_character_path_plan(scene, progress, character_movement_plan)
+        if character_profile is not None else None
+    )
     interaction = emotion_plan["interaction"] if emotion_plan else None
     skip_ids = {interaction["asset_id"]} if interaction else set()
     asset_style_plan = get_scene_asset_style_plan(scene, style)
@@ -452,10 +457,10 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     if character_profile is not None:
         subject_x, subject_y = composition_plan["subject_anchor"]
         moved_subject_x = max(
-            56, min(WIDTH - 56, subject_x + character_movement_plan["displacement_x"])
+            56, min(WIDTH - 56, subject_x + character_path_plan["offset_x"])
         )
         moved_subject_y = max(
-            80, min(HEIGHT - 65, subject_y + character_movement_plan["displacement_y"])
+            80, min(HEIGHT - 65, subject_y + character_path_plan["offset_y"])
         )
         if isinstance(character_sprite_set, dict):
             sprite_key = f"{character_motion_plan['pose']}_{character_motion_plan['expression']}"
@@ -797,6 +802,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "movement_module": "NEXORA CHARACTER MOVEMENT ENGINE V5.2",
             "movement_plans": [
                 {"scene": index + 1, **get_character_movement_plan(scene, 0.5)}
+                for index, scene in enumerate(timeline)
+            ],
+            "path_module": "NEXORA CHARACTER PATH ENGINE V5.3",
+            "path_plans": [
+                {"scene": index + 1, **get_character_path_plan(
+                    scene, 0.5, get_character_movement_plan(scene, 0.5)
+                )}
                 for index, scene in enumerate(timeline)
             ],
             "gesture_module": "NEXORA CHARACTER GESTURE ENGINE",
