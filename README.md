@@ -229,3 +229,8 @@ Cette couche améliore le timing des animations 2D existantes ; elle ne crée pa
 ## V6.2 — NEXORA CHARACTER CONTINUITY ENGINE
 
 Le moteur analyse la séquence entière pour conserver un identifiant de personnage stable et décrire les changements d'expression et de pose entre scènes. Il distingue la continuité, le changement de pose, une évolution expressive douce et un changement expressif marqué. Chaque scène reçoit un score de continuité borné, et le plan est validé avant le rendu. Ces données complètent les phases d'anticipation, d'action principale et de récupération de V6.1. Il s'agit d'une analyse déterministe du storyboard, pas encore d'un suivi visuel neuronal ni d'une garantie de ressemblance parfaite entre images générées.
+
+
+## V6.3 — NEXORA CHARACTER EXPRESSION RENDERER
+
+Le rendu des personnages ajoute une couche de détails faciaux selon l'expression détectée : sourcils plus lisibles, accents discrets pour les personnages humanoïdes et signaux lumineux pour les robots. Le profil **CINÉMA RÉALISTE** utilise des accents sobres ; le profil **MANGA / DESSIN ANIMÉ** ajoute des traits graphiques et des rayons stylisés pour certaines expressions. Cette couche est intégrée au dessin du personnage et reçoit le mode artistique de la scène. Elle reste un dessin 2D procédural : elle n'utilise pas encore de modèle facial neuronal, de capture faciale ou de rendu photoréaliste.
