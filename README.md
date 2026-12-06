@@ -1,5 +1,14 @@
 # NEXORA AI
 
+## Version actuelle : V9.4 — NEXORA Audio & Timeline Sync Engine
+
+### NEXORA AUDIO & TIMELINE SYNC ENGINE — V9.4
+
+Le module `nexora_audio_timeline_sync_engine.py` aligne les segments de narration sur l'horloge globale de la vidéo et les limites de chaque scène. Il calcule les images de début et de fin à 12 FPS, les repères de synchronisation pour l'anticipation, l'action principale et la stabilisation, puis transmet ce plan au moteur MP4. Le moteur utilise ces intervalles pour déclencher la narration et piloter la synchronisation labiale approximative avec l'enveloppe audio mesurée sur le fichier WAV.
+
+**Limite actuelle :** l'analyse audio mesure l'énergie sonore et ne reconnaît pas les phonèmes ni les mots. Les repères de performance sont temporels et déterministes ; ils ne constituent pas une capture de mouvement ni une animation neuronale.
+
+## Version précédente : V9.3 — NEXORA Timeline Engine
 ## Version actuelle : V9.3 — NEXORA Timeline Engine
 
 ### NEXORA TIMELINE ENGINE — V9.3
