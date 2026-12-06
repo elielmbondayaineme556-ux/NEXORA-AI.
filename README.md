@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V5.8 — Cinematic Camera Engine
+## Version actuelle : V5.9 — Cinematic Shot Director
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural.
 
@@ -206,3 +206,7 @@ Le moteur détecte les scènes fictives d'action à partir du texte du storyboar
 - **CINÉMA RÉALISTE** : accents lumineux subtils et énergie visuelle contrôlée.
 - **MANGA / DESSIN ANIMÉ** : lignes de vitesse et éclats graphiques plus marqués.
 - **Limite actuelle** : le moteur dessine des effets 2D procéduraux sur les images existantes ; les mouvements complexes entre plusieurs personnages et la génération neuronale restent des étapes futures.
+
+
+## NEXORA CINEMATIC SHOT DIRECTOR (V5.9)
+Le module `nexora_shot_director.py` sélectionne un cadrage par scène à partir du storyboard : plan large d’établissement, gros plan émotionnel, cadrage moyen du personnage ou cadrage dynamique pour une scène d’action fictive. Le choix est déterministe, tient compte du profil CINÉMA RÉALISTE ou MANGA / DESSIN ANIMÉ et alimente le moteur de caméra. Les facteurs de zoom restent bornés. Cette version est un réalisateur de plans à règles explicites, pas un modèle génératif entraîné ni une caméra 3D.
