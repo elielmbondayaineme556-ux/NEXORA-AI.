@@ -33,6 +33,10 @@ from nexora_cinematic_music_director import (
     create_cinematic_music_direction_plan,
     validate_cinematic_music_direction_plan,
 )
+from nexora_cinematic_audio_experience import (
+    create_cinematic_audio_experience_plan,
+    validate_cinematic_audio_experience_plan,
+)
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
@@ -927,6 +931,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         timeline, music_plan, segments
     )
     validate_cinematic_music_direction_plan(music_direction_plan)
+    cinematic_audio_experience_plan = create_cinematic_audio_experience_plan(
+        timeline, sound_design_plan, sound_effects_plan, music_plan,
+        music_direction_plan, audio_master_plan, audio_timeline_sync_plan,
+    )
+    validate_cinematic_audio_experience_plan(cinematic_audio_experience_plan)
     completed = []
     if segments is not None:
         if not isinstance(segments, list) or len(segments) > MAX_SCENES:
@@ -980,10 +989,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     ]
     for voice_path in voice_paths:
         command.extend(["-i", str(voice_path)])
-    music_volume_expression = music_direction_plan["music_volume_expression"]
+    audio_mix = cinematic_audio_experience_plan["mix"]
+    music_volume_expression = audio_mix["music_volume_expression"]
     filters = [
-        f"[1:a]volume='{audio_master_plan['ambient_volume_expression']}'[bg]",
-        f"[2:a]volume='{audio_master_plan['effects_volume_expression']}'[sfx]",
+        f"[1:a]volume='{audio_mix['ambient_volume_expression']}'[bg]",
+        f"[2:a]volume='{audio_mix['effects_volume_expression']}'[sfx]",
         f"[3:a]volume='{music_volume_expression}'[music]",
     ]
     if voice_paths:
@@ -1387,6 +1397,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "music_audio": music_info,
         "music_director_module": "NEXORA CINEMATIC MUSIC DIRECTOR V9.9",
         "music_direction": music_direction_plan,
+        "cinematic_audio_experience_module": "NEXORA CINEMATIC AUDIO EXPERIENCE V10.0",
+        "cinematic_audio_experience": cinematic_audio_experience_plan,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "speech": speech_info,
