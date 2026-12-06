@@ -1943,3 +1943,54 @@ class NexoraCinematicShotDirectorV59Tests(unittest.TestCase):
         self.assertEqual(end["shot_type"], "emotional_close_up")
         self.assertGreater(end["scale"], start["scale"])
         self.assertLessEqual(end["scale"], 1.24)
+
+
+class NexoraCinematicSceneDirectorV60Tests(unittest.TestCase):
+    def setUp(self):
+        self.scenes = [
+            {"title": "Ouverture", "story_beat": "Une exploratrice découvre une vaste planète."},
+            {"title": "Émotion", "story_beat": "Elle observe calmement la lumière."},
+            {"title": "Action", "story_beat": "Soudain, une course spectaculaire commence."},
+            {"title": "Conclusion", "story_beat": "Elle contemple paisiblement l'horizon.", "transition": "wipe_left"},
+        ]
+
+    def test_scene_director_varies_shots_and_is_deterministic(self):
+        from nexora_director_engine import create_director_plan
+        first = create_director_plan(self.scenes)
+        self.assertEqual(first, create_director_plan(self.scenes))
+        shot_types = [item["shot"]["shot_type"] for item in first["sequence"]]
+        self.assertEqual(len(shot_types), len(set(shot_types)))
+        self.assertEqual(first["version"], "6.0")
+        self.assertTrue(validate_director_plan(first))
+
+    def test_scene_director_preserves_explicit_transition_and_selects_fast_cut(self):
+        from nexora_director_engine import create_director_plan
+        sequence = create_director_plan(self.scenes)["sequence"]
+        self.assertEqual(sequence[2]["transition"], "cut")
+        self.assertEqual(sequence[2]["transition_reason"], "fast_pacing")
+        self.assertEqual(sequence[3]["transition"], "wipe_left")
+        self.assertEqual(sequence[3]["transition_reason"], "explicit_storyboard")
+
+    def test_scene_director_supports_both_art_modes(self):
+        from nexora_director_engine import create_director_plan
+        for mode, language in (("cinema_realiste", "cinematic_lens_emphasis"), ("manga_animation", "manga_panel_emphasis")):
+            plan = create_director_plan(self.scenes, art_mode=mode)
+            self.assertEqual(plan["art_mode"], mode)
+            self.assertTrue(all(item["shot"]["visual_language"] == language for item in plan["sequence"]))
+            self.assertTrue(validate_director_plan(plan))
+
+    def test_scene_director_tracks_emotional_continuity_and_intensity(self):
+        from nexora_director_engine import create_director_plan
+        scenes = [{"title": "Elle observe avec curiosité."}, {"title": "Elle regarde avec curiosité."}, {"title": "Elle avance rapidement."}]
+        sequence = create_director_plan(scenes)["sequence"]
+        self.assertEqual(sequence[0]["emotional_continuity"], "opening")
+        self.assertEqual(sequence[1]["emotional_continuity"], "maintained")
+        self.assertEqual(sequence[2]["emotional_continuity"], "changed")
+        self.assertGreater(sequence[2]["pacing_intensity"], sequence[0]["pacing_intensity"])
+
+    def test_scene_director_handles_missing_emotion_and_invalid_mode(self):
+        from nexora_director_engine import create_director_plan
+        plan = create_director_plan([{}])
+        self.assertEqual(plan["sequence"][0]["emotional_continuity"], "opening")
+        with self.assertRaises(ValueError):
+            create_director_plan([{}], art_mode="unknown")
