@@ -1,6 +1,14 @@
 # NEXORA AI
 
-## Version actuelle : V8.3 — World Consistency Engine
+## Version actuelle : V8.4 — World Detail Engine
+
+### NEXORA WORLD DETAIL ENGINE (V8.4)
+
+Le module `nexora_world_detail_engine.py` ajoute des détails de décor 2D adaptés au thème : lampadaires, enseignes et bancs en ville ; fleurs, rochers et troncs en forêt ; bateaux et bouées près de l'océan ; cactus et rochers dans le désert ; mobilier en intérieur ; cristaux et piliers dans un univers fantastique. Les éléments peuvent être choisis explicitement via `environment_details`, avec un maximum de quatre détails par scène. Leur placement est déterministe pour un même lieu et prend en charge CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ. Les plans sont intégrés au rendu et aux métadonnées.
+
+**Limite actuelle :** il s'agit de petits éléments graphiques procéduraux 2D, pas de modèles 3D détaillés ni d'images générées par un modèle neuronal. La sélection et le placement restent volontairement bornés.
+
+## Version précédente : V8.3 — World Consistency Engine
 
 ### NEXORA WORLD CONSISTENCY ENGINE (V8.3)
 
