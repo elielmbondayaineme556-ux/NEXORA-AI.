@@ -109,7 +109,9 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                    interaction: dict | None = None,
                    gesture: str | None = None,
                    art_mode: str = "cinema_realiste",
-                   pacing: str = "normal") -> None:
+                   pacing: str = "normal",
+                   mouth_opening: float = 0.0,
+                   mouth_shape: str = "closed") -> None:
     """Draw a recurring 2D character with simple accessory and facial expression."""
     if not isinstance(profile, dict) or profile.get("archetype") not in {
         "robot", "explorer", "protagonist"
@@ -117,6 +119,11 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
         raise ValueError("Profil de personnage NEXORA invalide.")
     if scale <= 0:
         raise ValueError("L'échelle doit être positive.")
+    if (not isinstance(mouth_opening, (int, float)) or isinstance(mouth_opening, bool)
+            or not 0.0 <= mouth_opening <= 0.84):
+        raise ValueError("L'ouverture de bouche doit être comprise entre 0 et 0.84.")
+    if mouth_shape not in {"closed", "open", "wide", "rounded"}:
+        raise ValueError("Forme de bouche inconnue.")
     if expression not in {"neutral", "happy", "surprised", "concerned",
                           "curious", "determined", "calm"}:
         raise ValueError("Expression de personnage inconnue.")
@@ -171,8 +178,15 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                               eye_x + 3*scale + gaze_x, eye_y + half_height),
                              fill=eye_color)
         mouth_y = y - 27*scale
-        draw.line((x - 6*scale, mouth_y, x + 6*scale, mouth_y),
-                  fill=(20, 28, 45, 255), width=max(1, int(2*scale)))
+        if mouth_opening > 0.04:
+            mouth_width = (8 if mouth_shape == "wide" else 5) * scale
+            mouth_height = max(2.0, 8 * scale * mouth_opening)
+            draw.ellipse((x - mouth_width, mouth_y - mouth_height / 2,
+                          x + mouth_width, mouth_y + mouth_height / 2),
+                         fill=(20, 28, 45, 255))
+        else:
+            draw.line((x - 6*scale, mouth_y, x + 6*scale, mouth_y),
+                      fill=(20, 28, 45, 255), width=max(1, int(2*scale)))
         if profile.get("accessory") == "antenna":
             draw.line((x, y - 55*scale, x, y - 68*scale),
                       fill=accent + (255,), width=max(2, int(3*scale)))
@@ -211,7 +225,14 @@ def draw_character(draw: ImageDraw.ImageDraw, profile: dict, x: int, y: int,
                      10, 170, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
             draw.arc((x + 2*scale, eye_y - 3*scale, x + 10*scale, eye_y + 3*scale),
                      10, 170, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
-        if expression == "happy":
+        if mouth_opening > 0.04:
+            mouth_width = (7 if mouth_shape == "wide" else 4.5) * scale
+            mouth_height = max(2.0, 8 * scale * mouth_opening)
+            draw.ellipse((x - mouth_width, mouth_y - mouth_height / 2,
+                          x + mouth_width, mouth_y + mouth_height / 2),
+                         fill=(35, 25, 34, 255), outline=(25, 32, 48, 255),
+                         width=max(1, int(1.5*scale)))
+        elif expression == "happy":
             draw.arc((x - 6*scale, mouth_y - 3*scale, x + 6*scale, mouth_y + 5*scale),
                      5, 175, fill=(25, 32, 48, 255), width=max(1, int(2*scale)))
         elif expression == "surprised":
