@@ -1394,3 +1394,73 @@ class NexoraCharacterStyleEngineV45Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             get_character_style_profile({"character_id": "x"}, "cosmic")
 
+class NexoraCharacterAssetGeneratorV46Tests(unittest.TestCase):
+    def setUp(self):
+        from nexora_character_engine import create_character_profile
+        self.scenes = [
+            {"title": "Une exploratrice avance joyeusement dans la forêt."},
+            {"title": "Une exploratrice avance joyeusement dans la forêt."},
+            {"title": "L'exploratrice observe au loin, déterminée."},
+        ]
+        self.profile = create_character_profile(self.scenes)
+
+    def test_generates_transparent_character_sprite_with_visible_bounds(self):
+        from nexora_character_asset_generator import generate_character_sprite
+        sprite = generate_character_sprite(self.profile)
+        self.assertEqual(sprite.mode, "RGBA")
+        self.assertEqual(sprite.size, (128, 160))
+        bounds = sprite.getchannel("A").getbbox()
+        self.assertIsNotNone(bounds)
+        self.assertGreaterEqual(bounds[0], 0)
+        self.assertGreaterEqual(bounds[1], 0)
+        self.assertLessEqual(bounds[2], 128)
+        self.assertLessEqual(bounds[3], 160)
+        self.assertEqual(sprite.getpixel((0, 0))[3], 0)
+
+    def test_sprite_generation_is_deterministic_and_style_aware(self):
+        from nexora_character_asset_generator import generate_character_sprite
+        first = generate_character_sprite(self.profile, visual_style="neon")
+        second = generate_character_sprite(self.profile, visual_style="neon")
+        sunset = generate_character_sprite(self.profile, visual_style="sunset")
+        self.assertEqual(first.tobytes(), second.tobytes())
+        self.assertNotEqual(first.tobytes(), sunset.tobytes())
+
+    def test_sprite_set_deduplicates_pose_expression_variants(self):
+        from nexora_character_asset_generator import generate_character_sprite_set
+        result = generate_character_sprite_set(self.profile, self.scenes)
+        self.assertEqual(result["module"], "NEXORA CHARACTER ASSET GENERATOR")
+        self.assertEqual(result["version"], "4.6")
+        self.assertEqual(result["character_id"], self.profile["character_id"])
+        self.assertEqual(result["sprite_count"], 2)
+        self.assertEqual(set(result["sprites"]), {"walking_happy", "pointing_determined"})
+        self.assertEqual(len(result["sprite_assets"]), 2)
+        self.assertTrue(all(sprite.mode == "RGBA" for sprite in result["sprites"].values()))
+        self.assertTrue(all(item["transparent_background"] for item in result["sprite_assets"]))
+        self.assertTrue(result["identity_preserved"])
+
+    def test_sprite_set_uses_default_sprite_when_no_scenes_are_given(self):
+        from nexora_character_asset_generator import generate_character_sprite_set
+        result = generate_character_sprite_set(self.profile)
+        self.assertEqual(result["sprite_count"], 1)
+        self.assertEqual(list(result["sprites"]), ["standing_neutral"])
+
+    def test_generator_rejects_invalid_pose_expression_size_and_progress(self):
+        from nexora_character_asset_generator import generate_character_sprite
+        with self.assertRaises(ValueError):
+            generate_character_sprite(self.profile, pose="flying")
+        with self.assertRaises(ValueError):
+            generate_character_sprite(self.profile, expression="angry")
+        with self.assertRaises(ValueError):
+            generate_character_sprite(self.profile, size=(32, 32))
+        with self.assertRaises(ValueError):
+            generate_character_sprite(self.profile, progress=1.5)
+        with self.assertRaises(ValueError):
+            generate_character_sprite(self.profile, progress=True)
+
+    def test_sprite_set_rejects_invalid_scene_collection(self):
+        from nexora_character_asset_generator import generate_character_sprite_set
+        with self.assertRaises(TypeError):
+            generate_character_sprite_set(self.profile, scenes={})
+        with self.assertRaises(ValueError):
+            generate_character_sprite_set(self.profile, scenes=[{}] * 6)
+
