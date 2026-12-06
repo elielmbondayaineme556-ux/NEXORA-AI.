@@ -41,6 +41,7 @@ from nexora_character_performance_engine import get_character_performance_plan
 from nexora_character_continuity_engine import (
     create_character_continuity_plan, validate_character_continuity_plan,
 )
+from nexora_character_eye_engine import get_character_eye_plan
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
@@ -512,13 +513,14 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                                scale=1.0, progress=progress,
                                expression=emotion_plan["emotion"], pose=emotion_plan["pose"],
                                interaction=interaction, gesture=emotion_plan["gesture"],
-                                art_mode=art_mode)
+                                art_mode=art_mode, pacing=infer_scene_pacing(scene))
         else:
             styled_character_profile = get_character_style_profile(character_profile, style)
             draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y, scale=1.0, progress=progress,
                           expression=emotion_plan["emotion"],
                           pose=emotion_plan["pose"], interaction=interaction,
-                          gesture=emotion_plan["gesture"], art_mode=art_mode)
+                          gesture=emotion_plan["gesture"], art_mode=art_mode,
+                          pacing=infer_scene_pacing(scene))
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     focal_x, focal_y = composition_plan["focal_anchor"]
@@ -814,6 +816,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "character_id": character_profile["character_id"],
             "continuity_module": "NEXORA CHARACTER CONTINUITY ENGINE V6.2",
             "continuity_plan": character_continuity_plan,
+            "eye_animation_module": "NEXORA CHARACTER EYE ANIMATION ENGINE V6.5",
+            "eye_animation_plans": [
+                {"scene": index + 1, **get_character_eye_plan(
+                    0.5, infer_scene_pacing(scene), get_scene_expression(scene)
+                )}
+                for index, scene in enumerate(timeline)
+            ],
             "character_assets": {
                 "module": "NEXORA CHARACTER ASSET GENERATOR",
                 "version": "4.6",
