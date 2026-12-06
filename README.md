@@ -1,6 +1,6 @@
 # NEXORA AI
 
-## Version actuelle : V8.1 — Environment Deformation Engine
+## Version actuelle : V8.2 — Scene Environment Generator
 
 Le moteur V7.8 transforme les changements environnementaux décrits explicitement dans une scène en indications de réaction bornées : pluie, vent, brouillard, éclair ou changement de lumière. Les plans sont enregistrés dans les métadonnées vidéo. Ils ne déclenchent pas encore une perception visuelle autonome, ne génèrent pas de nouveaux éléments météo et ne remplacent pas les moteurs visuels d'atmosphère et d'éclairage.
 
@@ -25,6 +25,12 @@ Le module `nexora_environment_physics_engine.py` ajoute une réponse environneme
 Le module `nexora_environment_deformation_engine.py` ajoute des effets visuels de transformation de décor pour des événements explicitement déclarés dans `environment_events` : déformation stylisée, effritement ou séparation graphique d'un élément. Les effets restent non graphiques, déterministes et limités à quatre fragments visuels par événement. Les plans sont validés, dessinés dans le rendu et exposés dans les métadonnées.
 
 **Limite actuelle :** il s'agit d'un overlay 2D de mise en scène. Il ne simule pas la résistance des matériaux, les effondrements réels, les collisions ou une destruction physique ; aucun effet n'est déclenché sans événement de storyboard explicite.
+
+### NEXORA SCENE ENVIRONMENT GENERATOR (V8.2)
+
+Le module `nexora_scene_environment_generator.py` transforme les indications de décor d'une scène en une composition 2D procédurale : forêt, ville, océan, désert, montagnes, intérieur ou univers fantastique. Il adapte sa palette et ses détails aux modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ. Le plan est déterministe, validé et intégré au rendu ainsi qu'aux métadonnées vidéo.
+
+**Limite actuelle :** ce générateur construit des formes et couches 2D légères à partir du texte de la scène. Il ne produit pas encore des décors photoréalistes, des images dessinées par un modèle neuronal, ni une géométrie 3D détaillée.
 
 ## Version actuelle : V7.7 — Environment Attention Timing Engine
 
