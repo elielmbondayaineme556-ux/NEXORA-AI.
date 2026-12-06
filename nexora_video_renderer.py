@@ -48,6 +48,7 @@ from nexora_audio_activity_engine import build_audio_activity_track, get_audio_a
 from nexora_character_scene_performance_engine import (
     create_scene_performance_plan, validate_scene_performance_plan,
 )
+from nexora_multi_character_renderer import create_multi_character_layout
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -503,66 +504,79 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     )
     draw = ImageDraw.Draw(image, "RGBA")
 
-    # A recurring illustrated character remains visually consistent across scenes.
-    if character_profile is not None:
+    # V7.1: render a real cast of distinct 2D characters when the scene defines 2+ actors.
+    cast_layout = create_multi_character_layout(scene, scene_performance_plan)
+    if len(cast_layout) >= 2:
+        for actor_layout in cast_layout:
+            actor_scene = {"title": actor_layout["character_id"],
+                           "story_beat": actor_layout["description"]}
+            actor_profile = get_character_style_profile(
+                create_character_profile([actor_scene]), style
+            )
+            actor_emotion = actor_layout["emotion"]
+            actor_body_plan = get_character_body_language_plan(
+                actor_emotion, progress, infer_scene_pacing(scene)
+            )
+            if not validate_character_body_language_plan(actor_body_plan):
+                raise ValueError("Plan corporel multi-personnage invalide.")
+            actor_is_speaker = actor_layout["role"] == "speaker"
+            actor_lipsync = get_character_lipsync_plan(
+                speech_progress if actor_is_speaker else 0.0,
+                speech_active if actor_is_speaker else False,
+                infer_scene_pacing(scene), actor_emotion,
+                audio_energy=audio_energy if actor_is_speaker else None,
+            )
+            validate_character_lipsync_plan(actor_lipsync)
+            draw_character(
+                draw, actor_profile, actor_layout["x"], actor_layout["y"],
+                scale=actor_layout["scale"], progress=progress,
+                expression=actor_emotion, pose="standing", art_mode=art_mode,
+                pacing=infer_scene_pacing(scene),
+                mouth_opening=actor_lipsync["mouth_opening"],
+                mouth_shape=actor_lipsync["mouth_shape"],
+                body_language_plan=actor_body_plan,
+            )
+    # Preserve the established single-character renderer and sprite path unchanged.
+    elif character_profile is not None:
         subject_x, subject_y = composition_plan["subject_anchor"]
-        moved_subject_x = max(
-            56, min(WIDTH - 56, subject_x + character_path_plan["offset_x"])
-        )
-        moved_subject_y = max(
-            80, min(HEIGHT - 65, subject_y + character_path_plan["offset_y"])
-        )
+        moved_subject_x = max(56, min(WIDTH - 56, subject_x + character_path_plan["offset_x"]))
+        moved_subject_y = max(80, min(HEIGHT - 65, subject_y + character_path_plan["offset_y"]))
         if isinstance(character_sprite_set, dict):
             sprite_key = f"{character_motion_plan['pose']}_{character_motion_plan['expression']}"
             if sprite_key in character_sprite_set.get("sprites", {}):
                 sprite = generate_character_sprite(
-                    character_profile,
-                    pose=character_motion_plan["pose"],
-                    expression=character_motion_plan["expression"],
-                    visual_style=style,
-                    progress=character_motion_plan["sprite_progress"],
-                    art_mode=art_mode,
+                    character_profile, pose=character_motion_plan["pose"],
+                    expression=character_motion_plan["expression"], visual_style=style,
+                    progress=character_motion_plan["sprite_progress"], art_mode=art_mode,
                     mouth_opening=lipsync_plan["mouth_opening"],
                     mouth_shape=lipsync_plan["mouth_shape"],
                 )
                 sprite_width = 112
                 sprite_height = max(1, round(sprite.height * sprite_width / sprite.width))
                 sprite = sprite.resize((sprite_width, sprite_height), Image.Resampling.LANCZOS)
-                sprite = sprite.rotate(
-                    -character_physics_plan["lean_degrees"],
-                    resample=Image.Resampling.BICUBIC,
-                    expand=False,
-                )
+                sprite = sprite.rotate(-character_physics_plan["lean_degrees"],
+                    resample=Image.Resampling.BICUBIC, expand=False)
                 sprite_left = int(moved_subject_x - sprite_width / 2 + character_motion_plan["horizontal_offset"])
-                physics_y = (
-                    character_physics_plan["settle_offset"]
-                    - character_physics_plan["bounce_offset"]
-                )
-                sprite_top = int(
-                    moved_subject_y - sprite_height * 0.68
-                    + character_motion_plan["vertical_offset"] + physics_y
-                )
+                physics_y = character_physics_plan["settle_offset"] - character_physics_plan["bounce_offset"]
+                sprite_top = int(moved_subject_y - sprite_height * 0.68
+                    + character_motion_plan["vertical_offset"] + physics_y)
                 image.paste(sprite, (sprite_left, sprite_top), sprite)
             else:
                 styled_character_profile = get_character_style_profile(character_profile, style)
                 draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y,
-                               scale=1.0, progress=progress,
-                               expression=emotion_plan["emotion"], pose=emotion_plan["pose"],
-                               interaction=interaction, gesture=emotion_plan["gesture"],
-                                art_mode=art_mode, pacing=infer_scene_pacing(scene),
-                               mouth_opening=lipsync_plan["mouth_opening"],
-                               mouth_shape=lipsync_plan["mouth_shape"],
-                               body_language_plan=body_language_plan)
+                    scale=1.0, progress=progress, expression=emotion_plan["emotion"],
+                    pose=emotion_plan["pose"], interaction=interaction,
+                    gesture=emotion_plan["gesture"], art_mode=art_mode,
+                    pacing=infer_scene_pacing(scene), mouth_opening=lipsync_plan["mouth_opening"],
+                    mouth_shape=lipsync_plan["mouth_shape"], body_language_plan=body_language_plan)
         else:
             styled_character_profile = get_character_style_profile(character_profile, style)
-            draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y, scale=1.0, progress=progress,
-                          expression=emotion_plan["emotion"],
-                          pose=emotion_plan["pose"], interaction=interaction,
-                          gesture=emotion_plan["gesture"], art_mode=art_mode,
-                          pacing=infer_scene_pacing(scene),
-                          mouth_opening=lipsync_plan["mouth_opening"],
-                          mouth_shape=lipsync_plan["mouth_shape"],
-                          body_language_plan=body_language_plan)
+            draw_character(draw, styled_character_profile, moved_subject_x, moved_subject_y,
+                scale=1.0, progress=progress, expression=emotion_plan["emotion"],
+                pose=emotion_plan["pose"], interaction=interaction, gesture=emotion_plan["gesture"],
+                art_mode=art_mode, pacing=infer_scene_pacing(scene),
+                mouth_opening=lipsync_plan["mouth_opening"],
+                mouth_shape=lipsync_plan["mouth_shape"], body_language_plan=body_language_plan)
 
     # The moving foreground subject adds a gentle parallax/camera-motion illusion.
     focal_x, focal_y = composition_plan["focal_anchor"]
