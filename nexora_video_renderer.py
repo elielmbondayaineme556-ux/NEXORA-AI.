@@ -86,6 +86,9 @@ from nexora_scene_environment_generator import (
 from nexora_world_consistency_engine import (
     create_world_consistency_plans, validate_world_consistency_plan,
 )
+from nexora_depth_parallax_engine import (
+    create_depth_parallax_plan, apply_depth_parallax, validate_depth_parallax_plan,
+)
 from nexora_world_detail_engine import (
     create_world_detail_plan, draw_world_detail_plan, validate_world_detail_plan,
 )
@@ -976,6 +979,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     shot_plan=director_scene.get("shot"),
                 )
                 frame = apply_camera_transform(frame, camera_transform)
+                parallax_plan = create_depth_parallax_plan(scene, frame_index / max(frame_count - 1, 1), camera_transform)
+                if not validate_depth_parallax_plan(parallax_plan):
+                    raise ValueError("Plan de parallaxe invalide.")
+                frame = apply_depth_parallax(frame, parallax_plan)
                 if scene_index == 1:
                     frame = _apply_scene_fade(frame, frame_index, frame_count)
                 elif frame_index < TRANSITION_FRAMES:
@@ -1189,6 +1196,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 for index, scene in enumerate(timeline)
             ],
             "world_lighting_module": "NEXORA WORLD LIGHTING CONTINUITY ENGINE V8.5",
+            "depth_parallax_module": "NEXORA SCENE DEPTH & PARALLAX ENGINE V8.6",
+            "depth_parallax_plans": [create_depth_parallax_plan(scene, 0.5) for scene in timeline],
             "world_lighting_plans": world_lighting_plans,
             "environment_deformation_plans": [
                 create_environment_deformation_plan(scene, 0.5)
