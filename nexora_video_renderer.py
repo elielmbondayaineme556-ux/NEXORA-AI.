@@ -39,6 +39,7 @@ from nexora_character_motion_engine import get_scene_character_motion_plan
 from nexora_character_physics_engine import get_character_physics_plan
 from nexora_character_movement_engine import get_character_movement_plan
 from nexora_character_path_engine import get_character_path_plan
+from nexora_cinematic_action_engine import create_cinematic_action_plan, draw_cinematic_action_effects
 
 
 WIDTH = 640
@@ -412,6 +413,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     # A simple environment gives each scene a recognizable visual identity.
     theme = _scene_theme(scene)
     _draw_scene_environment(draw, theme, accent, progress)
+    action_plan = create_cinematic_action_plan(scene, progress, art_mode)
+    draw_cinematic_action_effects(draw, action_plan, accent)
     composition_plan = get_scene_composition_plan(scene, progress)
     visual_quality_plan = get_scene_visual_quality_plan(scene, progress)
     components = visual_quality_plan["components"]
