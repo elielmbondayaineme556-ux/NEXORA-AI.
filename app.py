@@ -200,7 +200,7 @@ HTML = """
         result.textContent =
           "Vidéo créée : " + data.video.width + "×" + data.video.height +
           " · " + data.video.fps + " images/s · " + data.video.duration_seconds + " secondes" +
-          " · Style : " + data.video.visual_style_label +
+          " · Mode : " + data.video.art_direction.label + " · Style : " + data.video.visual_style_label +
           " · Audio : ambiance " + data.video.audio.style +
           " · Voix : " + data.video.speech.speech_status;
         const player = document.createElement("video");
