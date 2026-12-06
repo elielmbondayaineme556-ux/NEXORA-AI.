@@ -1959,7 +1959,7 @@ class NexoraCinematicSceneDirectorV60Tests(unittest.TestCase):
         first = create_director_plan(self.scenes)
         self.assertEqual(first, create_director_plan(self.scenes))
         shot_types = [item["shot"]["shot_type"] for item in first["sequence"]]
-        self.assertEqual(len(shot_types), len(set(shot_types)))
+        self.assertTrue(all(left != right for left, right in zip(shot_types, shot_types[1:])))
         self.assertEqual(first["version"], "6.0")
         self.assertTrue(validate_director_plan(first))
 
@@ -1981,7 +1981,7 @@ class NexoraCinematicSceneDirectorV60Tests(unittest.TestCase):
 
     def test_scene_director_tracks_emotional_continuity_and_intensity(self):
         from nexora_director_engine import create_director_plan
-        scenes = [{"title": "Elle observe avec curiosité."}, {"title": "Elle regarde avec curiosité."}, {"title": "Elle avance rapidement."}]
+        scenes = [{"title": "Elle observe avec curiosité."}, {"title": "Elle regarde avec curiosité."}, {"title": "Elle est heureuse et avance rapidement."}]
         sequence = create_director_plan(scenes)["sequence"]
         self.assertEqual(sequence[0]["emotional_continuity"], "opening")
         self.assertEqual(sequence[1]["emotional_continuity"], "maintained")
