@@ -24,7 +24,7 @@ class EnvironmentAnimationEngineTests(unittest.TestCase):
         self.assertEqual(plan["effects"], [])
 
     def test_wind_fog_and_light_are_supported_in_both_modes(self):
-        scene = {"environment_changes": ["vent", "brouillard", "changement de lumière"]}
+        scene = {"environment_changes": ["vent", "brouillard", "la lumière change"]}
         for mode in ("cinema_realiste", "manga_animation"):
             plan = create_environment_animation_plan(scene, 0.5, mode)
             self.assertTrue(validate_environment_animation_plan(plan))
