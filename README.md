@@ -1,6 +1,12 @@
 # NEXORA AI
 
-## Version actuelle : V8.9 — Cinematic Light & Atmosphere Director
+## Version actuelle : V9.1 — Mobile Readiness & Server Status
+
+### NEXORA ANDROID CREATION STUDIO — V9.1
+
+L'atelier mobile `/mobile` affiche maintenant l'état du serveur au chargement : version de l'application, version du moteur, disponibilité du rendu MP4 et état indicatif du moteur vocal optionnel. En cas d'échec de connexion, l'interface indique de vérifier le serveur Codespaces et son port.
+
+**Précision importante :** V9.1 est une interface web adaptée au navigateur Android, pas encore une application APK native. Le téléphone pilote l'atelier ; le rendu vidéo est exécuté sur le serveur Codespaces. Le moteur de rendu actuel reste procédural 2D.
 
 ### NEXORA CINEMATIC LIGHT & ATMOSPHERE DIRECTOR (V8.9)
 
