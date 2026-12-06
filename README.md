@@ -270,3 +270,10 @@ Le moteur lit l'énergie RMS réelle des fichiers WAV de narration synthétisés
 Le moteur coordonne une courbe expressive en quatre phases (anticipation, montée, maintien et relâchement) avec l'émotion détectée dans la scène. Il module légèrement l'emphase de la bouche pendant la narration à partir de l'intensité expressive et, si disponible, de l'énergie audio mesurée par V6.7. Les plans sont validés et exposés dans les métadonnées du rendu.
 
 **Limite actuelle :** les émotions sont déduites des indications textuelles du storyboard et d'une courbe procédurale. Le moteur ne lit pas encore les émotions réelles dans une voix, un visage filmé ou une performance humaine ; il ne réalise pas de capture faciale neuronale.
+
+
+## V7.1 — NEXORA MULTI-CHARACTER SCENE RENDERER
+
+Lorsque le storyboard fournit au moins deux personnages dans `characters` ou `cast`, le rendu place maintenant plusieurs silhouettes 2D distinctes dans la même image. Chaque personnage reçoit une position horizontale stable, une échelle adaptée à la taille du groupe, son profil visuel déterministe et son expression. Le personnage désigné comme intervenant peut recevoir l'animation de bouche liée à la narration ; les autres restent sans animation de parole. Le chemin historique à personnage unique est conservé lorsque la scène ne définit pas de groupe.
+
+Les deux modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ sont pris en charge. **Limite actuelle :** les personnages sont des dessins 2D procéduraux ; leurs interactions corporelles restent simples. Cette version ne produit pas encore de véritables acteurs 3D, de mouvements complexes de contact ou des images photoréalistes générées par un modèle entraîné.
