@@ -23,6 +23,7 @@ from nexora_character_asset_exporter import create_character_sprite_archive
 from nexora_character_motion_exporter import create_character_motion_archive
 from nexora_mobile_ui import MOBILE_HTML
 from nexora_scene_editing import apply_scene_edits
+from nexora_timeline_engine import apply_timeline_edits, create_timeline_plan, validate_timeline_plan
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -417,7 +418,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "9.2",
+        "version": "9.3",
         "engine_version": "8.9",
         "art_direction_modes": ["cinema_realiste", "manga_animation"],
         "engine": get_engine_status(),
@@ -471,6 +472,9 @@ def generate():
         asset_catalog = build_asset_catalog(world_blueprint)
         plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
         plan["scenes"] = apply_scene_edits(plan["scenes"], data.get("scene_edits"))
+        plan["scenes"] = apply_timeline_edits(plan["scenes"], data.get("timeline_edits"))
+        timeline_plan = create_timeline_plan(plan["scenes"])
+        validate_timeline_plan(timeline_plan)
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
         art_direction = create_art_direction_plan(data.get("mode", "cinema_realiste"))
@@ -487,6 +491,7 @@ def generate():
             "world": world_blueprint,
             "assets": asset_catalog,
             "plan": plan,
+            "timeline_plan": timeline_plan,
             "motion": motion,
             "render_manifest": render_manifest,
             "art_direction": art_direction,
@@ -516,10 +521,14 @@ def render_video():
         asset_catalog = build_asset_catalog(world_blueprint)
         plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
         plan["scenes"] = apply_scene_edits(plan["scenes"], data.get("scene_edits"))
+        plan["scenes"] = apply_timeline_edits(plan["scenes"], data.get("timeline_edits"))
+        timeline_plan = create_timeline_plan(plan["scenes"])
+        validate_timeline_plan(timeline_plan)
         motion = create_motion_plan(plan["scenes"])
         manifest = create_render_manifest(plan, motion, output_format="mp4")
         art_direction = create_art_direction_plan(data.get("mode", "cinema_realiste"))
         manifest["art_direction"] = art_direction
+        manifest["timeline_engine"] = timeline_plan
         filename = f"nexora_{uuid4().hex}.mp4"
         VIDEO_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         output_path = VIDEO_OUTPUT_DIR / filename
@@ -538,6 +547,7 @@ def render_video():
             "world": world_blueprint,
             "assets": asset_catalog,
             "video": video,
+            "timeline_plan": timeline_plan,
             "video_url": f"/videos/{filename}"
         })
     except (TypeError, ValueError, RuntimeError, OSError) as error:
