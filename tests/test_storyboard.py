@@ -2419,3 +2419,65 @@ class NexoraCharacterBodyLanguageEngineV69Tests(unittest.TestCase):
             )
             self.assertEqual(frame.size, (640, 360))
             self.assertEqual(frame.mode, "RGB")
+
+
+class NexoraCharacterScenePerformanceEngineV70Tests(unittest.TestCase):
+    def test_scene_performance_coordinates_speaker_and_listener(self):
+        from nexora_character_scene_performance_engine import (
+            create_scene_performance_plan, validate_scene_performance_plan,
+        )
+        scene = {"speaker": "Amina", "characters": [
+            {"name": "Amina", "emotion": "determined"},
+            {"name": "Noah", "emotion": "curious"},
+        ]}
+        plan = create_scene_performance_plan(scene, 0.5)
+        self.assertEqual(plan["version"], "7.0")
+        self.assertEqual(plan["speaker_id"], "Amina")
+        self.assertEqual([a["role"] for a in plan["actors"]], ["speaker", "listener"])
+        self.assertEqual(plan["actors"][1]["gaze_target"], "toward_speaker")
+        self.assertTrue(validate_scene_performance_plan(plan))
+
+    def test_scene_performance_phases_change_over_time(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        scene = {"characters": ["Amina", "Noah"]}
+        phases = [create_scene_performance_plan(scene, p)["phase"]
+                  for p in (0.1, 0.5, 0.9)]
+        self.assertEqual(phases, ["opening", "exchange", "response"])
+
+    def test_scene_performance_is_deterministic_and_bounded(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        scene = {"characters": ["Amina", "Noah", "Milo"]}
+        plan = create_scene_performance_plan(scene, 0.5)
+        self.assertEqual(plan, create_scene_performance_plan(scene, 0.5))
+        self.assertLessEqual(plan["cast_size"], 8)
+        for actor in plan["actors"]:
+            self.assertTrue(0.0 <= actor["gesture_intensity"] <= 1.0)
+            self.assertTrue(0.0 <= actor["turn_weight"] <= 1.0)
+
+    def test_scene_performance_handles_missing_or_invalid_cast_entries(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        plan = create_scene_performance_plan(
+            {"characters": ["", None, {"name": "Amina", "emotion": "unknown"}]}, 0.4
+        )
+        self.assertEqual(plan["cast_size"], 2)
+        self.assertEqual(plan["actors"][0]["emotion"], "neutral")
+        self.assertEqual(plan["actors"][1]["emotion"], "neutral")
+
+    def test_scene_performance_rejects_invalid_inputs(self):
+        from nexora_character_scene_performance_engine import create_scene_performance_plan
+        with self.assertRaises(TypeError):
+            create_scene_performance_plan("not a scene")
+        with self.assertRaises(TypeError):
+            create_scene_performance_plan({}, "middle")
+
+    def test_renderer_records_scene_performance_for_both_art_modes(self):
+        from nexora_character_engine import create_character_profile
+        from nexora_video_renderer import _make_frame
+        profile = create_character_profile([{"title": "Amina et Noah discutent"}])
+        scene = {"title": "Dialogue", "visual_prompt": "Deux amis discutent.",
+                 "characters": ["Amina", "Noah"], "speaker": "Amina"}
+        for mode in ("cinema_realiste", "manga_animation"):
+            frame = _make_frame(scene, 1, 1, 3, 12,
+                                character_profile=profile, art_mode=mode)
+            self.assertEqual(frame.size, (640, 360))
+            self.assertEqual(frame.mode, "RGB")
