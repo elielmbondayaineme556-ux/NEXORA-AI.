@@ -1,7 +1,7 @@
-"""NEXORA CHARACTER LIP-SYNC ENGINE V6.6.
+"""NEXORA CHARACTER LIP-SYNC ENGINE V6.7.
 
-Deterministic approximate mouth timing driven by narration segment timestamps.
-This is not waveform analysis or phoneme-level lip synchronization.
+Approximate mouth motion driven by narration timing and optional WAV energy.
+WAV energy modulation is not word recognition or phoneme-level lip synchronization.
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def get_character_lipsync_plan(
 
     return {
         "module": "NEXORA CHARACTER LIP-SYNC ENGINE",
-        "version": "6.6",
+        "version": "6.7",
         "progress": position,
         "speech_active": speech_active,
         "mouth_opening": round(opening, 4),
@@ -78,7 +78,7 @@ def validate_character_lipsync_plan(plan: dict) -> bool:
     """Validate a lip-sync plan before it reaches the character renderer."""
     if not isinstance(plan, dict) or plan.get("module") != "NEXORA CHARACTER LIP-SYNC ENGINE":
         raise ValueError("Plan de synchronisation labiale invalide.")
-    if plan.get("version") != "6.6" or plan.get("mouth_shape") not in SHAPES:
+    if plan.get("version") != "6.7" or plan.get("mouth_shape") not in SHAPES:
         raise ValueError("Version ou forme de bouche invalide.")
     opening = plan.get("mouth_opening")
     progress = plan.get("progress")
