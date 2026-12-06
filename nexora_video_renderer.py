@@ -31,6 +31,9 @@ from nexora_texture_engine import get_scene_texture_plan, draw_scene_textures
 from nexora_material_engine import get_scene_material_plan, draw_scene_materials
 from nexora_visual_quality_engine import get_scene_visual_quality_plan
 from nexora_scene_composition_engine import get_scene_composition_plan
+from nexora_cinematic_composition_engine import (
+    create_cinematic_composition_plan, validate_cinematic_composition_plan,
+)
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter, ImageOps
 from nexora_art_direction_engine import create_art_direction_plan
 from nexora_image_asset_generator import generate_scene_asset_images
@@ -505,6 +508,15 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
     action_plan = create_cinematic_action_plan(scene, progress, art_mode)
     draw_cinematic_action_effects(draw, action_plan, accent)
     composition_plan = get_scene_composition_plan(scene, progress)
+    cast_value = scene.get("characters", 1)
+    cast_count = len(cast_value) if isinstance(cast_value, list) else (cast_value if isinstance(cast_value, int) and not isinstance(cast_value, bool) else 1)
+    cast_count = max(1, min(8, cast_count))
+    cinematic_composition_plan = create_cinematic_composition_plan(
+        scene, composition_plan, progress, cast_count
+    )
+    if not validate_cinematic_composition_plan(cinematic_composition_plan):
+        raise ValueError("Plan de composition cinématographique invalide.")
+    composition_plan = {**composition_plan, "subject_anchor": cinematic_composition_plan["subject_anchor"]}
     visual_quality_plan = get_scene_visual_quality_plan(scene, progress)
     components = visual_quality_plan["components"]
     depth_plan = components["depth"]
@@ -1226,6 +1238,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             "material_module": "NEXORA MATERIAL ENGINE",
             "visual_quality_module": "NEXORA VISUAL QUALITY ENGINE V4.0",
             "scene_composition_module": "NEXORA SCENE COMPOSITION ENGINE V4.1",
+            "cinematic_composition_module": "NEXORA CINEMATIC ENVIRONMENT COMPOSITION V8.7",
+            "cinematic_composition_plans": [
+                create_cinematic_composition_plan(
+                    scene, get_scene_composition_plan(scene, 0.5), 0.5,
+                    max(1, min(8, len(scene.get("characters", [])) if isinstance(scene.get("characters"), list) else 1))
+                ) for scene in timeline
+            ],
             "scene_composition_plans": [
                 {"scene": index + 1, **get_scene_composition_plan(scene, 0.5)}
                 for index, scene in enumerate(timeline)
