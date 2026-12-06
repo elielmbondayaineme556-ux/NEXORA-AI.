@@ -28,6 +28,9 @@ MOBILE_HTML = """<!doctype html>
     .scene { border-top:1px solid #34435c; padding:12px 0; }
     .scene h3 { margin:0 0 6px; color:#a9c8ff; font-size:1rem; }
     .scene p { margin:4px 0; color:#d4dced; line-height:1.45; }
+    .scene input,.scene textarea { width:100%; margin:7px 0; border:1px solid #435574; border-radius:10px; background:#0e1728; color:#fff; padding:11px; font:inherit; }
+    .scene input { min-height:44px; font-weight:700; }
+    .scene textarea { min-height:92px; resize:vertical; }
     video { display:block; width:100%; margin-top:12px; border-radius:12px; background:#050914; }
     a { color:#a9c8ff; }
     .tag { display:inline-block; border:1px solid #496080; border-radius:99px; padding:5px 9px; color:#c8d8f2; font-size:.78rem; }
@@ -37,7 +40,7 @@ MOBILE_HTML = """<!doctype html>
 <body>
 <main>
   <header>
-    <div class="eyebrow">ATELIER DE CRÉATION · V9.1</div>
+    <div class="eyebrow">ATELIER DE CRÉATION · V9.2</div>
     <h1>NEXORA AI</h1>
     <p class="intro">Transforme ton idée en storyboard, puis lance une courte vidéo animée de démonstration.</p>
     <span class="tag">Optimisé pour écran mobile</span>
@@ -74,7 +77,7 @@ MOBILE_HTML = """<!doctype html>
     <p id="status" class="status">En attente de ton idée.</p>
     <div id="results"></div>
   </section>
-  <p class="hint">Prototype V9.1 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
+  <p class="hint">Prototype V9.2 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
 </main>
 <script>
 (() => {
@@ -89,6 +92,7 @@ MOBILE_HTML = """<!doctype html>
   const storyboardButton = document.getElementById("storyboard");
   const renderButton = document.getElementById("render");
   let busy = false;
+  let currentScenes = [];
   const setBusy = (value, message) => {
     busy = value;
     storyboardButton.disabled = value;
@@ -114,6 +118,36 @@ MOBILE_HTML = """<!doctype html>
     }
   };
   checkSystem();
+  const renderSceneEditor = (scenes) => {
+    currentScenes = scenes.map((scene) => ({
+      title: scene.title || "Séquence",
+      visual_direction: scene.visual_direction || scene.description || ""
+    }));
+    results.replaceChildren();
+    currentScenes.forEach((scene, index) => {
+      const article = document.createElement("article");
+      article.className = "scene";
+      const heading = document.createElement("h3");
+      heading.textContent = "Scène " + (index + 1) + " · Modifier";
+      const titleLabel = document.createElement("label");
+      titleLabel.textContent = "Titre de la scène";
+      const titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.maxLength = 120;
+      titleInput.value = scene.title;
+      titleInput.setAttribute("aria-label", "Titre de la scène " + (index + 1));
+      titleInput.addEventListener("input", () => { currentScenes[index].title = titleInput.value; });
+      const directionLabel = document.createElement("label");
+      directionLabel.textContent = "Description visuelle";
+      const directionInput = document.createElement("textarea");
+      directionInput.maxLength = 1000;
+      directionInput.value = scene.visual_direction;
+      directionInput.setAttribute("aria-label", "Description visuelle de la scène " + (index + 1));
+      directionInput.addEventListener("input", () => { currentScenes[index].visual_direction = directionInput.value; });
+      article.append(heading, titleLabel, titleInput, directionLabel, directionInput);
+      results.appendChild(article);
+    });
+  };
   const validIdea = () => {
     if (idea.value.trim().length < 8) {
       status.textContent = "Décris une idée d'au moins 8 caractères.";
@@ -134,16 +168,7 @@ MOBILE_HTML = """<!doctype html>
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Impossible de créer le storyboard.");
       const scenes = data.plan && Array.isArray(data.plan.scenes) ? data.plan.scenes : [];
-      scenes.forEach((scene, index) => {
-        const article = document.createElement("article");
-        article.className = "scene";
-        const heading = document.createElement("h3");
-        heading.textContent = "Scène " + (index + 1) + " — " + (scene.title || "Séquence");
-        const description = document.createElement("p");
-        description.textContent = scene.visual_direction || scene.description || "Direction visuelle préparée.";
-        article.append(heading, description);
-        results.appendChild(article);
-      });
+      renderSceneEditor(scenes);
       setBusy(false, "Storyboard prêt · " + scenes.length + " scène(s).");
     } catch (error) {
       setBusy(false, error.message);
@@ -156,7 +181,7 @@ MOBILE_HTML = """<!doctype html>
     results.replaceChildren();
     try {
       const response = await fetch("/api/render", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload())
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ ...payload(), scene_edits: currentScenes.map((scene, index) => ({ index, title: scene.title, visual_direction: scene.visual_direction })) })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Le rendu vidéo a échoué.");
