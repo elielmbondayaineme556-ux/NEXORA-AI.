@@ -2287,14 +2287,14 @@ class NexoraAudioActivityEngineV67Tests(unittest.TestCase):
                 wav_file.setnchannels(1)
                 wav_file.setsampwidth(2)
                 wav_file.setframerate(120)
-                samples = [0] * 12 + [12000] * 12 + [0] * 12
+                samples = [0] * 60 + [12000] * 60 + [0] * 60
                 wav_file.writeframes(b"".join(int(value).to_bytes(2, "little", signed=True)
                                                for value in samples))
             track = build_audio_activity_track(path, fps=12)
-            self.assertEqual(len(track), 3)
+            self.assertEqual(len(track), 18)
             self.assertEqual(get_audio_activity(track, 0.0, 12), 0.0)
-            self.assertGreater(get_audio_activity(track, 1.0, 12), 0.9)
-            self.assertEqual(get_audio_activity(track, 2.0, 12), 0.0)
+            self.assertGreater(get_audio_activity(track, 0.5, 12), 0.9)
+            self.assertEqual(get_audio_activity(track, 1.0, 12), 0.0)
 
     def test_audio_activity_handles_empty_track_and_invalid_inputs(self):
         from nexora_audio_activity_engine import build_audio_activity_track, get_audio_activity
