@@ -31,6 +31,8 @@ def generate_character_sprite(
     size: tuple[int, int] = (128, 160),
     progress: float = 0.0,
     art_mode: str = "cinema_realiste",
+    mouth_opening: float = 0.0,
+    mouth_shape: str = "closed",
 ) -> Image.Image:
     """Return one transparent reusable sprite while preserving character identity."""
     if not isinstance(character_profile, dict):
@@ -56,6 +58,7 @@ def generate_character_sprite(
         draw, styled, width // 2, round(height * 0.68),
         scale=min(width / 128, height / 160), progress=float(progress),
         expression=expression, pose=pose,
+        mouth_opening=mouth_opening, mouth_shape=mouth_shape,
     )
     apply_character_art_details(image, styled, art_mode)
     return image
