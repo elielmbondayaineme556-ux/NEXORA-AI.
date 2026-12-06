@@ -37,6 +37,9 @@ from nexora_cinematic_audio_experience import (
     create_cinematic_audio_experience_plan,
     validate_cinematic_audio_experience_plan,
 )
+from nexora_audio_quality_engine import (
+    create_audio_quality_plan, validate_audio_quality_plan,
+)
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
@@ -936,6 +939,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         music_direction_plan, audio_master_plan, audio_timeline_sync_plan,
     )
     validate_cinematic_audio_experience_plan(cinematic_audio_experience_plan)
+    audio_quality_plan = create_audio_quality_plan(cinematic_audio_experience_plan)
+    validate_audio_quality_plan(audio_quality_plan)
     completed = []
     if segments is not None:
         if not isinstance(segments, list) or len(segments) > MAX_SCENES:
@@ -1399,6 +1404,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "music_direction": music_direction_plan,
         "cinematic_audio_experience_module": "NEXORA CINEMATIC AUDIO EXPERIENCE V10.0",
         "cinematic_audio_experience": cinematic_audio_experience_plan,
+        "audio_quality_module": "NEXORA AUDIO QUALITY ENGINE V10.1",
+        "audio_quality": audio_quality_plan,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "speech": speech_info,
