@@ -473,6 +473,7 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                     expression=character_motion_plan["expression"],
                     visual_style=style,
                     progress=character_motion_plan["sprite_progress"],
+                    art_mode=art_mode,
                 )
                 sprite_width = 112
                 sprite_height = max(1, round(sprite.height * sprite_width / sprite.width))
@@ -633,7 +634,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     validate_director_plan(director_plan)
     character_profile = create_character_profile(timeline)
     character_sprite_set = generate_character_sprite_set(
-        character_profile, timeline, visual_style=style
+        character_profile, timeline, visual_style=style,
+        art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste")
     )
 
     destination = Path(output_path)
