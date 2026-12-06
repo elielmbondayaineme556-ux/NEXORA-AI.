@@ -37,7 +37,7 @@ MOBILE_HTML = """<!doctype html>
 <body>
 <main>
   <header>
-    <div class="eyebrow">ATELIER DE CRÉATION · V9.0</div>
+    <div class="eyebrow">ATELIER DE CRÉATION · V9.1</div>
     <h1>NEXORA AI</h1>
     <p class="intro">Transforme ton idée en storyboard, puis lance une courte vidéo animée de démonstration.</p>
     <span class="tag">Optimisé pour écran mobile</span>
@@ -74,7 +74,7 @@ MOBILE_HTML = """<!doctype html>
     <p id="status" class="status">En attente de ton idée.</p>
     <div id="results"></div>
   </section>
-  <p class="hint">Prototype V9.0 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
+  <p class="hint">Prototype V9.1 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
 </main>
 <script>
 (() => {
