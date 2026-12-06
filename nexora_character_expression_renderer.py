@@ -49,7 +49,7 @@ def draw_expression_details(draw, x: float, y: float, scale: float,
         return {**plan, "timing": timing}
     alpha = max(0, min(255, int(210 * opacity)))
     dark = (35, 40, 55, alpha)
-    width = max(1, int((2.4 if art_mode == "manga_animation" else 1.5) * scale * max(0.35, timing["expression_strength"]))))
+    width = max(1, int((2.4 if art_mode == "manga_animation" else 1.5) * scale * max(0.35, timing["expression_strength"])))
     eye_y = y - (39 if archetype == "robot" else 45) * scale
     if archetype == "robot":
         if expression in {"happy", "surprised"}:
