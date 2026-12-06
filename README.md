@@ -1,6 +1,14 @@
 # NEXORA AI
 
-## Version actuelle : V8.2 — Scene Environment Generator
+## Version actuelle : V8.3 — World Consistency Engine
+
+### NEXORA WORLD CONSISTENCY ENGINE (V8.3)
+
+Le module `nexora_world_consistency_engine.py` prépare une signature visuelle stable par lieu à travers les scènes. Les champs `location_id`, `environment_id` ou `world_id` permettent de relier explicitement plusieurs scènes au même endroit ; les noms de lieu et le type de décor servent de solution de repli. La palette, le thème, la ligne d'horizon et le nombre de repères visuels sont réutilisés. Une palette RGB fournie via `environment_palette` ou `world_palette` est conservée. Le moteur prend en charge CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ et expose ses plans dans les métadonnées MP4.
+
+**Limite actuelle :** la continuité porte sur une signature de décor 2D procédurale. Elle ne garantit pas encore la reproduction pixel par pixel d'un décor complexe, la cohérence d'images générées par un réseau neuronal ou une géométrie 3D persistante.
+
+## Version précédente : V8.2 — Scene Environment Generator
 
 Le moteur V7.8 transforme les changements environnementaux décrits explicitement dans une scène en indications de réaction bornées : pluie, vent, brouillard, éclair ou changement de lumière. Les plans sont enregistrés dans les métadonnées vidéo. Ils ne déclenchent pas encore une perception visuelle autonome, ne génèrent pas de nouveaux éléments météo et ne remplacent pas les moteurs visuels d'atmosphère et d'éclairage.
 
