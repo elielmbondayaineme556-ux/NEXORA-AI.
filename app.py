@@ -70,6 +70,7 @@ HTML = """
     <label style="display:flex;gap:8px;align-items:center;margin-top:12px;"><input id="include-voice" type="checkbox"> Ajouter une narration française si un moteur vocal est disponible</label>
     <button id="submit" type="submit">Créer le storyboard</button>
     <button id="render-video" type="button">Créer une vidéo animée test</button>
+    <button id="export-characters" type="button">Exporter les personnages en PNG (ZIP)</button>
   </form>
   <section aria-live="polite">
     <h2>Résultat</h2>
@@ -82,10 +83,50 @@ HTML = """
     const output = document.getElementById("output");
     const submit = document.getElementById("submit");
     const renderVideoButton = document.getElementById("render-video");
+    const exportCharactersButton = document.getElementById("export-characters");
     const visualStyle = document.getElementById("visual-style");
     idea.addEventListener("input", () => {
       document.getElementById("counter").textContent = idea.value.length;
     });
+
+    exportCharactersButton.addEventListener("click", async () => {
+      if (idea.value.trim().length < 8) {
+        output.textContent = "Écris d'abord une idée d'au moins 8 caractères.";
+        output.className = "error";
+        return;
+      }
+      exportCharactersButton.disabled = true;
+      output.textContent = "NEXORA CHARACTER ASSET EXPORTER prépare les sprites PNG...";
+      output.className = "muted";
+      try {
+        const response = await fetch("/api/character-assets/export", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({idea: idea.value, style: visualStyle.value})
+        });
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || "L'export des personnages a échoué.");
+        }
+        const archive = await response.blob();
+        const url = URL.createObjectURL(archive);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "nexora-character-assets.zip";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        output.textContent = "Archive ZIP des personnages préparée : sprites PNG transparents et manifeste JSON.";
+        output.className = "muted";
+      } catch (error) {
+        output.textContent = error.message;
+        output.className = "error";
+      } finally {
+        exportCharactersButton.disabled = false;
+      }
+    });
+
     renderVideoButton.addEventListener("click", async () => {
       if (idea.value.trim().length < 8) {
         output.textContent = "Écris d'abord une idée d'au moins 8 caractères.";
