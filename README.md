@@ -1,5 +1,13 @@
 # NEXORA AI
 
+## Version actuelle : V9.8 — NEXORA Music Generation Engine
+
+### NEXORA MUSIC GENERATION ENGINE — V9.8
+
+Le module `nexora_music_generation_engine.py` compose une piste musicale WAV originale à partir de motifs mélodiques, d'accords simples et de pulsations rythmiques. Il adapte le profil musical à l'intention détectée dans chaque scène (merveille, tension, joie, action, calme ou équilibre), conserve une graine pour reproduire le même résultat et prend en charge CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ. La piste est ajoutée au mixage MP4 ; son niveau est abaissé pendant les intervalles de narration.
+
+**Limite actuelle :** il s'agit de composition algorithmique procédurale, avec sons synthétiques simples. Ce n'est pas encore un modèle neuronal de composition, un orchestre virtuel réaliste ou un système de génération musicale de qualité studio.
+
 ## Version actuelle : V9.7 — NEXORA Audio Master Engine
 
 ### NEXORA AUDIO MASTER ENGINE — V9.7
