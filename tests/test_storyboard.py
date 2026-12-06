@@ -1897,3 +1897,49 @@ class NexoraCharacterPathEngineV53Tests(unittest.TestCase):
         self.assertAlmostEqual(draw_character.call_args.args[2], anchor_x + 12.0)
         self.assertAlmostEqual(draw_character.call_args.args[3], anchor_y - 3.0)
         self.assertEqual(frame.size, (640, 360))
+
+
+class NexoraCinematicShotDirectorV59Tests(unittest.TestCase):
+    def test_shot_director_selects_dynamic_framing_for_action(self):
+        from nexora_shot_director import create_cinematic_shot_plan
+        plan = create_cinematic_shot_plan({"title": "Combat final", "visual_prompt": "Un duel spectaculaire"}, 2)
+        self.assertEqual(plan["shot_type"], "action_dynamic")
+        self.assertEqual(plan["framing"], "dynamic_medium_wide")
+
+    def test_shot_director_selects_emotional_close_up(self):
+        from nexora_shot_director import create_cinematic_shot_plan
+        plan = create_cinematic_shot_plan({"title": "Elle découvre une lumière incroyable"}, 2)
+        self.assertEqual(plan["shot_type"], "emotional_close_up")
+        self.assertEqual(plan["emotion"], "surprised")
+
+    def test_shot_director_selects_establishing_wide_for_first_scene(self):
+        from nexora_shot_director import create_cinematic_shot_plan
+        plan = create_cinematic_shot_plan({"title": "Un paysage paisible"}, 1)
+        self.assertEqual(plan["shot_type"], "establishing_wide")
+        self.assertLess(plan["scale_factor"], 1.0)
+
+    def test_shot_director_is_deterministic_and_supports_manga(self):
+        from nexora_shot_director import create_cinematic_shot_plan
+        scene = {"title": "Une exploratrice observe la cité", "visual_prompt": "Elle est curieuse"}
+        first = create_cinematic_shot_plan(scene, 2, "manga_animation")
+        second = create_cinematic_shot_plan(scene, 2, "manga_animation")
+        self.assertEqual(first, second)
+        self.assertEqual(first["visual_language"], "manga_panel_emphasis")
+
+    def test_shot_director_rejects_invalid_input(self):
+        from nexora_shot_director import create_cinematic_shot_plan
+        with self.assertRaises(TypeError):
+            create_cinematic_shot_plan(None)
+        with self.assertRaises(ValueError):
+            create_cinematic_shot_plan({}, 0)
+
+    def test_camera_engine_applies_shot_framing_with_bounds(self):
+        from nexora_camera_engine import get_cinematic_camera_transform
+        from nexora_shot_director import create_cinematic_shot_plan
+        scene = {"title": "Elle découvre une lumière incroyable"}
+        shot = create_cinematic_shot_plan(scene, 2)
+        start = get_cinematic_camera_transform(scene, 0.0, shot_plan=shot)
+        end = get_cinematic_camera_transform(scene, 1.0, shot_plan=shot)
+        self.assertEqual(end["shot_type"], "emotional_close_up")
+        self.assertGreater(end["scale"], start["scale"])
+        self.assertLessEqual(end["scale"], 1.24)
