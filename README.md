@@ -2,7 +2,7 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V6.9 — Character Body Language Engine
+## Version actuelle : V7.0 — Character Scene Performance Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, varie les cadrages, adapte les transitions au rythme et encode une courte vidéo MP4 avec son moteur graphique procédural.
 
@@ -43,7 +43,12 @@ Le module `nexora_character_asset_exporter.py` exporte les sprites RGBA du gén�
 
 Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il génère un jeu de variantes dédupliquées à partir des poses et expressions détectées dans les scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste), des identifiants de sprites stables et un paramètre de progression borné. L'identité du personnage est conservée. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
 
-#### NEXORA CHARACTER BODY LANGUAGE ENGINE (V6.9)\n\nLe module `nexora_character_body_language_engine.py` calcule une posture expressive, une inclinaison légère de la tête, une inclinaison corporelle et une intensité gestuelle selon l'émotion, le rythme et la progression de la scène. Il distingue quatre phases (anticipation, montée, maintien et relâchement), valide les amplitudes et peut moduler l'intensité avec une énergie audio fournie. Le moteur de dessin applique ces indices aux personnages 2D dans les styles CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ. Il s'agit d'animation procédurale 2D, pas de capture de mouvement ni d'animation humaine 3D.\n\n## Modules
+#
+### NEXORA CHARACTER SCENE PERFORMANCE ENGINE (V7.0)
+
+Le module `nexora_character_scene_performance_engine.py` prépare une distribution de jeu pour jusqu'à huit personnages déclarés dans une scène. Il identifie un locuteur, attribue des rôles d'écoute et d'observation, définit des cibles de regard et ajuste l'intensité des réactions selon trois phases temporelles. Le moteur vidéo calcule et consigne ces plans dans les métadonnées pour les deux modes artistiques. Cette version coordonne les intentions de jeu et les réactions dans les données de scène ; le rendu actuel ne dessine pas encore une distribution complète de plusieurs personnages distincts dans chaque image. Il s'agit d'une planification procédurale 2D, pas d'une animation multi-personnage 3D.
+
+### NEXORA CHARACTER BODY LANGUAGE ENGINE (V6.9)\n\nLe module `nexora_character_body_language_engine.py` calcule une posture expressive, une inclinaison légère de la tête, une inclinaison corporelle et une intensité gestuelle selon l'émotion, le rythme et la progression de la scène. Il distingue quatre phases (anticipation, montée, maintien et relâchement), valide les amplitudes et peut moduler l'intensité avec une énergie audio fournie. Le moteur de dessin applique ces indices aux personnages 2D dans les styles CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ. Il s'agit d'animation procédurale 2D, pas de capture de mouvement ni d'animation humaine 3D.\n\n## Modules
 - **NEXORA CHARACTER PATH ENGINE (V5.3)** : transforme les déplacements existants en trajectoires 2D de Bézier fluides et bornées ; le moteur vidéo les applique au personnage et expose les plans dans le manifeste.
 - **NEXORA CHARACTER MOVEMENT ENGINE (V5.2)** : traduit les indications explicites en marche, approche, déplacement latéral ou arrêt ; limite les déplacements et n'utilise que des cibles déjà identifiées.
 - **NEXORA CHARACTER PHYSICS ENGINE (V5.1)** : ajoute une inclinaison, un rebond et un retour amorti bornés aux sprites du rendu MP4 ; expose les plans physiques dans le manifeste.
