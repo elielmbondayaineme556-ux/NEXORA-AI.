@@ -407,7 +407,7 @@ def home():
 
 @app.get("/mobile")
 def mobile_home():
-    """Serve the lightweight, responsive NEXORA AI V9.0 mobile workspace."""
+    """Serve the lightweight, responsive NEXORA AI V9.1 mobile workspace."""
     return render_template_string(MOBILE_HTML)
 
 
@@ -416,8 +416,8 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "9.0",
-        "engine_version": "8.5",
+        "version": "9.1",
+        "engine_version": "8.9",
         "art_direction_modes": ["cinema_realiste", "manga_animation"],
         "engine": get_engine_status(),
         "speech_engine": get_speech_engine_status(),
