@@ -89,6 +89,10 @@ from nexora_world_consistency_engine import (
 from nexora_world_detail_engine import (
     create_world_detail_plan, draw_world_detail_plan, validate_world_detail_plan,
 )
+from nexora_world_lighting_continuity_engine import (
+    create_world_lighting_plans, get_world_lighting_frame_plan,
+    validate_world_lighting_plan,
+)
 from nexora_character_body_language_engine import (
     get_character_body_language_plan, validate_character_body_language_plan,
 )
@@ -461,7 +465,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 speech_progress: float = 0.0,
                 speech_active: bool = False,
                 audio_energy: float | None = None,
-                world_consistency_plan: dict | None = None) -> Image.Image:
+                world_consistency_plan: dict | None = None,
+                world_lighting_plan: dict | None = None) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     scene_performance_plan = create_scene_performance_plan(scene, progress)
     if not validate_scene_performance_plan(scene_performance_plan):
@@ -517,6 +522,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         raise ValueError("Plan de déformation environnementale invalide.")
     draw_environment_deformation(draw, environment_deformation_plan)
     lighting_plan = components["lighting"]
+    if isinstance(world_lighting_plan, dict):
+        lighting_plan = get_world_lighting_frame_plan(world_lighting_plan, progress)
     image = _apply_scene_lighting(image, lighting_plan)
     draw = ImageDraw.Draw(image, "RGBA")
     atmosphere_plan = components["atmosphere"]
@@ -811,6 +818,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     world_consistency_plans = create_world_consistency_plans(timeline, art_mode)
     if any(not validate_world_consistency_plan(plan) for plan in world_consistency_plans):
         raise ValueError("Plan de cohérence des lieux invalide.")
+    world_lighting_plans = create_world_lighting_plans(
+        timeline, world_consistency_plans
+    )
+    if any(not validate_world_lighting_plan(plan) for plan in world_lighting_plans):
+        raise ValueError("Plan de continuité lumineuse invalide.")
 
     director_plan = create_director_plan(
         timeline, art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste")
@@ -954,7 +966,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                                     speech_progress=speech_progress,
                                     speech_active=active_segment is not None,
                                     audio_energy=audio_energy,
-                                    world_consistency_plan=world_consistency_plans[scene_index - 1])
+                                    world_consistency_plan=world_consistency_plans[scene_index - 1],
+                                    world_lighting_plan=world_lighting_plans[scene_index - 1])
                 camera_motion = director_scene["camera_motion"]
                 camera_transform = get_cinematic_camera_transform(
                     scene, frame_index / max(frame_count - 1, 1),
@@ -1175,6 +1188,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "world_lighting_module": "NEXORA WORLD LIGHTING CONTINUITY ENGINE V8.5",
+            "world_lighting_plans": world_lighting_plans,
             "environment_deformation_plans": [
                 create_environment_deformation_plan(scene, 0.5)
                 for scene in timeline
