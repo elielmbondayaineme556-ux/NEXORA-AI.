@@ -2,9 +2,13 @@
 
 NEXORA AI est un projet expérimental de création vidéo. Son moteur graphique commence à être développé directement dans ce dépôt.
 
-## Version actuelle : V5.2 — Character Movement Engine
+## Version actuelle : V5.3 — Character Path Engine
 
 Le projet transforme une idée en histoire structurée, conserve les repères narratifs entre les scènes, prépare les mouvements et encode une courte vidéo MP4 avec son moteur graphique procédural. Le V4.4 adapte les palettes des accessoires au contexte des scènes. Le V4.5 harmonise les couleurs des personnages avec le style global de la vidéo sans modifier leur identité.
+
+### NEXORA CHARACTER PATH ENGINE (V5.3)
+
+Le module `nexora_character_path_engine.py` transforme le déplacement planifié par V5.2 en trajectoire quadratique de Bézier. Il calcule une position intermédiaire adoucie, avec une courbure légère et des limites strictes, puis le moteur vidéo applique ce décalage à l'ancrage du personnage image par image. Les trajectoires réutilisent uniquement les destinations et déplacements déjà présents dans le plan V5.2 ; elles n'inventent pas de cible et ne réalisent pas d'évitement d'obstacles. Le manifeste expose les plans de trajectoire par scène. Il s'agit d'une planification 2D déterministe, pas d'un modèle de mouvement entraîné.
 
 ### NEXORA CHARACTER MOVEMENT ENGINE (V5.2)
 
@@ -35,6 +39,7 @@ Le module `nexora_character_asset_exporter.py` exporte les sprites RGBA du gén�
 Le module `nexora_character_asset_generator.py` produit des sprites de personnages 2D au format RGBA avec fond transparent, en réutilisant le profil d'identité et le moteur de dessin existants. Il génère un jeu de variantes dédupliquées à partir des poses et expressions détectées dans les scènes, avec une palette cohérente (cosmique, néon, coucher de soleil ou minimaliste), des identifiants de sprites stables et un paramètre de progression borné. L'identité du personnage est conservée. Il s'agit d'illustrations procédurales exportables, pas d'un modèle neuronal entraîné ; leur intégration directe dans chaque image du rendu MP4 reste une étape ultérieure.
 
 ### Modules
+- **NEXORA CHARACTER PATH ENGINE (V5.3)** : transforme les déplacements existants en trajectoires 2D de Bézier fluides et bornées ; le moteur vidéo les applique au personnage et expose les plans dans le manifeste.
 - **NEXORA CHARACTER MOVEMENT ENGINE (V5.2)** : traduit les indications explicites en marche, approche, déplacement latéral ou arrêt ; limite les déplacements et n'utilise que des cibles déjà identifiées.
 - **NEXORA CHARACTER PHYSICS ENGINE (V5.1)** : ajoute une inclinaison, un rebond et un retour amorti bornés aux sprites du rendu MP4 ; expose les plans physiques dans le manifeste.
 - **NEXORA CHARACTER MOTION ENGINE (V5.0)** : synchronise la progression des sprites et les micro-déplacements avec chaque image MP4 ; expose les plans de mouvement dans le manifeste.
