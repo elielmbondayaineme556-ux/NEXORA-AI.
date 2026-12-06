@@ -1,6 +1,12 @@
 # NEXORA AI
 
-## Version actuelle : V9.1 — Mobile Readiness & Server Status
+## Version actuelle : V9.2 — Editable Storyboard Workspace
+
+### NEXORA VIDEO CREATION WORKSPACE — V9.2
+
+L'atelier mobile `/mobile` permet maintenant de modifier le titre et la direction visuelle de chaque scène après la génération du storyboard. Les modifications sont transmises au serveur lors du rendu MP4 et appliquées avant la préparation des mouvements et du manifeste vidéo. Les changements sont limités à 120 caractères pour le titre et 1 000 caractères pour la description visuelle, avec validation des index de scène et rejet des doublons.
+
+**Limite actuelle :** l'édition porte sur le texte des scènes et leur direction visuelle. Ce n'est pas encore un éditeur de timeline, un outil de montage multipiste ou un générateur vidéo neuronal. Le rendu reste procédural 2D.
 
 ### NEXORA ANDROID CREATION STUDIO — V9.1
 
