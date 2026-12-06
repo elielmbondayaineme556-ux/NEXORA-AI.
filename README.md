@@ -258,3 +258,10 @@ Le moteur de synchronisation labiale relie les segments de narration chronométr
 Le moteur lit l'énergie RMS réelle des fichiers WAV de narration synthétisés et calcule une enveloppe légère par image vidéo. Cette énergie module l'ouverture de la bouche pendant la parole ; les passages presque silencieux réduisent ou ferment la bouche. L'analyse est préparée une fois par segment vocal pour éviter de relire le fichier à chaque image.
 
 **Limite actuelle :** l'énergie audio ne reconnaît ni les mots ni les phonèmes. Les mouvements restent une approximation basée sur le niveau sonore et le minutage de la narration. Si aucun fichier vocal n'est produit par le moteur de synthèse, NEXORA conserve le comportement approximatif V6.6 basé sur les horaires des segments.
+
+
+## V6.8 — NEXORA CHARACTER EMOTION PERFORMANCE ENGINE
+
+Le moteur coordonne une courbe expressive en quatre phases (anticipation, montée, maintien et relâchement) avec l'émotion détectée dans la scène. Il module légèrement l'emphase de la bouche pendant la narration à partir de l'intensité expressive et, si disponible, de l'énergie audio mesurée par V6.7. Les plans sont validés et exposés dans les métadonnées du rendu.
+
+**Limite actuelle :** les émotions sont déduites des indications textuelles du storyboard et d'une courbe procédurale. Le moteur ne lit pas encore les émotions réelles dans une voix, un visage filmé ou une performance humaine ; il ne réalise pas de capture faciale neuronale.
