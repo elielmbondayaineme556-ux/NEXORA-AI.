@@ -1,6 +1,12 @@
 # NEXORA AI
 
-## Version actuelle : V8.5 — World Lighting Continuity Engine
+## Version actuelle : V8.9 — Cinematic Light & Atmosphere Director
+
+### NEXORA CINEMATIC LIGHT & ATMOSPHERE DIRECTOR (V8.9)
+
+Le module `nexora_cinematic_light_atmosphere_director.py` coordonne les plans de lumière et d'atmosphère déjà produits par NEXORA. Il utilise des indices du storyboard pour distinguer une ambiance mystérieuse, dramatique, chaleureuse, pleine d'espoir ou équilibrée. Il ajuste légèrement et dans des limites définies l'intensité lumineuse et atmosphérique pendant le rendu MP4. Le plan est déterministe et enregistré dans les métadonnées.
+
+**Limite actuelle :** cette direction repose sur des règles textuelles et des effets 2D légers. Elle ne remplace pas un éclairage 3D, une simulation volumétrique ou un modèle neuronal entraîné à la direction photographique.
 
 ### NEXORA WORLD LIGHTING CONTINUITY ENGINE (V8.5)
 
