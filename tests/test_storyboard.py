@@ -1576,3 +1576,61 @@ class NexoraCharacterAssetExporterV47Tests(unittest.TestCase):
         self.assertEqual(response.mimetype, "application/zip")
         with ZipFile(BytesIO(response.data)) as archive:
             self.assertIn("manifest.json", archive.namelist())
+
+
+
+class NexoraCharacterMotionExporterV49Tests(unittest.TestCase):
+    def setUp(self):
+        from nexora_character_engine import create_character_profile
+        self.scenes = [
+            {"title": "Une exploratrice marche joyeusement dans la forêt."},
+            {"title": "L'exploratrice observe au loin, déterminée."},
+        ]
+        self.profile = create_character_profile(self.scenes)
+
+    def test_motion_archive_contains_ordered_rgba_frames_and_manifest(self):
+        import json
+        from io import BytesIO
+        from zipfile import ZipFile
+        from nexora_character_motion_exporter import create_character_motion_archive
+        archive_bytes = create_character_motion_archive(self.profile, self.scenes, "neon")
+        with ZipFile(BytesIO(archive_bytes)) as archive:
+            names = archive.namelist()
+            manifest = json.loads(archive.read("motion_manifest.json"))
+            png_names = [name for name in names if name.endswith(".png")]
+            self.assertEqual(manifest["version"], "4.9")
+            self.assertEqual(manifest["scene_count"], 2)
+            self.assertEqual(manifest["frame_count"], 8)
+            self.assertEqual(len(png_names), 8)
+            for name in png_names:
+                with Image.open(BytesIO(archive.read(name))) as sprite:
+                    self.assertEqual(sprite.mode, "RGBA")
+                    self.assertEqual(sprite.size, (128, 160))
+            self.assertEqual(manifest["scenes"][0]["progress"], [0.0, 0.33, 0.66, 1.0])
+
+    def test_motion_archive_is_deterministic_and_sanitizes_identifier(self):
+        import json
+        from io import BytesIO
+        from zipfile import ZipFile
+        from nexora_character_motion_exporter import create_character_motion_archive
+        profile = dict(self.profile)
+        profile["character_id"] = "../../unsafe"
+        first = create_character_motion_archive(profile, self.scenes)
+        second = create_character_motion_archive(profile, self.scenes)
+        self.assertEqual(first, second)
+        with ZipFile(BytesIO(first)) as archive:
+            self.assertEqual(json.loads(archive.read("motion_manifest.json"))["safe_character_id"],
+                             "unsafe")
+            self.assertTrue(all("/" not in name and "\\\\" not in name
+                                for name in archive.namelist()))
+
+    def test_motion_exporter_rejects_invalid_inputs(self):
+        from nexora_character_motion_exporter import create_character_motion_archive
+        with self.assertRaises(TypeError):
+            create_character_motion_archive(None, self.scenes)
+        with self.assertRaises(ValueError):
+            create_character_motion_archive(self.profile, [])
+        with self.assertRaises(ValueError):
+            create_character_motion_archive(self.profile, [{}] * 6)
+        with self.assertRaises(TypeError):
+            create_character_motion_archive(self.profile, ["not a scene"])
