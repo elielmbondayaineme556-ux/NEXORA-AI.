@@ -2169,3 +2169,46 @@ class NexoraExpressionTimingEngineV64Tests(unittest.TestCase):
         self.assertGreater(active["timing"]["accent_opacity"], 0.0)
         with self.assertRaises(ValueError):
             draw_expression_details(draw, 80, 90, 1.0, "happy", pacing="extreme")
+
+
+class NexoraCharacterEyeAnimationEngineV65Tests(unittest.TestCase):
+    def test_eye_plan_is_deterministic_and_validated(self):
+        from nexora_character_eye_engine import get_character_eye_plan, validate_character_eye_plan
+        plan = get_character_eye_plan(0.36, "normal", "happy")
+        self.assertEqual(plan, get_character_eye_plan(0.36, "normal", "happy"))
+        self.assertEqual(plan["version"], "6.5")
+        self.assertTrue(validate_character_eye_plan(plan))
+
+    def test_eye_plan_schedules_blinks_for_each_pacing(self):
+        from nexora_character_eye_engine import get_character_eye_plan
+        self.assertEqual(get_character_eye_plan(0.28, "fast")["blink_strength"], 1.0)
+        self.assertEqual(get_character_eye_plan(0.36, "normal")["blink_strength"], 1.0)
+        self.assertEqual(get_character_eye_plan(0.46, "slow")["blink_strength"], 1.0)
+        self.assertEqual(get_character_eye_plan(0.5, "normal")["eye_opening"], 1.0)
+
+    def test_eye_plan_adapts_gaze_to_expression(self):
+        from nexora_character_eye_engine import get_character_eye_plan
+        self.assertEqual(get_character_eye_plan(0.5, expression="curious")["gaze_direction"], "upper_right")
+        self.assertEqual(get_character_eye_plan(0.5, expression="concerned")["gaze_direction"], "down")
+        self.assertEqual(get_character_eye_plan(0.5, expression="happy")["gaze_direction"], "forward")
+
+    def test_eye_plan_clamps_progress_and_rejects_invalid_values(self):
+        from nexora_character_eye_engine import get_character_eye_plan
+        self.assertEqual(get_character_eye_plan(-1)["progress"], 0.0)
+        self.assertEqual(get_character_eye_plan(2)["progress"], 1.0)
+        with self.assertRaises(TypeError):
+            get_character_eye_plan("0.5")
+        with self.assertRaises(ValueError):
+            get_character_eye_plan(0.5, "extreme")
+        with self.assertRaises(ValueError):
+            get_character_eye_plan(0.5, expression="angry")
+
+    def test_character_renderer_accepts_eye_timing_and_art_mode(self):
+        from PIL import Image, ImageDraw
+        from nexora_character_engine import create_character_profile, draw_character
+        profile = create_character_profile([{"title": "Une exploratrice curieuse"}])
+        image = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        draw_character(draw, profile, 80, 110, progress=0.36,
+                       expression="curious", art_mode="manga_animation", pacing="normal")
+        self.assertIsNotNone(image.getbbox())
