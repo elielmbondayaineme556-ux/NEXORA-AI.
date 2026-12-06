@@ -217,3 +217,10 @@ Le module `nexora_shot_director.py` sélectionne un cadrage par scène à partir
 Le directeur de scènes coordonne maintenant la séquence complète : il évite autant que possible deux cadrages identiques consécutifs, choisit une coupe franche pour les scènes rapides, conserve les transitions explicitement demandées et termine la séquence par un fondu lorsque le storyboard ne précise pas de transition. Il expose aussi une intensité de rythme et indique si l'expression du personnage reste stable ou change d'une scène à l'autre. Les deux modes — CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ — sont transmis à chaque plan de cadrage.
 
 Le manifeste de rendu expose le mode artistique, le type de plan, la raison de transition, l'intensité de rythme et l'état de continuité émotionnelle de chaque scène. Cette version reste un système déterministe à règles explicites. La continuité est estimée à partir des informations présentes dans le storyboard ; elle ne comprend pas encore les intentions complexes d'un réalisateur humain et ne transforme pas le rendu 2D en génération vidéo photoréaliste.
+
+
+## V6.1 — NEXORA CHARACTER PERFORMANCE ENGINE
+
+Le moteur de performance des personnages ajoute un déroulement temporel en trois phases : anticipation, action principale et récupération. Il adapte la progression des mouvements à ces phases, en tenant compte du rythme de la scène et des poses, expressions et gestes déjà reconnus. Le plan est calculé image par image et exposé dans le manifeste de rendu.
+
+Cette couche améliore le timing des animations 2D existantes ; elle ne crée pas encore de nouvelles performances par apprentissage automatique, de capture de mouvement ni d'animation 3D. Les deux directions artistiques continuent d'utiliser le même plan de performance.
