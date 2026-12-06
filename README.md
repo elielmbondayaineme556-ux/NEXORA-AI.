@@ -290,3 +290,9 @@ Le moteur coordonne maintenant les regards entre personnages selon leur placemen
 Le rendu multi-personnage applique maintenant des gestes visibles et synchronisés à la progression de la scène : ouverture mesurée de la main pour l’intervenant, léger mouvement de tête pour l’auditeur et petite réaction de posture pour les observateurs. Les amplitudes sont bornées et déterministes. Les deux modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ utilisent ces mêmes plans de geste.
 
 **Limite actuelle :** il s’agit d’animation 2D procédurale de bras et de tête, pas d’une capture de mouvement, d’une animation 3D ni d’une simulation complexe des mains.
+
+## V7.4 — NEXORA MULTI-CHARACTER MOVEMENT ENGINE
+
+Le module `nexora_multi_character_movement_engine.py` coordonne les déplacements latéraux, les approches et les reculs d'un groupe à partir des indications explicites de la scène et des rôles (intervenant, auditeur, observateur). Les trajectoires sont progressives, déterministes et bornées ; le moteur vidéo applique les nouvelles positions image par image et expose les plans dans le manifeste.
+
+**Limite actuelle :** il s'agit de déplacements de personnages 2D sur une scène plane. Le système ne fait pas encore de navigation 3D, d'évitement d'obstacles, ni de simulation complexe des contacts.
