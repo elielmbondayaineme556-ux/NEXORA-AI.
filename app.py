@@ -22,6 +22,7 @@ from nexora_character_asset_generator import generate_character_sprite_set
 from nexora_character_asset_exporter import create_character_sprite_archive
 from nexora_character_motion_exporter import create_character_motion_archive
 from nexora_mobile_ui import MOBILE_HTML
+from nexora_scene_editing import apply_scene_edits
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
@@ -469,6 +470,7 @@ def generate():
         plan["scenes"] = apply_world_to_scenes(plan["scenes"], world_blueprint)
         asset_catalog = build_asset_catalog(world_blueprint)
         plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
+        plan["scenes"] = apply_scene_edits(plan["scenes"], data.get("scene_edits"))
         motion = create_motion_plan(plan["scenes"])
         render_manifest = create_render_manifest(plan, motion)
         art_direction = create_art_direction_plan(data.get("mode", "cinema_realiste"))
@@ -513,6 +515,7 @@ def render_video():
         plan["scenes"] = apply_world_to_scenes(plan["scenes"], world_blueprint)
         asset_catalog = build_asset_catalog(world_blueprint)
         plan["scenes"] = apply_asset_catalog_to_scenes(plan["scenes"], asset_catalog)
+        plan["scenes"] = apply_scene_edits(plan["scenes"], data.get("scene_edits"))
         motion = create_motion_plan(plan["scenes"])
         manifest = create_render_manifest(plan, motion, output_format="mp4")
         art_direction = create_art_direction_plan(data.get("mode", "cinema_realiste"))
