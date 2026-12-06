@@ -277,3 +277,10 @@ Le moteur coordonne une courbe expressive en quatre phases (anticipation, monté
 Lorsque le storyboard fournit au moins deux personnages dans `characters` ou `cast`, le rendu place maintenant plusieurs silhouettes 2D distinctes dans la même image. Chaque personnage reçoit une position horizontale stable, une échelle adaptée à la taille du groupe, son profil visuel déterministe et son expression. Le personnage désigné comme intervenant peut recevoir l'animation de bouche liée à la narration ; les autres restent sans animation de parole. Le chemin historique à personnage unique est conservé lorsque la scène ne définit pas de groupe.
 
 Les deux modes CINÉMA RÉALISTE et MANGA / DESSIN ANIMÉ sont pris en charge. **Limite actuelle :** les personnages sont des dessins 2D procéduraux ; leurs interactions corporelles restent simples. Cette version ne produit pas encore de véritables acteurs 3D, de mouvements complexes de contact ou des images photoréalistes générées par un modèle entraîné.
+
+
+## V7.2 — NEXORA CHARACTER INTERACTION ENGINE
+
+Le moteur coordonne maintenant les regards entre personnages selon leur placement et la personne qui parle. Les auditeurs orientent leur regard vers l'intervenant ; celui-ci garde un regard dirigé vers le groupe. Des indications de réaction et de geste (écoute attentive, petit hochement, geste d'ouverture de la main ou attention au groupe) sont calculées de façon déterministe et validées. Le moteur de dessin applique également une légère direction latérale des yeux dans les deux modes artistiques.
+
+**Limite actuelle :** les gestes de réaction sont encore des indications de jeu associées à une animation corporelle procédurale simple ; ils ne constituent pas une animation complète des mains ou une capture de performance.
