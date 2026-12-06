@@ -40,6 +40,9 @@ from nexora_cinematic_audio_experience import (
 from nexora_audio_quality_engine import (
     create_audio_quality_plan, validate_audio_quality_plan,
 )
+from nexora_audio_waveform_analyzer import (
+    analyze_wav_file, validate_waveform_report,
+)
 from nexora_speech_engine import synthesize_narration
 from nexora_character_engine import (create_character_profile, draw_character,
                                       get_scene_expression, get_scene_pose,
@@ -1122,6 +1125,32 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     if not destination.exists() or destination.stat().st_size == 0:
         raise RuntimeError("Le fichier vidéo n'a pas été créé correctement.")
 
+    waveform_path = destination.with_name(destination.stem + ".waveform_analysis.wav")
+    audio_waveform_report = {
+        "module": "NEXORA AUDIO WAVEFORM ANALYZER",
+        "version": "10.2",
+        "status": "unavailable",
+        "reason": "L'extraction audio du MP4 n'a pas abouti.",
+        "true_peak_measured": False,
+    }
+    try:
+        extraction = subprocess.run(
+            [
+                ffmpeg, "-y", "-loglevel", "error", "-i", str(destination),
+                "-vn", "-ac", "2", "-ar", "22050", "-c:a", "pcm_s16le",
+                "-f", "wav", str(waveform_path),
+            ],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=30, check=False,
+        )
+        if extraction.returncode == 0 and waveform_path.exists():
+            audio_waveform_report = analyze_wav_file(waveform_path)
+            validate_waveform_report(audio_waveform_report)
+    except (OSError, subprocess.SubprocessError, ValueError, wave.Error):
+        audio_waveform_report["reason"] = "Analyse indisponible ; le rendu vidéo reste conservé."
+    finally:
+        waveform_path.unlink(missing_ok=True)
+
     return {
         "render_status": "completed",
         "renderer": "NEXORA VIDEO CORE",
@@ -1406,6 +1435,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "cinematic_audio_experience": cinematic_audio_experience_plan,
         "audio_quality_module": "NEXORA AUDIO QUALITY ENGINE V10.1",
         "audio_quality": audio_quality_plan,
+        "audio_waveform_module": "NEXORA AUDIO WAVEFORM ANALYZER V10.2",
+        "audio_waveform_analysis": audio_waveform_report,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "speech": speech_info,
