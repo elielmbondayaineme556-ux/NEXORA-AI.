@@ -102,6 +102,8 @@ MOBILE_HTML = """<!doctype html>
   const audioDiagnosticRecommendations = document.getElementById("audio-diagnostic-recommendations");
   const systemStatus = document.getElementById("system-status");
   const systemDetails = document.getElementById("system-details");
+  const audioStatus = document.getElementById("audio-status");
+  const audioDiagnostics = document.getElementById("audio-diagnostics");
   const storyboardButton = document.getElementById("storyboard");
   const renderButton = document.getElementById("render");
   let busy = false;
@@ -131,6 +133,65 @@ MOBILE_HTML = """<!doctype html>
     }
   };
   checkSystem();
+  const showAudioDiagnostics = (videoResult) => {
+    audioDiagnostics.replaceChildren();
+    const plan = videoResult && videoResult.audio_intelligence;
+    const waveform = videoResult && videoResult.audio_waveform_analysis;
+    if (!plan || typeof plan !== "object") {
+      audioStatus.textContent = "Aucun rapport de diagnostic audio n'a été retourné.";
+      return;
+    }
+    if (plan.status === "analysis_unavailable") {
+      audioStatus.textContent = "Analyse audio indisponible · la vidéo reste créée.";
+    } else if (plan.status === "analysis_complete") {
+      audioStatus.textContent = "Analyse terminée · aucun problème majeur détecté selon les seuils internes.";
+    } else {
+      audioStatus.textContent = "Attention · NEXORA a détecté un ou plusieurs points à vérifier.";
+    }
+    if (waveform && waveform.status === "waveform_measured") {
+      const metrics = document.createElement("p");
+      metrics.className = "hint";
+      metrics.textContent = "Pic échantillon : " + waveform.peak_dbfs + " dBFS · RMS : " +
+        waveform.rms_dbfs + " dBFS · Échantillons écrêtés : " +
+        waveform.clipped_sample_count;
+      audioDiagnostics.appendChild(metrics);
+    } else {
+      const unavailable = document.createElement("p");
+      unavailable.className = "hint";
+      unavailable.textContent = "Les mesures de forme d'onde ne sont pas disponibles pour cet export.";
+      audioDiagnostics.appendChild(unavailable);
+    }
+    const diagnostics = Array.isArray(plan.diagnostics) ? plan.diagnostics : [];
+    const recommendations = Array.isArray(plan.recommendations) ? plan.recommendations : [];
+    if (diagnostics.length) {
+      const heading = document.createElement("h3");
+      heading.textContent = "Points détectés";
+      const list = document.createElement("ul");
+      diagnostics.forEach((item) => {
+        const entry = document.createElement("li");
+        entry.textContent = String(item).replaceAll("_", " ");
+        list.appendChild(entry);
+      });
+      audioDiagnostics.append(heading, list);
+    }
+    if (recommendations.length) {
+      const heading = document.createElement("h3");
+      heading.textContent = "Recommandations";
+      const list = document.createElement("ul");
+      recommendations.forEach((item) => {
+        const entry = document.createElement("li");
+        entry.textContent = String(item);
+        list.appendChild(entry);
+      });
+      audioDiagnostics.append(heading, list);
+    }
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = plan.requires_rerender
+      ? "Un nouvel export sera nécessaire pour appliquer les corrections. Le MP4 actuel n'a pas été modifié."
+      : "Diagnostic informatif : une écoute de contrôle reste recommandée.";
+    audioDiagnostics.appendChild(note);
+  };
   const renderSceneEditor = (scenes) => {
     currentScenes = scenes.map((scene, index) => ({ source_index: index, title: scene.title || "Séquence", visual_direction: scene.visual_direction || scene.description || "", duration_seconds: Number(scene.duration_seconds || 5), transition_to_next: scene.transition_to_next || scene.transition || "crossfade" }));
     drawSceneEditors();
@@ -208,6 +269,8 @@ MOBILE_HTML = """<!doctype html>
     if (busy || !validIdea()) return;
     setBusy(true, "NEXORA prépare le storyboard…");
     results.replaceChildren();
+    audioDiagnostics.replaceChildren();
+    audioStatus.textContent = "Le diagnostic apparaîtra après un export MP4.";
     try {
       const response = await fetch("/api/generate", {
         method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload())
@@ -234,6 +297,7 @@ MOBILE_HTML = """<!doctype html>
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Le rendu vidéo a échoué.");
       if (!data.video_url) throw new Error("Le serveur n'a pas retourné de vidéo.");
+      showAudioDiagnostics(data.video);
       const video = document.createElement("video");
       video.controls = true;
       video.playsInline = true;
