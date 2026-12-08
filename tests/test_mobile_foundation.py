@@ -21,7 +21,7 @@ class MobileFoundationTests(unittest.TestCase):
         self.assertIn("Diagnostic audio · V10.4".encode("utf-8"), response.data)
         self.assertIn(b"showAudioDiagnostics", response.data)
         self.assertIn(b"audio_intelligence", response.data)
-        self.assertIn(b"Recommandations", response.data)
+        self.assertIn(b"audio-diagnostic-recommendations", response.data)
         self.assertIn(b"audio-diagnostics", response.data)
         self.assertIn(b"showAudioDiagnostics", response.data)
         self.assertIn(b"Diagnostic audio", response.data)
