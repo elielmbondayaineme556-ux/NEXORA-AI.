@@ -18,7 +18,7 @@ class MobileFoundationTests(unittest.TestCase):
         self.assertIn(b"scene_edits", response.data)
         self.assertIn(b"timeline_edits", response.data)
         self.assertIn(b"transition_to_next", response.data)
-        self.assertIn(b"Studio de diagnostic audio V10.4", response.data)
+        self.assertIn(b"Diagnostic audio · V10.4", response.data)
         self.assertIn(b"showAudioDiagnostics", response.data)
         self.assertIn(b"audio_intelligence", response.data)
         self.assertIn(b"Recommandations", response.data)
