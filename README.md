@@ -16,7 +16,9 @@ Le module `nexora_audio_intelligence_engine.py` interprète le rapport de forme 
 
 **Limites :** les recommandations nécessitant un changement demandent un nouvel export. Les échantillons déjà écrêtés ne peuvent pas être restaurés. V10.3 ne mesure ni le loudness LUFS ni le true peak et ne remplace pas une écoute de contrôle.
 
-## Version précédente : V10.2 — NEXORA Audio Waveform Analyzer
+## Version précédente : V10.3 — NEXORA Audio Intelligence Engine
+
+## Historique : V10.2 — NEXORA Audio Waveform Analyzer
 
 ### NEXORA AUDIO WAVEFORM ANALYZER — V10.2
 
