@@ -40,7 +40,7 @@ MOBILE_HTML = """<!doctype html>
 <body>
 <main>
   <header>
-    <div class="eyebrow">ATELIER DE CRÉATION · V10.3</div>
+    <div class="eyebrow">ATELIER DE CRÉATION · V10.4</div>
     <h1>NEXORA AI</h1>
     <p class="intro">Transforme ton idée en storyboard, puis lance une courte vidéo animée de démonstration.</p>
     <span class="tag">Optimisé pour écran mobile</span>
@@ -76,8 +76,16 @@ MOBILE_HTML = """<!doctype html>
     <h2>Résultat</h2>
     <p id="status" class="status">En attente de ton idée.</p>
     <div id="results"></div>
+    <section id="audio-diagnostics" class="scene" aria-live="polite" hidden>
+      <h3>Diagnostic audio · V10.4</h3>
+      <p id="audio-diagnostic-status" class="status"></p>
+      <p id="audio-diagnostic-levels" class="hint"></p>
+      <ul id="audio-diagnostic-alerts"></ul>
+      <p id="audio-diagnostic-recommendations" class="hint"></p>
+      <p class="hint">Ces indications assistent le contrôle audio ; elles ne remplacent pas l'écoute du résultat.</p>
+    </section>
   </section>
-  <p class="hint">Prototype V10.3 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
+  <p class="hint">Prototype V10.4 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
 </main>
 <script>
 (() => {
@@ -87,6 +95,11 @@ MOBILE_HTML = """<!doctype html>
   const style = document.getElementById("style");
   const status = document.getElementById("status");
   const results = document.getElementById("results");
+  const audioDiagnostics = document.getElementById("audio-diagnostics");
+  const audioDiagnosticStatus = document.getElementById("audio-diagnostic-status");
+  const audioDiagnosticLevels = document.getElementById("audio-diagnostic-levels");
+  const audioDiagnosticAlerts = document.getElementById("audio-diagnostic-alerts");
+  const audioDiagnosticRecommendations = document.getElementById("audio-diagnostic-recommendations");
   const systemStatus = document.getElementById("system-status");
   const systemDetails = document.getElementById("system-details");
   const storyboardButton = document.getElementById("storyboard");
@@ -145,6 +158,41 @@ MOBILE_HTML = """<!doctype html>
       article.append(heading, reorder, titleLabel, titleInput, directionLabel, directionInput, durationLabel, durationInput, transitionLabel, transitionSelect); results.appendChild(article);
     });
   };
+  const showAudioDiagnostics = (plan) => {
+    audioDiagnosticAlerts.replaceChildren();
+    audioDiagnostics.hidden = false;
+    if (!plan || typeof plan !== "object") {
+      audioDiagnosticStatus.textContent = "Diagnostic audio non fourni par le serveur.";
+      audioDiagnosticLevels.textContent = "";
+      audioDiagnosticRecommendations.textContent = "Le fichier vidéo reste disponible ; vérifie les journaux du serveur pour connaître la raison.";
+      return;
+    }
+    const statuses = {
+      analysis_complete: "Analyse terminée · aucun problème majeur détecté",
+      attention_required: "Attention · vérifications audio recommandées",
+      analysis_unavailable: "Analyse audio indisponible pour cet export"
+    };
+    audioDiagnosticStatus.textContent = statuses[plan.status] || "État du diagnostic inconnu";
+    if (plan.waveform_measured) {
+      audioDiagnosticLevels.textContent =
+        "Pic mesuré : " + plan.sample_peak_dbfs + " dBFS · RMS mesuré : " +
+        plan.sample_rms_dbfs + " dBFS · échantillons écrêtés : " +
+        plan.clipped_sample_count + " · gain indicatif : " +
+        plan.suggested_master_gain;
+    } else {
+      audioDiagnosticLevels.textContent = "Aucune mesure de forme d'onde disponible.";
+    }
+    (Array.isArray(plan.diagnostics) ? plan.diagnostics : []).forEach((code) => {
+      const item = document.createElement("li");
+      item.textContent = String(code).replaceAll("_", " ");
+      audioDiagnosticAlerts.appendChild(item);
+    });
+    audioDiagnosticRecommendations.textContent =
+      (Array.isArray(plan.recommendations) ? plan.recommendations : []).join(" ");
+    if (plan.requires_rerender) {
+      audioDiagnosticRecommendations.textContent += " Un nouvel export est nécessaire pour appliquer les corrections.";
+    }
+  };
   const moveScene = (index, offset) => { const target = index + offset; if (target < 0 || target >= currentScenes.length) return; [currentScenes[index], currentScenes[target]] = [currentScenes[target], currentScenes[index]]; drawSceneEditors(); };
   const timelineEdits = () => currentScenes.map((scene, order) => ({ index: scene.source_index, order, duration_seconds: scene.duration_seconds, transition_to_next: scene.transition_to_next }));
   const validIdea = () => {
@@ -178,6 +226,7 @@ MOBILE_HTML = """<!doctype html>
     if (busy || !validIdea()) return;
     setBusy(true, "NEXORA prépare et encode la vidéo MP4… Cela peut prendre un moment.");
     results.replaceChildren();
+    audioDiagnostics.hidden = true;
     try {
       const response = await fetch("/api/render", {
         method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ ...payload(), scene_edits: currentScenes.map((scene) => ({ index: scene.source_index, title: scene.title, visual_direction: scene.visual_direction })), timeline_edits: timelineEdits() })
@@ -194,6 +243,7 @@ MOBILE_HTML = """<!doctype html>
       link.download = "nexora-video.mp4";
       link.textContent = "Télécharger la vidéo MP4";
       results.append(video, link);
+      showAudioDiagnostics(data.video && data.video.audio_intelligence);
       setBusy(false, "Vidéo de démonstration prête.");
     } catch (error) {
       setBusy(false, error.message);
