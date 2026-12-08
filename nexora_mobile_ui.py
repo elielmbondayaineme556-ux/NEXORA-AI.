@@ -102,20 +102,19 @@ MOBILE_HTML = """<!doctype html>
   const audioDiagnosticRecommendations = document.getElementById("audio-diagnostic-recommendations");
   const systemStatus = document.getElementById("system-status");
   const systemDetails = document.getElementById("system-details");
-  const audioStatus = document.getElementById("audio-status");
-  const audioDiagnostics = document.getElementById("audio-diagnostics");
   const storyboardButton = document.getElementById("storyboard");
   const renderButton = document.getElementById("render");
   let busy = false;
   let currentScenes = [];
+
   const setBusy = (value, message) => {
     busy = value;
     storyboardButton.disabled = value;
     renderButton.disabled = value;
     status.textContent = message;
-    status.className = value ? "status" : "status";
   };
   const payload = () => ({ idea: idea.value.trim(), mode: mode.value, style: style.value });
+
   const checkSystem = async () => {
     try {
       const response = await fetch("/health", { headers: { "Accept": "application/json" } });
@@ -133,116 +132,27 @@ MOBILE_HTML = """<!doctype html>
     }
   };
   checkSystem();
-  const showAudioDiagnostics = (videoResult) => {
-    audioDiagnostics.replaceChildren();
-    const plan = videoResult && videoResult.audio_intelligence;
-    const waveform = videoResult && videoResult.audio_waveform_analysis;
-    if (!plan || typeof plan !== "object") {
-      audioStatus.textContent = "Aucun rapport de diagnostic audio n'a été retourné.";
-      return;
-    }
-    if (plan.status === "analysis_unavailable") {
-      audioStatus.textContent = "Analyse audio indisponible · la vidéo reste créée.";
-    } else if (plan.status === "analysis_complete") {
-      audioStatus.textContent = "Analyse terminée · aucun problème majeur détecté selon les seuils internes.";
-    } else {
-      audioStatus.textContent = "Attention · NEXORA a détecté un ou plusieurs points à vérifier.";
-    }
-    if (waveform && waveform.status === "waveform_measured") {
-      const metrics = document.createElement("p");
-      metrics.className = "hint";
-      metrics.textContent = "Pic échantillon : " + waveform.peak_dbfs + " dBFS · RMS : " +
-        waveform.rms_dbfs + " dBFS · Échantillons écrêtés : " +
-        waveform.clipped_sample_count;
-      audioDiagnostics.appendChild(metrics);
-    } else {
-      const unavailable = document.createElement("p");
-      unavailable.className = "hint";
-      unavailable.textContent = "Les mesures de forme d'onde ne sont pas disponibles pour cet export.";
-      audioDiagnostics.appendChild(unavailable);
-    }
-    const diagnostics = Array.isArray(plan.diagnostics) ? plan.diagnostics : [];
-    const recommendations = Array.isArray(plan.recommendations) ? plan.recommendations : [];
-    if (diagnostics.length) {
-      const heading = document.createElement("h3");
-      heading.textContent = "Points détectés";
-      const list = document.createElement("ul");
-      diagnostics.forEach((item) => {
-        const entry = document.createElement("li");
-        entry.textContent = String(item).replaceAll("_", " ");
-        list.appendChild(entry);
-      });
-      audioDiagnostics.append(heading, list);
-    }
-    if (recommendations.length) {
-      const heading = document.createElement("h3");
-      heading.textContent = "Recommandations";
-      const list = document.createElement("ul");
-      recommendations.forEach((item) => {
-        const entry = document.createElement("li");
-        entry.textContent = String(item);
-        list.appendChild(entry);
-      });
-      audioDiagnostics.append(heading, list);
-    }
-    const note = document.createElement("p");
-    note.className = "hint";
-    note.textContent = plan.requires_rerender
-      ? "Un nouvel export sera nécessaire pour appliquer les corrections. Le MP4 actuel n'a pas été modifié."
-      : "Diagnostic informatif : une écoute de contrôle reste recommandée.";
-    audioDiagnostics.appendChild(note);
-  };
-  const renderSceneEditor = (scenes) => {
-    currentScenes = scenes.map((scene, index) => ({ source_index: index, title: scene.title || "Séquence", visual_direction: scene.visual_direction || scene.description || "", duration_seconds: Number(scene.duration_seconds || 5), transition_to_next: scene.transition_to_next || scene.transition || "crossfade" }));
-    drawSceneEditors();
-  };
-  const drawSceneEditors = () => {
-    results.replaceChildren();
-    currentScenes.forEach((scene, index) => {
-      const article = document.createElement("article"); article.className = "scene";
-      const heading = document.createElement("h3"); heading.textContent = "Scène " + (index + 1) + " · Modifier";
-      const reorder = document.createElement("div"); reorder.className = "row";
-      const up = document.createElement("button"); up.type = "button"; up.className = "secondary"; up.textContent = "↑ Monter"; up.disabled = index === 0; up.addEventListener("click", () => moveScene(index, -1));
-      const down = document.createElement("button"); down.type = "button"; down.className = "secondary"; down.textContent = "↓ Descendre"; down.disabled = index === currentScenes.length - 1; down.addEventListener("click", () => moveScene(index, 1));
-      reorder.append(up, down);
-      const titleLabel = document.createElement("label"); titleLabel.textContent = "Titre de la scène";
-      const titleInput = document.createElement("input"); titleInput.type = "text"; titleInput.maxLength = 120; titleInput.value = scene.title; titleInput.addEventListener("input", () => { currentScenes[index].title = titleInput.value; });
-      const directionLabel = document.createElement("label"); directionLabel.textContent = "Description visuelle";
-      const directionInput = document.createElement("textarea"); directionInput.maxLength = 1000; directionInput.value = scene.visual_direction; directionInput.addEventListener("input", () => { currentScenes[index].visual_direction = directionInput.value; });
-      const durationLabel = document.createElement("label"); durationLabel.textContent = "Durée (secondes, 1 à 10)";
-      const durationInput = document.createElement("input"); durationInput.type = "number"; durationInput.min = "1"; durationInput.max = "10"; durationInput.step = "0.5"; durationInput.value = String(scene.duration_seconds);
-      durationInput.addEventListener("change", () => { const value = Number(durationInput.value); if (Number.isFinite(value) && value >= 1 && value <= 10) currentScenes[index].duration_seconds = value; else durationInput.value = String(currentScenes[index].duration_seconds); });
-      const transitionLabel = document.createElement("label"); transitionLabel.textContent = "Transition vers la scène suivante";
-      const transitionSelect = document.createElement("select");
-      [["crossfade","Fondu enchaîné"],["cut","Coupe directe"],["fade","Fondu au noir"],["wipe_left","Balayage gauche"],["wipe_right","Balayage droite"],["slide_left","Glissement gauche"],["slide_right","Glissement droite"]].forEach(([value,label]) => { const option = document.createElement("option"); option.value = value; option.textContent = label; transitionSelect.appendChild(option); });
-      transitionSelect.value = scene.transition_to_next; transitionSelect.addEventListener("change", () => { currentScenes[index].transition_to_next = transitionSelect.value; });
-      article.append(heading, reorder, titleLabel, titleInput, directionLabel, directionInput, durationLabel, durationInput, transitionLabel, transitionSelect); results.appendChild(article);
-    });
-  };
+
   const showAudioDiagnostics = (plan) => {
     audioDiagnosticAlerts.replaceChildren();
     audioDiagnostics.hidden = false;
     if (!plan || typeof plan !== "object") {
       audioDiagnosticStatus.textContent = "Diagnostic audio non fourni par le serveur.";
       audioDiagnosticLevels.textContent = "";
-      audioDiagnosticRecommendations.textContent = "Le fichier vidéo reste disponible ; vérifie les journaux du serveur pour connaître la raison.";
+      audioDiagnosticRecommendations.textContent = "La vidéo reste disponible ; vérifie les journaux du serveur.";
       return;
     }
     const statuses = {
-      analysis_complete: "Analyse terminée · aucun problème majeur détecté",
+      analysis_complete: "Analyse terminée · aucun problème majeur détecté selon les seuils internes",
       attention_required: "Attention · vérifications audio recommandées",
       analysis_unavailable: "Analyse audio indisponible pour cet export"
     };
     audioDiagnosticStatus.textContent = statuses[plan.status] || "État du diagnostic inconnu";
-    if (plan.waveform_measured) {
-      audioDiagnosticLevels.textContent =
-        "Pic mesuré : " + plan.sample_peak_dbfs + " dBFS · RMS mesuré : " +
+    audioDiagnosticLevels.textContent = plan.waveform_measured
+      ? "Pic mesuré : " + plan.sample_peak_dbfs + " dBFS · RMS mesuré : " +
         plan.sample_rms_dbfs + " dBFS · échantillons écrêtés : " +
-        plan.clipped_sample_count + " · gain indicatif : " +
-        plan.suggested_master_gain;
-    } else {
-      audioDiagnosticLevels.textContent = "Aucune mesure de forme d'onde disponible.";
-    }
+        plan.clipped_sample_count + " · gain indicatif : " + plan.suggested_master_gain
+      : "Aucune mesure de forme d'onde disponible.";
     (Array.isArray(plan.diagnostics) ? plan.diagnostics : []).forEach((code) => {
       const item = document.createElement("li");
       item.textContent = String(code).replaceAll("_", " ");
@@ -254,8 +164,61 @@ MOBILE_HTML = """<!doctype html>
       audioDiagnosticRecommendations.textContent += " Un nouvel export est nécessaire pour appliquer les corrections.";
     }
   };
-  const moveScene = (index, offset) => { const target = index + offset; if (target < 0 || target >= currentScenes.length) return; [currentScenes[index], currentScenes[target]] = [currentScenes[target], currentScenes[index]]; drawSceneEditors(); };
-  const timelineEdits = () => currentScenes.map((scene, order) => ({ index: scene.source_index, order, duration_seconds: scene.duration_seconds, transition_to_next: scene.transition_to_next }));
+
+  const drawSceneEditors = () => {
+    results.replaceChildren();
+    currentScenes.forEach((scene, index) => {
+      const article = document.createElement("article"); article.className = "scene";
+      const heading = document.createElement("h3"); heading.textContent = "Scène " + (index + 1) + " · Modifier";
+      const reorder = document.createElement("div"); reorder.className = "row";
+      const up = document.createElement("button"); up.type = "button"; up.className = "secondary"; up.textContent = "↑ Monter"; up.disabled = index === 0;
+      up.addEventListener("click", () => moveScene(index, -1));
+      const down = document.createElement("button"); down.type = "button"; down.className = "secondary"; down.textContent = "↓ Descendre"; down.disabled = index === currentScenes.length - 1;
+      down.addEventListener("click", () => moveScene(index, 1));
+      reorder.append(up, down);
+      const titleLabel = document.createElement("label"); titleLabel.textContent = "Titre de la scène";
+      const titleInput = document.createElement("input"); titleInput.type = "text"; titleInput.maxLength = 120; titleInput.value = scene.title;
+      titleInput.addEventListener("input", () => { currentScenes[index].title = titleInput.value; });
+      const directionLabel = document.createElement("label"); directionLabel.textContent = "Description visuelle";
+      const directionInput = document.createElement("textarea"); directionInput.maxLength = 1000; directionInput.value = scene.visual_direction;
+      directionInput.addEventListener("input", () => { currentScenes[index].visual_direction = directionInput.value; });
+      const durationLabel = document.createElement("label"); durationLabel.textContent = "Durée (secondes, 1 à 10)";
+      const durationInput = document.createElement("input"); durationInput.type = "number"; durationInput.min = "1"; durationInput.max = "10"; durationInput.step = "0.5"; durationInput.value = String(scene.duration_seconds);
+      durationInput.addEventListener("change", () => {
+        const value = Number(durationInput.value);
+        if (Number.isFinite(value) && value >= 1 && value <= 10) currentScenes[index].duration_seconds = value;
+        else durationInput.value = String(currentScenes[index].duration_seconds);
+      });
+      const transitionLabel = document.createElement("label"); transitionLabel.textContent = "Transition vers la scène suivante";
+      const transitionSelect = document.createElement("select");
+      [["crossfade","Fondu enchaîné"],["cut","Coupe directe"],["fade","Fondu au noir"],["wipe_left","Balayage gauche"],["wipe_right","Balayage droite"],["slide_left","Glissement gauche"],["slide_right","Glissement droite"]].forEach(([value,label]) => {
+        const option = document.createElement("option"); option.value = value; option.textContent = label; transitionSelect.appendChild(option);
+      });
+      transitionSelect.value = scene.transition_to_next;
+      transitionSelect.addEventListener("change", () => { currentScenes[index].transition_to_next = transitionSelect.value; });
+      article.append(heading, reorder, titleLabel, titleInput, directionLabel, directionInput, durationLabel, durationInput, transitionLabel, transitionSelect);
+      results.appendChild(article);
+    });
+  };
+  const renderSceneEditor = (scenes) => {
+    currentScenes = scenes.map((scene, index) => ({
+      source_index: index, title: scene.title || "Séquence",
+      visual_direction: scene.visual_direction || scene.description || "",
+      duration_seconds: Number(scene.duration_seconds || 5),
+      transition_to_next: scene.transition_to_next || scene.transition || "crossfade"
+    }));
+    drawSceneEditors();
+  };
+  const moveScene = (index, offset) => {
+    const target = index + offset;
+    if (target < 0 || target >= currentScenes.length) return;
+    [currentScenes[index], currentScenes[target]] = [currentScenes[target], currentScenes[index]];
+    drawSceneEditors();
+  };
+  const timelineEdits = () => currentScenes.map((scene, order) => ({
+    index: scene.source_index, order, duration_seconds: scene.duration_seconds,
+    transition_to_next: scene.transition_to_next
+  }));
   const validIdea = () => {
     if (idea.value.trim().length < 8) {
       status.textContent = "Décris une idée d'au moins 8 caractères.";
@@ -264,16 +227,16 @@ MOBILE_HTML = """<!doctype html>
     }
     return true;
   };
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (busy || !validIdea()) return;
     setBusy(true, "NEXORA prépare le storyboard…");
     results.replaceChildren();
-    audioDiagnostics.replaceChildren();
-    audioStatus.textContent = "Le diagnostic apparaîtra après un export MP4.";
+    audioDiagnostics.hidden = true;
     try {
       const response = await fetch("/api/generate", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload())
+        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload())
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Impossible de créer le storyboard.");
@@ -285,6 +248,7 @@ MOBILE_HTML = """<!doctype html>
       status.className = "status error";
     }
   });
+
   renderButton.addEventListener("click", async () => {
     if (busy || !validIdea()) return;
     setBusy(true, "NEXORA prépare et encode la vidéo MP4… Cela peut prendre un moment.");
@@ -292,22 +256,25 @@ MOBILE_HTML = """<!doctype html>
     audioDiagnostics.hidden = true;
     try {
       const response = await fetch("/api/render", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ ...payload(), scene_edits: currentScenes.map((scene) => ({ index: scene.source_index, title: scene.title, visual_direction: scene.visual_direction })), timeline_edits: timelineEdits() })
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          ...payload(),
+          scene_edits: currentScenes.map((scene) => ({
+            index: scene.source_index, title: scene.title, visual_direction: scene.visual_direction
+          })),
+          timeline_edits: timelineEdits()
+        })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Le rendu vidéo a échoué.");
       if (!data.video_url) throw new Error("Le serveur n'a pas retourné de vidéo.");
-      showAudioDiagnostics(data.video);
+      showAudioDiagnostics(data.video && data.video.audio_intelligence);
       const video = document.createElement("video");
-      video.controls = true;
-      video.playsInline = true;
-      video.src = data.video_url;
+      video.controls = true; video.playsInline = true; video.src = data.video_url;
       const link = document.createElement("a");
-      link.href = data.video_url;
-      link.download = "nexora-video.mp4";
+      link.href = data.video_url; link.download = "nexora-video.mp4";
       link.textContent = "Télécharger la vidéo MP4";
       results.append(video, link);
-      showAudioDiagnostics(data.video && data.video.audio_intelligence);
       setBusy(false, "Vidéo de démonstration prête.");
     } catch (error) {
       setBusy(false, error.message);
