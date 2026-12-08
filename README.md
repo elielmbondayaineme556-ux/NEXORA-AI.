@@ -1,6 +1,14 @@
 # NEXORA AI
 
-## Version actuelle : V10.3 — NEXORA Audio Intelligence Engine
+## Version actuelle : V10.4 — NEXORA Audio Diagnostic Studio
+
+### NEXORA AUDIO DIAGNOSTIC STUDIO — V10.4
+
+L'atelier mobile affiche désormais le diagnostic audio retourné par le rendu MP4 : état de l'analyse, pic d'échantillon en dBFS, RMS en dBFS, nombre d'échantillons écrêtés, alertes et recommandations. Si l'analyse n'est pas disponible, l'interface l'indique sans bloquer la lecture de la vidéo. Les informations sont affichées à partir du rapport V10.3 transmis par le serveur, sans interprétation HTML des données.
+
+**Limites :** le diagnostic est une aide au contrôle et ne remplace pas l'écoute. Le gain proposé n'est pas appliqué automatiquement ; un nouvel export reste nécessaire pour mettre en œuvre une correction.
+
+## Version précédente : V10.3 — NEXORA Audio Intelligence Engine
 
 ### NEXORA AUDIO INTELLIGENCE ENGINE — V10.3
 
