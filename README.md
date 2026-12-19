@@ -1,6 +1,6 @@
 # NEXORA AI
 
-## Version actuelle : V10.6 — NEXORA Audio Voice Clarity Engine
+## Version actuelle : V10.7 — NEXORA Dialogue & Music Balance Engine
 
 Le filtre voix applique un passe-haut à 80 Hz, une légère présence à 2,5 kHz et des fondus courts avant mixage. Il ne reconnaît pas la parole et ne garantit pas son intelligibilité.
 
@@ -560,3 +560,8 @@ Le module `nexora_cinematic_composition_engine.py` affine la composition 2D en d
 Le module `nexora_scene_visual_continuity_engine.py` construit une signature visuelle par lieu à partir des plans de monde V8.3 : thème, palette, ligne d'horizon, nombre de repères et mode artistique. Il distingue l'ouverture, la coupe dans un même lieu et le changement de lieu. Les plans sont enregistrés dans les métadonnées du rendu MP4 et testés pour les deux directions artistiques.
 
 **Limite actuelle :** cette continuité est pilotée par les identifiants de lieux et les métadonnées du storyboard. Elle ne suit pas automatiquement des objets dans les pixels et ne remplace pas encore un système d'IA de suivi visuel.
+
+
+### V10.7 — Dialogue & Music Balance
+
+A scheduled, smooth additional music attenuation envelope follows narration intervals. The renderer evaluates timed volume expressions per audio frame. This is rule-based, not speech recognition or measured loudness normalization. Listen to the exported MP4 to assess the balance.
