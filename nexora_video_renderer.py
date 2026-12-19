@@ -1126,6 +1126,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     art_mode=manifest.get("art_direction", {}).get("mode", "cinema_realiste"),
                     shot_plan=director_scene.get("shot"),
                 )
+                from nexora_cinematic_shot_engine import refine_shot_transform
+                camera_transform = refine_shot_transform(
+                    camera_transform, director_scene["shot"],
+                    frame_index / max(frame_count - 1, 1),
+                )
                 frame = apply_camera_transform(frame, camera_transform)
                 parallax_plan = create_depth_parallax_plan(scene, frame_index / max(frame_count - 1, 1), camera_transform)
                 if not validate_depth_parallax_plan(parallax_plan):
