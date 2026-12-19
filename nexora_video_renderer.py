@@ -954,6 +954,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     transition_expression = build_audio_transition_expression(audio_transition_plan)
     from nexora_audio_continuity_engine import create_audio_continuity_plan, build_continuity_expression
     audio_continuity_plan = create_audio_continuity_plan(cinematic_audio_engine_plan)
+    from nexora_audio_scene_bridge import create_audio_scene_bridge_plan, build_scene_bridge_expression
+    audio_scene_bridge = create_audio_scene_bridge_plan(cinematic_audio_engine_plan)
+    ambience_bridge = build_scene_bridge_expression(audio_scene_bridge, "ambience")
+    music_bridge = build_scene_bridge_expression(audio_scene_bridge, "music")
     ambience_continuity = build_continuity_expression(audio_continuity_plan, "ambience")
     music_continuity = build_continuity_expression(audio_continuity_plan, "music")
     audio_quality_plan = create_audio_quality_plan(cinematic_audio_experience_plan)
@@ -1034,7 +1038,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     filters = [
         f"[1:a]volume='({audio_mix['ambient_volume_expression']})*({ambience_continuity})':eval=frame[bg]",
         f"[2:a]volume='{audio_mix['effects_volume_expression']}':eval=frame,{spatial_filter},{depth_filter}[sfx]",
-        f"[3:a]volume='({music_volume_expression})*({music_continuity})*({dynamic_expression})':eval=frame[music]",
+        f"[3:a]volume='({music_volume_expression})*({music_continuity})*({music_bridge})*({dynamic_expression})':eval=frame[music]",
     ]
     if voice_paths:
         mix_inputs = ["[bg]", "[sfx]", "[music]"]
@@ -1492,6 +1496,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "cinematic_audio_engine": cinematic_audio_engine_plan,
         "audio_transition": audio_transition_plan,
         "audio_continuity": audio_continuity_plan,
+        "audio_scene_bridge": audio_scene_bridge,
         "audio_spatial_engine": audio_spatial_engine_plan,
         "audio_dynamic_engine": audio_dynamic_plan,
         "audio_atmosphere": atmosphere_audio_plan,
