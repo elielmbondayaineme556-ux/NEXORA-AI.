@@ -1148,6 +1148,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 from nexora_cinematic_atmosphere_engine import create_atmosphere_plan, apply_atmosphere_finish
                 frame = apply_atmosphere_finish(frame, create_atmosphere_plan(scene))
                 frame = apply_color_grade(frame, create_color_plan(scene))
+                from nexora_cinematic_focus_v128 import apply_cinematic_focus
+                frame = apply_cinematic_focus(frame, scene)
                 frame = apply_cinematic_finish(frame, create_cinematic_finish_plan(scene))
                 from nexora_cinematic_scene_continuity import create_scene_continuity, apply_scene_continuity
                 if frame_index == 0 and scene_index > 1:
@@ -1401,6 +1403,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "cinematic_focus_module_v128": "NEXORA CINEMATIC FOCUS ENGINE V12.8",
             "cinematic_camera_module_v127": "NEXORA CINEMATIC CAMERA ENGINE V12.7",
             "cinematic_atmosphere_module": "NEXORA CINEMATIC ATMOSPHERE ENGINE V12.6",
             "world_lighting_module": "NEXORA WORLD LIGHTING CONTINUITY ENGINE V8.5",
