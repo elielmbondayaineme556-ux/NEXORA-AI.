@@ -40,7 +40,7 @@ MOBILE_HTML = """<!doctype html>
 <body>
 <main>
   <header>
-    <div class="eyebrow">ATELIER DE CRÉATION · V10.4</div>
+    <div class="eyebrow">ATELIER DE CRÉATION · V10.5</div>
     <h1>NEXORA AI</h1>
     <p class="intro">Transforme ton idée en storyboard, puis lance une courte vidéo animée de démonstration.</p>
     <span class="tag">Optimisé pour écran mobile</span>
@@ -77,7 +77,7 @@ MOBILE_HTML = """<!doctype html>
     <p id="status" class="status">En attente de ton idée.</p>
     <div id="results"></div>
     <section id="audio-diagnostics" class="scene" aria-live="polite" hidden>
-      <h3>Diagnostic audio · V10.4</h3>
+      <h3>Diagnostic audio · V10.5</h3>
       <p id="audio-diagnostic-status" class="status"></p>
       <p id="audio-diagnostic-levels" class="hint"></p>
       <ul id="audio-diagnostic-alerts"></ul>
@@ -85,7 +85,7 @@ MOBILE_HTML = """<!doctype html>
       <p class="hint">Ces indications assistent le contrôle audio ; elles ne remplacent pas l'écoute du résultat.</p>
     </section>
   </section>
-  <p class="hint">Prototype V10.4 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
+  <p class="hint">Prototype V10.5 : le rendu actuel est une animation procédurale 2D. Les modèles génératifs avancés et le photoréalisme restent des étapes futures. Le téléphone sert à piloter l'application ; le rendu est effectué par le serveur Codespaces.</p>
 </main>
 <script>
 (() => {
