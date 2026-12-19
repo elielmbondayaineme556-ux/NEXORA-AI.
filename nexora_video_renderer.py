@@ -883,6 +883,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     ambient_volume_expression = build_ambient_volume_expression(sound_design_plan)
     sound_effects_plan = create_sound_effects_plan(timeline, art_mode=art_mode)
     validate_sound_effects_plan(sound_effects_plan)
+    from nexora_cinematic_sound_director import direct_cinematic_sound
+    sound_effects_plan, cinematic_sound_director_plan = direct_cinematic_sound(sound_effects_plan, timeline)
     music_plan = create_music_plan(timeline, art_mode=art_mode)
     validate_music_plan(music_plan)
     world_consistency_plans = create_world_consistency_plans(timeline, art_mode)
@@ -1462,6 +1464,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "audio": audio_info,
         "sound_design": sound_design_plan,
         "sound_effects": sound_effects_plan,
+        "cinematic_sound_director": cinematic_sound_director_plan,
         "sound_effects_audio": sound_effects_info,
         "music_module": "NEXORA MUSIC GENERATION ENGINE V9.8",
         "music_plan": music_plan,
