@@ -580,3 +580,8 @@ Adds bounded gain attenuation to procedural effects according to deterministic d
 ### V11.0 — NEXORA CINEMATIC AUDIO ENGINE
 
 Feuille de conduite par scène : ambiance, musique, effets et narration, avec durée de fondu proposée. Le plan est exposé dans les métadonnées du rendu. Les fondus proposés ne sont pas encore appliqués au mix ; les pistes restent procédurales.
+
+
+### V11.1 — NEXORA AUDIO TRANSITION ENGINE
+
+Applique une atténuation progressive de la musique et de l'ambiance aux frontières internes des scènes. Les voix et effets restent inchangés. Il s'agit d'une enveloppe de volume, pas d'un véritable fondu croisé entre pistes. Métadonnées : audio_transition.
