@@ -1139,6 +1139,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 frame = apply_depth_parallax(frame, parallax_plan)
                 from nexora_cinematic_video_engine import create_cinematic_finish_plan, apply_cinematic_finish
                 from nexora_cinematic_color_engine import create_color_plan, apply_color_grade
+                from nexora_cinematic_lighting_engine import create_lighting_finish_plan, apply_lighting_finish
+                frame = apply_lighting_finish(frame, create_lighting_finish_plan(scene))
                 frame = apply_color_grade(frame, create_color_plan(scene))
                 frame = apply_cinematic_finish(frame, create_cinematic_finish_plan(scene))
                 from nexora_cinematic_scene_continuity import create_scene_continuity, apply_scene_continuity
