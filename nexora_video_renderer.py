@@ -1144,6 +1144,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 from nexora_motion_director_v134 import refine_motion_v134
                 camera_transform = refine_motion_v134(
                     camera_transform, frame_index / max(frame_count - 1, 1))
+                from nexora_cinematic_scene_director_v136 import coordinate_scene_camera
+                camera_transform = coordinate_scene_camera(
+                    camera_transform, frame_index / max(frame_count - 1, 1),
+                    infer_scene_pacing(scene))
                 if character_profile is not None:
                     from nexora_subject_tracking_v130 import track_subject
                     tracking_progress = frame_index / max(frame_count - 1, 1)
@@ -1432,6 +1436,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "scene_director_module_v136": "NEXORA CINEMATIC SCENE DIRECTOR V13.6",
             "motion_sync_module_v135": "NEXORA CHARACTER MOTION SYNCHRONIZER V13.5",
             "motion_director_module_v134": "NEXORA CINEMATIC MOTION DIRECTOR V13.4",
             "action_camera_module_v133": "NEXORA CINEMATIC ACTION ENGINE V13.3",
