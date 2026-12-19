@@ -1,6 +1,10 @@
 # NEXORA AI
 
-## Version actuelle : V10.4 — NEXORA Audio Diagnostic Studio
+## Version actuelle : V10.5 — NEXORA Audio Auto-Mix Engine
+
+Le moteur applique avant export un gain maître borné de 0,95 et un limiteur sans gain automatique. Les diagnostics V10.4 restent disponibles après export. Il ne réalise pas de normalisation LUFS ni de mesure true peak.
+
+## Version précédente : V10.4 — NEXORA Audio Diagnostic Studio
 
 ### NEXORA AUDIO DIAGNOSTIC STUDIO — V10.4
 
