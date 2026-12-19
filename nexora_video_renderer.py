@@ -1007,8 +1007,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     balance_expression = build_dialogue_music_balance_expression(dialogue_music_balance)
     music_volume_expression = f"({audio_mix['music_volume_expression']})*({balance_expression})"
     filters = [
-        f"[1:a]volume='{audio_mix['ambient_volume_expression']}'[bg]",
-        f"[2:a]volume='{audio_mix['effects_volume_expression']}'[sfx]",
+        f"[1:a]volume='{audio_mix['ambient_volume_expression']}':eval=frame[bg]",
+        f"[2:a]volume='{audio_mix['effects_volume_expression']}':eval=frame[sfx]",
         f"[3:a]volume='{music_volume_expression}':eval=frame[music]",
     ]
     if voice_paths:
