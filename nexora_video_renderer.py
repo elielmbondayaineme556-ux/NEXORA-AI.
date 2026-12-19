@@ -509,7 +509,8 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
                 speech_active: bool = False,
                 audio_energy: float | None = None,
                 world_consistency_plan: dict | None = None,
-                world_lighting_plan: dict | None = None) -> Image.Image:
+                world_lighting_plan: dict | None = None,
+                previous_motion: dict | None = None) -> Image.Image:
     progress = frame_index / max(frames_in_scene - 1, 1)
     scene_performance_plan = create_scene_performance_plan(scene, progress)
     if not validate_scene_performance_plan(scene_performance_plan):
@@ -614,6 +615,9 @@ def _make_frame(scene: dict, scene_number: int, scene_count: int, frame_index: i
         get_scene_character_motion_plan(scene, acting_progress)
         if character_profile is not None else None
     )
+    if character_motion_plan is not None and previous_motion is not None:
+        from nexora_action_continuity_v138 import blend_motion_offsets
+        character_motion_plan = blend_motion_offsets(character_motion_plan, previous_motion, frame_index)
     character_physics_plan = (
         get_character_physics_plan(scene, acting_progress)
         if character_profile is not None else None
@@ -1094,6 +1098,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             continuity_correction = 0.0
             smoothed_subject_anchor = None
             outgoing_scene_frame = previous_frame.copy() if previous_frame is not None else None
+            previous_motion = None
+            if scene_index > 1 and character_profile is not None:
+                prior_scene = timeline[scene_index - 2]
+                prior_performance = get_character_performance_plan(prior_scene, 1.0, infer_scene_pacing(prior_scene))
+                previous_motion = get_scene_character_motion_plan(prior_scene, prior_performance["motion_progress"])
             for frame_index in range(frame_count):
                 absolute_time = float(scene["start_seconds"]) + frame_index / FPS
                 active_segment = next((
@@ -1122,7 +1131,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                                     speech_active=active_segment is not None,
                                     audio_energy=audio_energy,
                                     world_consistency_plan=world_consistency_plans[scene_index - 1],
-                                    world_lighting_plan=world_lighting_plans[scene_index - 1])
+                                    world_lighting_plan=world_lighting_plans[scene_index - 1],
+                                    previous_motion=previous_motion)
                 camera_motion = director_scene["camera_motion"]
                 camera_transform = get_cinematic_camera_transform(
                     scene, frame_index / max(frame_count - 1, 1),
@@ -1439,6 +1449,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "action_continuity_module_v138": "NEXORA CHARACTER ACTION CONTINUITY ENGINE V13.8",
             "shot_sequencer_module_v137": "NEXORA CINEMATIC SHOT SEQUENCER V13.7",
             "scene_director_module_v136": "NEXORA CINEMATIC SCENE DIRECTOR V13.6",
             "motion_sync_module_v135": "NEXORA CHARACTER MOTION SYNCHRONIZER V13.5",
