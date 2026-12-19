@@ -1006,9 +1006,12 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     dialogue_music_balance = create_dialogue_music_balance_plan(audio_master_plan)
     balance_expression = build_dialogue_music_balance_expression(dialogue_music_balance)
     music_volume_expression = f"({audio_mix['music_volume_expression']})*({balance_expression})"
+    from nexora_spatial_audio_engine import create_spatial_audio_plan, build_spatial_audio_filter
+    spatial_audio_plan = create_spatial_audio_plan(sound_effects_plan)
+    spatial_filter = build_spatial_audio_filter(spatial_audio_plan)
     filters = [
         f"[1:a]volume='{audio_mix['ambient_volume_expression']}':eval=frame[bg]",
-        f"[2:a]volume='{audio_mix['effects_volume_expression']}':eval=frame[sfx]",
+        f"[2:a]volume='{audio_mix['effects_volume_expression']}':eval=frame,{spatial_filter}[sfx]",
         f"[3:a]volume='{music_volume_expression}':eval=frame[music]",
     ]
     if voice_paths:
@@ -1461,6 +1464,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "audio_master": audio_master_plan,
         "audio_auto_mix": audio_auto_mix_plan,
         "dialogue_music_balance": dialogue_music_balance,
+        "spatial_audio": spatial_audio_plan,
         "voice_clarity_plans": voice_clarity_plans,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
