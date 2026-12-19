@@ -1090,6 +1090,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             director_scene = director_plan["sequence"][scene_index - 1]
             duration = scene["end_seconds"] - scene["start_seconds"]
             frame_count = max(1, int(round(duration * FPS)))
+            continuity_correction = 0.0
             for frame_index in range(frame_count):
                 absolute_time = float(scene["start_seconds"]) + frame_index / FPS
                 active_segment = next((
@@ -1138,6 +1139,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 frame = apply_depth_parallax(frame, parallax_plan)
                 from nexora_cinematic_video_engine import create_cinematic_finish_plan, apply_cinematic_finish
                 frame = apply_cinematic_finish(frame, create_cinematic_finish_plan(scene))
+                from nexora_cinematic_scene_continuity import create_scene_continuity, apply_scene_continuity
+                if frame_index == 0 and scene_index > 1:
+                    continuity_correction = create_scene_continuity(previous_frame, frame)
+                frame = apply_scene_continuity(frame, continuity_correction, frame_index)
                 if scene_index == 1:
                     frame = _apply_scene_fade(frame, frame_index, frame_count)
                 elif frame_index < TRANSITION_FRAMES:
