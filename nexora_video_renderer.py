@@ -944,6 +944,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     validate_cinematic_audio_experience_plan(cinematic_audio_experience_plan)
     from nexora_cinematic_audio_engine import create_cinematic_audio_engine_plan
     cinematic_audio_engine_plan = create_cinematic_audio_engine_plan(cinematic_audio_experience_plan)
+    from nexora_audio_transition_engine import create_audio_transition_plan, build_audio_transition_expression
+    audio_transition_plan = create_audio_transition_plan(cinematic_audio_engine_plan)
+    transition_expression = build_audio_transition_expression(audio_transition_plan)
     audio_quality_plan = create_audio_quality_plan(cinematic_audio_experience_plan)
     validate_audio_quality_plan(audio_quality_plan)
     completed = []
@@ -1015,9 +1018,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     sound_depth_plan = create_sound_depth_plan(spatial_audio_plan)
     depth_filter = build_sound_depth_filter(sound_depth_plan)
     filters = [
-        f"[1:a]volume='{audio_mix['ambient_volume_expression']}':eval=frame[bg]",
+        f"[1:a]volume='({audio_mix['ambient_volume_expression']})*({transition_expression})':eval=frame[bg]",
         f"[2:a]volume='{audio_mix['effects_volume_expression']}':eval=frame,{spatial_filter},{depth_filter}[sfx]",
-        f"[3:a]volume='{music_volume_expression}':eval=frame[music]",
+        f"[3:a]volume='({music_volume_expression})*({transition_expression})':eval=frame[music]",
     ]
     if voice_paths:
         mix_inputs = ["[bg]", "[sfx]", "[music]"]
@@ -1472,6 +1475,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "spatial_audio": spatial_audio_plan,
         "sound_depth": sound_depth_plan,
         "cinematic_audio_engine": cinematic_audio_engine_plan,
+        "audio_transition": audio_transition_plan,
         "voice_clarity_plans": voice_clarity_plans,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
