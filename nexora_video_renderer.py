@@ -997,6 +997,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     ]
     for voice_path in voice_paths:
         command.extend(["-i", str(voice_path)])
+    from nexora_audio_auto_mix_engine import create_audio_auto_mix_plan, build_audio_auto_mix_filter
+    audio_auto_mix_plan = create_audio_auto_mix_plan(audio_master_plan)
     audio_mix = cinematic_audio_experience_plan["mix"]
     music_volume_expression = audio_mix["music_volume_expression"]
     filters = [
@@ -1016,7 +1018,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         filters.append(
             "".join(mix_inputs) +
             f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[mixed];"
-            f"[mixed]alimiter=limit={audio_master_plan['master_limiter']['limit']:.2f}[aout]"
+            build_audio_auto_mix_filter(audio_auto_mix_plan)
         )
         command.extend([
             "-filter_complex", ";".join(filters),
@@ -1025,7 +1027,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     else:
         filters.append(
             "[bg][sfx][music]amix=inputs=3:duration=first:dropout_transition=2[mixed];"
-            f"[mixed]alimiter=limit={audio_master_plan['master_limiter']['limit']:.2f}[aout]"
+            build_audio_auto_mix_filter(audio_auto_mix_plan)
         )
         command.extend([
             "-filter_complex", ";".join(filters),
@@ -1449,6 +1451,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "audio_intelligence": audio_intelligence_plan,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
+        "audio_auto_mix": audio_auto_mix_plan,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
         "file": destination.name,
