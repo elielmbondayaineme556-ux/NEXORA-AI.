@@ -1002,11 +1002,14 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     from nexora_audio_voice_clarity_engine import create_voice_clarity_plan, build_voice_clarity_filter
     voice_clarity_plans = []
     audio_mix = cinematic_audio_experience_plan["mix"]
-    music_volume_expression = audio_mix["music_volume_expression"]
+    from nexora_dialogue_music_balance_engine import create_dialogue_music_balance_plan, build_dialogue_music_balance_expression
+    dialogue_music_balance = create_dialogue_music_balance_plan(audio_master_plan)
+    balance_expression = build_dialogue_music_balance_expression(dialogue_music_balance)
+    music_volume_expression = f"({audio_mix['music_volume_expression']})*({balance_expression})"
     filters = [
         f"[1:a]volume='{audio_mix['ambient_volume_expression']}'[bg]",
         f"[2:a]volume='{audio_mix['effects_volume_expression']}'[sfx]",
-        f"[3:a]volume='{music_volume_expression}'[music]",
+        f"[3:a]volume='{music_volume_expression}':eval=frame[music]",
     ]
     if voice_paths:
         mix_inputs = ["[bg]", "[sfx]", "[music]"]
@@ -1457,6 +1460,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "audio_auto_mix": audio_auto_mix_plan,
+        "dialogue_music_balance": dialogue_music_balance,
         "voice_clarity_plans": voice_clarity_plans,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
