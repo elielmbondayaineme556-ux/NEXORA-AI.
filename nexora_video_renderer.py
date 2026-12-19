@@ -1036,7 +1036,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     audio_dynamic_plan = create_audio_dynamic_plan(cinematic_audio_engine_plan, timeline)
     dynamic_expression = build_audio_dynamic_expression(audio_dynamic_plan)
     filters = [
-        f"[1:a]volume='({audio_mix['ambient_volume_expression']})*({ambience_continuity})':eval=frame[bg]",
+        f"[1:a]volume='({audio_mix['ambient_volume_expression']})*({ambience_continuity})*({ambience_bridge})':eval=frame[bg]",
         f"[2:a]volume='{audio_mix['effects_volume_expression']}':eval=frame,{spatial_filter},{depth_filter}[sfx]",
         f"[3:a]volume='({music_volume_expression})*({music_continuity})*({music_bridge})*({dynamic_expression})':eval=frame[music]",
     ]
