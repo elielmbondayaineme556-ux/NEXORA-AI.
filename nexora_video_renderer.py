@@ -999,6 +999,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         command.extend(["-i", str(voice_path)])
     from nexora_audio_auto_mix_engine import create_audio_auto_mix_plan, build_audio_auto_mix_filter
     audio_auto_mix_plan = create_audio_auto_mix_plan(audio_master_plan)
+    from nexora_audio_voice_clarity_engine import create_voice_clarity_plan, build_voice_clarity_filter
+    voice_clarity_plans = []
     audio_mix = cinematic_audio_experience_plan["mix"]
     music_volume_expression = audio_mix["music_volume_expression"]
     filters = [
@@ -1010,8 +1012,11 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         mix_inputs = ["[bg]", "[sfx]", "[music]"]
         for index, (voice_path, start, duration) in enumerate(completed, start=4):
             delay_ms = int(round(start * 1000))
+            clarity_plan = create_voice_clarity_plan(duration)
+            voice_clarity_plans.append(clarity_plan)
             filters.append(
                 f"[{index}:a]atrim=duration={duration:.3f},asetpts=PTS-STARTPTS,"
+                f"{build_voice_clarity_filter(clarity_plan)},"
                 f"adelay={delay_ms}|{delay_ms},volume=1.0[v{index}]"
             )
             mix_inputs.append(f"[v{index}]")
@@ -1452,6 +1457,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "audio_master_module": "NEXORA AUDIO MASTER ENGINE V9.7",
         "audio_master": audio_master_plan,
         "audio_auto_mix": audio_auto_mix_plan,
+        "voice_clarity_plans": voice_clarity_plans,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
         "file": destination.name,
