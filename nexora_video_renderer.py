@@ -1091,6 +1091,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             duration = scene["end_seconds"] - scene["start_seconds"]
             frame_count = max(1, int(round(duration * FPS)))
             continuity_correction = 0.0
+            outgoing_scene_frame = previous_frame.copy() if previous_frame is not None else None
             for frame_index in range(frame_count):
                 absolute_time = float(scene["start_seconds"]) + frame_index / FPS
                 active_segment = next((
@@ -1170,8 +1171,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     frame = _apply_scene_fade(frame, frame_index, frame_count)
                 elif frame_index < TRANSITION_FRAMES:
                     transition_kind = director_scene["transition"]
-                    frame = apply_transition(previous_frame, frame, transition_kind,
-                                             (frame_index + 1) / TRANSITION_FRAMES)
+                    from nexora_camera_transition_v131 import apply_camera_transition
+                    frame = apply_camera_transition(outgoing_scene_frame, frame, transition_kind,
+                                                    frame_index, TRANSITION_FRAMES)
                 if scene_index == len(timeline):
                     frame = apply_fade_out(frame, frame_index, frame_count, TRANSITION_FRAMES)
                 previous_frame = frame.copy()
@@ -1414,6 +1416,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "camera_transition_module_v131": "NEXORA CINEMATIC CAMERA TRANSITION ENGINE V13.1",
             "subject_tracking_module_v130": "NEXORA SUBJECT TRACKING ENGINE V13.0",
             "depth_of_field_module_v129": "NEXORA CINEMATIC DEPTH OF FIELD ENGINE V12.9",
             "cinematic_focus_module_v128": "NEXORA CINEMATIC FOCUS ENGINE V12.8",
