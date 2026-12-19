@@ -1017,7 +1017,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             mix_inputs.append(f"[v{index}]")
         filters.append(
             "".join(mix_inputs) +
-            f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[mixed];"
+            f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[mixed];" +
             build_audio_auto_mix_filter(audio_auto_mix_plan)
         )
         command.extend([
@@ -1026,7 +1026,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         ])
     else:
         filters.append(
-            "[bg][sfx][music]amix=inputs=3:duration=first:dropout_transition=2[mixed];"
+            "[bg][sfx][music]amix=inputs=3:duration=first:dropout_transition=2[mixed];" +
             build_audio_auto_mix_filter(audio_auto_mix_plan)
         )
         command.extend([
