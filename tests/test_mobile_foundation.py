@@ -32,7 +32,7 @@ class MobileFoundationTests(unittest.TestCase):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
         data = response.get_json()
-        self.assertEqual(data["version"], "10.9")
+        self.assertEqual(data["version"], "11.2")
         self.assertEqual(data["engine_version"], "8.9")
         self.assertEqual(data["local_renderer"]["can_render_video"], True)
 
