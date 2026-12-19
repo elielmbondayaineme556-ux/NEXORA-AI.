@@ -1150,6 +1150,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 frame = apply_color_grade(frame, create_color_plan(scene))
                 from nexora_cinematic_focus_v128 import apply_cinematic_focus
                 frame = apply_cinematic_focus(frame, scene)
+                from nexora_depth_of_field_v129 import apply_depth_of_field
+                frame = apply_depth_of_field(frame, scene)
                 frame = apply_cinematic_finish(frame, create_cinematic_finish_plan(scene))
                 from nexora_cinematic_scene_continuity import create_scene_continuity, apply_scene_continuity
                 if frame_index == 0 and scene_index > 1:
@@ -1403,6 +1405,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "depth_of_field_module_v129": "NEXORA CINEMATIC DEPTH OF FIELD ENGINE V12.9",
             "cinematic_focus_module_v128": "NEXORA CINEMATIC FOCUS ENGINE V12.8",
             "cinematic_camera_module_v127": "NEXORA CINEMATIC CAMERA ENGINE V12.7",
             "cinematic_atmosphere_module": "NEXORA CINEMATIC ATMOSPHERE ENGINE V12.6",
