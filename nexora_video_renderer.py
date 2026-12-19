@@ -942,6 +942,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         music_direction_plan, audio_master_plan, audio_timeline_sync_plan,
     )
     validate_cinematic_audio_experience_plan(cinematic_audio_experience_plan)
+    from nexora_cinematic_audio_engine import create_cinematic_audio_engine_plan
+    cinematic_audio_engine_plan = create_cinematic_audio_engine_plan(cinematic_audio_experience_plan)
     audio_quality_plan = create_audio_quality_plan(cinematic_audio_experience_plan)
     validate_audio_quality_plan(audio_quality_plan)
     completed = []
@@ -1469,6 +1471,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "dialogue_music_balance": dialogue_music_balance,
         "spatial_audio": spatial_audio_plan,
         "sound_depth": sound_depth_plan,
+        "cinematic_audio_engine": cinematic_audio_engine_plan,
         "voice_clarity_plans": voice_clarity_plans,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
