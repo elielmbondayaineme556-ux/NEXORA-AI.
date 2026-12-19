@@ -418,7 +418,7 @@ def health():
     return jsonify({
         "status": "ok",
         "project": "NEXORA AI",
-        "version": "10.7",
+        "version": "10.8",
         "engine_version": "8.9",
         "art_direction_modes": ["cinema_realiste", "manga_animation"],
         "engine": get_engine_status(),
@@ -542,7 +542,7 @@ def render_video():
         )
         return jsonify({
             "project": "NEXORA AI",
-            "version": "10.7",
+            "version": "10.8",
             "art_direction": art_direction,
             "world": world_blueprint,
             "assets": asset_catalog,
