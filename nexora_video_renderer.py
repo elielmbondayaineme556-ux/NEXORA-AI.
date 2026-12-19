@@ -914,6 +914,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     music_path = destination.with_suffix(".music.wav")
     voice_paths = []
     audio_info = create_ambient_track(audio_path, total_duration, style=style)
+    from nexora_audio_atmosphere_engine import create_atmosphere_plan, apply_atmosphere
+    atmosphere_audio_plan = create_atmosphere_plan(timeline, [_scene_theme(scene) for scene in timeline])
+    atmosphere_audio_info = apply_atmosphere(audio_path, atmosphere_audio_plan)
     sound_effects_info = create_sound_effects_track(effects_path, sound_effects_plan)
     music_info = create_music_track(music_path, music_plan)
     speech_info = {
@@ -1476,6 +1479,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "sound_depth": sound_depth_plan,
         "cinematic_audio_engine": cinematic_audio_engine_plan,
         "audio_transition": audio_transition_plan,
+        "audio_atmosphere": atmosphere_audio_plan,
+        "audio_atmosphere_result": atmosphere_audio_info,
         "voice_clarity_plans": voice_clarity_plans,
         "speech": speech_info,
         "audio_timeline_sync": audio_timeline_sync_plan,
