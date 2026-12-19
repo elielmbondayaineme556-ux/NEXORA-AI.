@@ -1131,6 +1131,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 if not validate_depth_parallax_plan(parallax_plan):
                     raise ValueError("Plan de parallaxe invalide.")
                 frame = apply_depth_parallax(frame, parallax_plan)
+                from nexora_cinematic_video_engine import create_cinematic_finish_plan, apply_cinematic_finish
+                frame = apply_cinematic_finish(frame, create_cinematic_finish_plan(scene))
                 if scene_index == 1:
                     frame = _apply_scene_fade(frame, frame_index, frame_count)
                 elif frame_index < TRANSITION_FRAMES:
