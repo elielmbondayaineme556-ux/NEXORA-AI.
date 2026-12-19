@@ -1,6 +1,10 @@
 # NEXORA AI
 
-## Version actuelle : V10.5 — NEXORA Audio Auto-Mix Engine
+## Version actuelle : V10.6 — NEXORA Audio Voice Clarity Engine
+
+Le filtre voix applique un passe-haut à 80 Hz, une légère présence à 2,5 kHz et des fondus courts avant mixage. Il ne reconnaît pas la parole et ne garantit pas son intelligibilité.
+
+## Version précédente : V10.5 — NEXORA Audio Auto-Mix Engine
 
 Le moteur applique avant export un gain maître borné de 0,95 et un limiteur sans gain automatique. Les diagnostics V10.4 restent disponibles après export. Il ne réalise pas de normalisation LUFS ni de mesure true peak.
 
