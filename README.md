@@ -575,3 +575,8 @@ Procedural effects are placed in the stereo field using scene-indexed positions.
 ### V10.9 — Sound Depth Engine
 
 Adds bounded gain attenuation to procedural effects according to deterministic distance cues. Distance is assigned by event order, not inferred from the image. This is a simple volume cue, not physical acoustics or 3D audio.
+
+
+### V11.0 — NEXORA CINEMATIC AUDIO ENGINE
+
+Feuille de conduite par scène : ambiance, musique, effets et narration, avec durée de fondu proposée. Le plan est exposé dans les métadonnées du rendu. Les fondus proposés ne sont pas encore appliqués au mix ; les pistes restent procédurales.
