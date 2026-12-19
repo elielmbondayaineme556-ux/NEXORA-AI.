@@ -1134,6 +1134,15 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 from nexora_cinematic_camera_v127 import refine_camera_v127
                 camera_transform = refine_camera_v127(camera_transform, frame_index / max(frame_count - 1, 1))
+                if character_profile is not None:
+                    from nexora_subject_tracking_v130 import track_subject
+                    tracking_progress = frame_index / max(frame_count - 1, 1)
+                    base_composition = get_scene_composition_plan(scene, tracking_progress)
+                    cast_value = scene.get("characters", 1)
+                    cast_count = len(cast_value) if isinstance(cast_value, list) else (cast_value if isinstance(cast_value, int) and not isinstance(cast_value, bool) else 1)
+                    tracking_composition = create_cinematic_composition_plan(scene, base_composition, tracking_progress, max(1, min(8, cast_count)))
+                    if validate_cinematic_composition_plan(tracking_composition):
+                        camera_transform = track_subject(camera_transform, tracking_composition["subject_anchor"], frame.size)
                 frame = apply_camera_transform(frame, camera_transform)
                 parallax_plan = create_depth_parallax_plan(scene, frame_index / max(frame_count - 1, 1), camera_transform)
                 if not validate_depth_parallax_plan(parallax_plan):
@@ -1405,6 +1414,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "subject_tracking_module_v130": "NEXORA SUBJECT TRACKING ENGINE V13.0",
             "depth_of_field_module_v129": "NEXORA CINEMATIC DEPTH OF FIELD ENGINE V12.9",
             "cinematic_focus_module_v128": "NEXORA CINEMATIC FOCUS ENGINE V12.8",
             "cinematic_camera_module_v127": "NEXORA CINEMATIC CAMERA ENGINE V12.7",
