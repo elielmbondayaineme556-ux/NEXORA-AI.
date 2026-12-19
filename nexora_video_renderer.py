@@ -1092,6 +1092,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
             duration = scene["end_seconds"] - scene["start_seconds"]
             frame_count = max(1, int(round(duration * FPS)))
             continuity_correction = 0.0
+            smoothed_subject_anchor = None
             outgoing_scene_frame = previous_frame.copy() if previous_frame is not None else None
             for frame_index in range(frame_count):
                 absolute_time = float(scene["start_seconds"]) + frame_index / FPS
@@ -1151,7 +1152,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     cast_count = len(cast_value) if isinstance(cast_value, list) else (cast_value if isinstance(cast_value, int) and not isinstance(cast_value, bool) else 1)
                     tracking_composition = create_cinematic_composition_plan(scene, base_composition, tracking_progress, max(1, min(8, cast_count)))
                     if validate_cinematic_composition_plan(tracking_composition):
-                        camera_transform = track_subject(camera_transform, tracking_composition["subject_anchor"], frame.size)
+                        from nexora_motion_sync_v135 import smooth_anchor
+                        smoothed_subject_anchor = smooth_anchor(
+                            smoothed_subject_anchor, tracking_composition["subject_anchor"])
+                        camera_transform = track_subject(camera_transform, smoothed_subject_anchor, frame.size)
                 frame = apply_camera_transform(frame, camera_transform)
                 parallax_plan = create_depth_parallax_plan(scene, frame_index / max(frame_count - 1, 1), camera_transform)
                 if not validate_depth_parallax_plan(parallax_plan):
@@ -1428,6 +1432,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "motion_sync_module_v135": "NEXORA CHARACTER MOTION SYNCHRONIZER V13.5",
             "motion_director_module_v134": "NEXORA CINEMATIC MOTION DIRECTOR V13.4",
             "action_camera_module_v133": "NEXORA CINEMATIC ACTION ENGINE V13.3",
             "visual_balance_module_v132": "NEXORA CINEMATIC VISUAL CONSISTENCY ENGINE V13.2",
