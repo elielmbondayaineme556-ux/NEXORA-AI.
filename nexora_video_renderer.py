@@ -1132,6 +1132,8 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                     camera_transform, director_scene["shot"],
                     frame_index / max(frame_count - 1, 1),
                 )
+                from nexora_cinematic_camera_v127 import refine_camera_v127
+                camera_transform = refine_camera_v127(camera_transform, frame_index / max(frame_count - 1, 1))
                 frame = apply_camera_transform(frame, camera_transform)
                 parallax_plan = create_depth_parallax_plan(scene, frame_index / max(frame_count - 1, 1), camera_transform)
                 if not validate_depth_parallax_plan(parallax_plan):
@@ -1399,6 +1401,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "cinematic_camera_module_v127": "NEXORA CINEMATIC CAMERA ENGINE V12.7",
             "cinematic_atmosphere_module": "NEXORA CINEMATIC ATMOSPHERE ENGINE V12.6",
             "world_lighting_module": "NEXORA WORLD LIGHTING CONTINUITY ENGINE V8.5",
             "depth_parallax_module": "NEXORA SCENE DEPTH & PARALLAX ENGINE V8.6",
