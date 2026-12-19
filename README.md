@@ -1,6 +1,6 @@
 # NEXORA AI
 
-## Version actuelle : V10.8 — NEXORA Spatial Audio Engine
+## Version actuelle : V10.9 — NEXORA Sound Depth Engine
 
 Le filtre voix applique un passe-haut à 80 Hz, une légère présence à 2,5 kHz et des fondus courts avant mixage. Il ne reconnaît pas la parole et ne garantit pas son intelligibilité.
 
@@ -562,11 +562,16 @@ Le module `nexora_scene_visual_continuity_engine.py` construit une signature vis
 **Limite actuelle :** cette continuité est pilotée par les identifiants de lieux et les métadonnées du storyboard. Elle ne suit pas automatiquement des objets dans les pixels et ne remplace pas encore un système d'IA de suivi visuel.
 
 
-### V10.8 — Dialogue & Music Balance
+### V10.9 — Dialogue & Music Balance
 
 A scheduled, smooth additional music attenuation envelope follows narration intervals. The renderer evaluates timed volume expressions per audio frame. This is rule-based, not speech recognition or measured loudness normalization. Listen to the exported MP4 to assess the balance.
 
 
-### V10.8 — Spatial Audio Engine
+### V10.9 — Spatial Audio Engine
 
 Procedural effects are placed in the stereo field using scene-indexed positions. This is simple left/right gain panning, not 3D spatial audio or automatic visual tracking. Listen to the exported MP4 on stereo headphones to evaluate it.
+
+
+### V10.9 — Sound Depth Engine
+
+Adds bounded gain attenuation to procedural effects according to deterministic distance cues. Distance is assigned by event order, not inferred from the image. This is a simple volume cue, not physical acoustics or 3D audio.
