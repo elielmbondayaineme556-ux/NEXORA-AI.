@@ -1022,10 +1022,13 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     sound_depth_plan = audio_spatial_engine_plan["depth"]
     spatial_filter = build_spatial_audio_filter(spatial_audio_plan)
     depth_filter = build_sound_depth_filter(sound_depth_plan)
+    from nexora_audio_dynamic_engine import create_audio_dynamic_plan, build_audio_dynamic_expression
+    audio_dynamic_plan = create_audio_dynamic_plan(cinematic_audio_engine_plan, timeline)
+    dynamic_expression = build_audio_dynamic_expression(audio_dynamic_plan)
     filters = [
         f"[1:a]volume='({audio_mix['ambient_volume_expression']})*({transition_expression})':eval=frame[bg]",
         f"[2:a]volume='{audio_mix['effects_volume_expression']}':eval=frame,{spatial_filter},{depth_filter}[sfx]",
-        f"[3:a]volume='({music_volume_expression})*({transition_expression})':eval=frame[music]",
+        f"[3:a]volume='({music_volume_expression})*({transition_expression})*({dynamic_expression})':eval=frame[music]",
     ]
     if voice_paths:
         mix_inputs = ["[bg]", "[sfx]", "[music]"]
@@ -1482,6 +1485,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "cinematic_audio_engine": cinematic_audio_engine_plan,
         "audio_transition": audio_transition_plan,
         "audio_spatial_engine": audio_spatial_engine_plan,
+        "audio_dynamic_engine": audio_dynamic_plan,
         "audio_atmosphere": atmosphere_audio_plan,
         "audio_atmosphere_result": atmosphere_audio_info,
         "voice_clarity_plans": voice_clarity_plans,
