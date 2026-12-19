@@ -1021,6 +1021,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     voice_clarity_plans = []
     from nexora_cinematic_audio_mixer import create_cinematic_mixer_plan, mixer_gain_expression
     cinematic_mixer = create_cinematic_mixer_plan(audio_master_plan)
+    from nexora_cinematic_sound_polish import create_sound_polish_plan, build_sound_polish_filter
+    sound_polish = create_sound_polish_plan(total_duration)
+    polish_filter = build_sound_polish_filter(sound_polish)
     audio_mix = cinematic_audio_experience_plan["mix"]
     from nexora_dialogue_music_balance_engine import create_dialogue_music_balance_plan, build_dialogue_music_balance_expression
     dialogue_music_balance = create_dialogue_music_balance_plan(audio_master_plan)
@@ -1038,9 +1041,9 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     audio_dynamic_plan = create_audio_dynamic_plan(cinematic_audio_engine_plan, timeline)
     dynamic_expression = build_audio_dynamic_expression(audio_dynamic_plan)
     filters = [
-        f"[1:a]volume='({audio_mix['ambient_volume_expression']})*({ambience_continuity})*({ambience_bridge})*({mixer_gain_expression(cinematic_mixer, "ambience")})':eval=frame[bg]",
-        f"[2:a]volume='{audio_mix['effects_volume_expression']}*({mixer_gain_expression(cinematic_mixer, "effects")})':eval=frame,{spatial_filter},{depth_filter}[sfx]",
-        f"[3:a]volume='({music_volume_expression})*({music_continuity})*({music_bridge})*({mixer_gain_expression(cinematic_mixer, "music")})*({dynamic_expression})':eval=frame[music]",
+        f"[1:a]volume='({audio_mix['ambient_volume_expression']})*({ambience_continuity})*({ambience_bridge})*({mixer_gain_expression(cinematic_mixer, 'ambience')})':eval=frame[bg]",
+        f"[2:a]volume='{audio_mix['effects_volume_expression']}*({mixer_gain_expression(cinematic_mixer, 'effects')})':eval=frame,{spatial_filter},{depth_filter}[sfx]",
+        f"[3:a]volume='({music_volume_expression})*({music_continuity})*({music_bridge})*({mixer_gain_expression(cinematic_mixer, 'music')})*({dynamic_expression})':eval=frame[music]",
     ]
     if voice_paths:
         mix_inputs = ["[bg]", "[sfx]", "[music]"]
@@ -1057,7 +1060,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         filters.append(
             "".join(mix_inputs) +
             f"amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=2[mixed];" +
-            build_audio_auto_mix_filter(audio_auto_mix_plan)
+            build_audio_auto_mix_filter(audio_auto_mix_plan).replace("[aout]", "[limited]") + ";" + polish_filter
         )
         command.extend([
             "-filter_complex", ";".join(filters),
@@ -1066,7 +1069,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
     else:
         filters.append(
             "[bg][sfx][music]amix=inputs=3:duration=first:dropout_transition=2[mixed];" +
-            build_audio_auto_mix_filter(audio_auto_mix_plan)
+            build_audio_auto_mix_filter(audio_auto_mix_plan).replace("[aout]", "[limited]") + ";" + polish_filter
         )
         command.extend([
             "-filter_complex", ";".join(filters),
@@ -1500,6 +1503,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
         "audio_continuity": audio_continuity_plan,
         "audio_scene_bridge": audio_scene_bridge,
         "cinematic_audio_mixer": cinematic_mixer,
+        "cinematic_sound_polish": sound_polish,
         "audio_spatial_engine": audio_spatial_engine_plan,
         "audio_dynamic_engine": audio_dynamic_plan,
         "audio_atmosphere": atmosphere_audio_plan,
