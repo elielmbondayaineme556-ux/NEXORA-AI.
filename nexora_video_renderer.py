@@ -1086,6 +1086,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         previous_frame = None
+        visual_balance = (0, 0, 0)
         for scene_index, scene in enumerate(timeline, start=1):
             director_scene = director_plan["sequence"][scene_index - 1]
             duration = scene["end_seconds"] - scene["start_seconds"]
@@ -1166,6 +1167,10 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 from nexora_cinematic_scene_continuity import create_scene_continuity, apply_scene_continuity
                 if frame_index == 0 and scene_index > 1:
                     continuity_correction = create_scene_continuity(previous_frame, frame)
+                from nexora_visual_balance_v132 import create_visual_balance, apply_visual_balance
+                if frame_index == 0:
+                    visual_balance = create_visual_balance(previous_frame, frame)
+                frame = apply_visual_balance(frame, visual_balance, frame_index)
                 frame = apply_scene_continuity(frame, continuity_correction, frame_index)
                 if scene_index == 1:
                     frame = _apply_scene_fade(frame, frame_index, frame_count)
@@ -1416,6 +1421,7 @@ def render_manifest_to_mp4(manifest: dict, output_path: str | Path,
                 )
                 for index, scene in enumerate(timeline)
             ],
+            "visual_balance_module_v132": "NEXORA CINEMATIC VISUAL CONSISTENCY ENGINE V13.2",
             "camera_transition_module_v131": "NEXORA CINEMATIC CAMERA TRANSITION ENGINE V13.1",
             "subject_tracking_module_v130": "NEXORA SUBJECT TRACKING ENGINE V13.0",
             "depth_of_field_module_v129": "NEXORA CINEMATIC DEPTH OF FIELD ENGINE V12.9",
