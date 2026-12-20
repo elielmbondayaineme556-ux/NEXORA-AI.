@@ -32,10 +32,19 @@ public class MainActivity extends Activity {
         layout.addView(button);
         TextView output = new TextView(this); output.setTextColor(Color.WHITE);
         output.setPadding(0,dp(16),0,0); layout.addView(output);
+        NexoraAnimationView preview = new NexoraAnimationView(this);
+        layout.addView(preview, new LinearLayout.LayoutParams(-1, dp(160)));
+        Button play = new Button(this);
+        play.setText("Lire l’aperçu animé");
+        play.setEnabled(false);
+        layout.addView(play);
+        play.setOnClickListener(v -> preview.play());
         button.setOnClickListener(v -> {
             String s = prompt.getText().toString().trim();
             if (s.isEmpty()) { prompt.setError("Décris une scène"); return; }
+            preview.stop();
             output.setText(NexoraBrain.plan(s));
+            play.setEnabled(true);
         });
         setContentView(scroll);
     }
