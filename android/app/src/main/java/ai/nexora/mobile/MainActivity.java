@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
         button.setOnClickListener(v -> {
             String s = prompt.getText().toString().trim();
             if (s.isEmpty()) { prompt.setError("Décris une scène"); return; }
-            output.setText("Storyboard\\n\\n1. Plan d’ensemble : " + s + "\\n\\n2. Plan rapproché : détail du sujet.\\n\\n3. Plan final : conclusion visuelle.".replace("\\n","\n"));
+            output.setText(NexoraBrain.plan(s));
         });
         setContentView(scroll);
     }
