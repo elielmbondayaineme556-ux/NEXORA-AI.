@@ -39,13 +39,39 @@ public class MainActivity extends Activity {
         play.setEnabled(false);
         layout.addView(play);
         play.setOnClickListener(v -> preview.play());
+        Button export = new Button(this);
+        export.setText("Exporter en MP4");
+        export.setEnabled(false);
+        layout.addView(export);
+        export.setOnClickListener(v -> {
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            intent.setType("video/mp4");
+            intent.putExtra(android.content.Intent.EXTRA_TITLE, "NEXORA-storyboard.mp4");
+            startActivityForResult(intent, 42);
+        });
         button.setOnClickListener(v -> {
             String s = prompt.getText().toString().trim();
             if (s.isEmpty()) { prompt.setError("Décris une scène"); return; }
             preview.stop();
             output.setText(NexoraBrain.plan(s));
             play.setEnabled(true);
+            export.setEnabled(true);
         });
         setContentView(scroll);
+    }
+    @Override protected void onActivityResult(int request, int result, android.content.Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != 42 || result != RESULT_OK || data == null || data.getData() == null) return;
+        android.net.Uri destination = data.getData();
+        Toast.makeText(this, "Export en cours…", Toast.LENGTH_LONG).show();
+        new Thread(() -> {
+            try {
+                NexoraVideoExport.export(getApplicationContext(), destination);
+                runOnUiThread(() -> Toast.makeText(this, "MP4 enregistré", Toast.LENGTH_LONG).show());
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, "Échec de l’export : " + e.getClass().getSimpleName(), Toast.LENGTH_LONG).show());
+            }
+        }).start();
     }
 }
