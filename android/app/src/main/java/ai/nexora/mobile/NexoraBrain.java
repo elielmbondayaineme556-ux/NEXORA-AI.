@@ -1,6 +1,5 @@
 package ai.nexora.mobile;
 
-/** Local rule-based preview; no AI model or network required. */
 public final class NexoraBrain {
     private NexoraBrain() {}
     public static String plan(String description) {
@@ -11,6 +10,9 @@ public final class NexoraBrain {
         return "NEXORA BRAIN — aperçu local\n\n1. Plan d’ensemble\n" + scene
             + "\nCaméra : cadre large pour situer la scène.\n\n2. Plan rapproché\n"
             + (action ? "Suivre le mouvement du sujet, sans changer son apparence." : "Montrer un détail important du sujet.")
-            + "\nMouvement : " + NexoraMotion.cues(scene)\n            + "\n\n3. Plan final\nRevenir à un cadre stable et conclure la scène."\n            + "\\n\\nContinuité : " + NexoraScene.continuity(scene)\n            + "\\n" + NexoraScene.timing();
+            + "\nMouvement : " + NexoraMotion.cues(scene)
+            + "\n\n3. Plan final\nRevenir à un cadre stable et conclure la scène."
+            + "\n\nContinuité : " + NexoraScene.continuity(scene)
+            + "\n" + NexoraScene.timing();
     }
 }
