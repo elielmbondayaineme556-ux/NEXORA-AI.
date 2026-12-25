@@ -26,6 +26,8 @@ from nexora_scene_editing import apply_scene_edits
 from nexora_timeline_engine import apply_timeline_edits, create_timeline_plan, validate_timeline_plan
 
 app = Flask(__name__)
+from nexora_publicite import ads
+app.register_blueprint(ads)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 VIDEO_OUTPUT_DIR = Path(__file__).parent / "generated_videos"
 
