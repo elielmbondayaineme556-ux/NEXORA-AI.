@@ -16,7 +16,7 @@ input,textarea,select{background:#1b2435;color:white;border:1px solid #536078}bu
 <label for="business">Nom du commerce</label><input id="business" required maxlength="100">
 <label for="offer">Produit ou service</label><input id="offer" required maxlength="250">
 <label for="contact">Contact ou adresse (facultatif)</label><input id="contact" maxlength="150">
-<label for="mode">Style</label><select id="mode"><option value="cinema_realiste">Cinéma réaliste</option><option value="manga">Manga / dessin animé</option></select>
+<label for="mode">Style</label><select id="mode"><option value="cinema_realiste">Cinéma réaliste</option><option value="manga_animation">Manga / dessin animé</option></select>
 <button type="submit" id="go">Créer la vidéo</button></form>
 <p id="status" role="status"></p><video id="preview" controls hidden></video>
 <a id="download" hidden download="nexora-publicite.mp4">Télécharger le MP4</a>
@@ -29,7 +29,7 @@ e.preventDefault();go.disabled=true;preview.hidden=true;download.hidden=true;sta
 const val=id=>document.getElementById(id).value.trim();
 const idea='Publicité commerciale : '+val('business')+'. Offre : '+val('offer')+'. Contact : '+val('contact')+'. Présenter le commerce, son offre et un appel à agir.';
 try{
-const res=await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,mode:val('mode')==='manga'?'manga':'cinema_realiste'})});
+const res=await fetch('/api/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,mode:val('mode')==='manga_animation'?'manga_animation':'cinema_realiste'})});
 const data=await res.json();if(!res.ok||!data.video_url)throw Error(data.error||'Rendu indisponible');
 preview.src=data.video_url;preview.hidden=false;download.href=data.video_url;download.hidden=false;statusEl.textContent='Vidéo prête à vérifier.';
 }catch(err){statusEl.textContent='Erreur : '+err.message;}finally{go.disabled=false;}
