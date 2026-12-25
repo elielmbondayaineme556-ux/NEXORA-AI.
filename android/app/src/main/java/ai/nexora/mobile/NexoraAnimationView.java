@@ -21,8 +21,8 @@ public final class NexoraAnimationView extends View {
         stop();
         ready = true;
         progress = 0;
-        animator = ValueAnimator.ofFloat(0f, 3f);
-        animator.setDuration(9000);
+        animator = ValueAnimator.ofFloat(0f, NexoraScene.SHOT_COUNT);
+        animator.setDuration(NexoraScene.TOTAL_SECONDS * 1000L);
         animator.setInterpolator(new LinearInterpolator());
         animator.addUpdateListener(a -> { progress = (Float) a.getAnimatedValue(); invalidate(); });
         animator.start();
@@ -35,7 +35,7 @@ public final class NexoraAnimationView extends View {
         super.onDraw(c);
         if (!ready) return;
         float w = getWidth(), h = getHeight();
-        int index = Math.min(2, (int) progress);
+        int index = NexoraScene.shotAt(progress);
         float phase = NexoraMotion.smoothProgress(progress - index);
         c.drawColor(Color.rgb(24, 34, 54));
         paint.setColor(Color.rgb(139, 183, 255));
@@ -45,6 +45,6 @@ public final class NexoraAnimationView extends View {
         paint.setTextSize(16 * getResources().getDisplayMetrics().scaledDensity);
         c.drawText(LABELS[index], 12, h * 0.20f, paint);
         paint.setColor(Color.rgb(139, 183, 255));
-        c.drawRect(0, h - 5, w * progress / 3f, h, paint);
+        c.drawRect(0, h - 5, w * progress / NexoraScene.SHOT_COUNT, h, paint);
     }
 }
