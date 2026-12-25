@@ -36,7 +36,7 @@ public final class NexoraAnimationView extends View {
         if (!ready) return;
         float w = getWidth(), h = getHeight();
         int index = Math.min(2, (int) progress);
-        float phase = Math.min(1f, progress - index);
+        float phase = NexoraMotion.smoothProgress(progress - index);
         c.drawColor(Color.rgb(24, 34, 54));
         paint.setColor(Color.rgb(139, 183, 255));
         float x = w * (0.12f + 0.60f * phase);
