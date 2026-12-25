@@ -59,7 +59,7 @@ public final class NexoraVideoExport {
                 try {
                     float progress = i / 45f;
                     int index = Math.min(2, (int) progress);
-                    float phase = progress - index;
+                    float phase = NexoraMotion.smoothProgress(progress - index);
                     canvas.drawColor(Color.rgb(24,34,54));
                     paint.setColor(Color.rgb(139,183,255));
                     canvas.drawCircle(640 * (0.12f + 0.60f * phase), 360 * 0.48f, 360 * 0.12f, paint);
