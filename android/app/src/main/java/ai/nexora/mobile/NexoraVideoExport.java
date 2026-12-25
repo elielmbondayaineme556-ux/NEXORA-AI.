@@ -51,14 +51,14 @@ public final class NexoraVideoExport {
             Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             String[] labels = {"Plan 1 - Ensemble", "Plan 2 - Rapproche", "Plan 3 - Final"};
             long start = android.os.SystemClock.elapsedRealtime();
-            for (int i = 0; i < 135; i++) {
+            for (int i = 0; i < NexoraScene.TOTAL_SECONDS * 15; i++) {
                 long due = start + i * 1000L / 15;
                 long wait = due - android.os.SystemClock.elapsedRealtime();
                 if (wait > 0) Thread.sleep(wait);
                 Canvas canvas = surface.lockCanvas(null);
                 try {
-                    float progress = i / 45f;
-                    int index = Math.min(2, (int) progress);
+                    float progress = i / (15f * NexoraScene.SHOT_SECONDS);
+                    int index = NexoraScene.shotAt(progress);
                     float phase = NexoraMotion.smoothProgress(progress - index);
                     canvas.drawColor(Color.rgb(24,34,54));
                     paint.setColor(Color.rgb(139,183,255));
@@ -69,7 +69,7 @@ public final class NexoraVideoExport {
                     paint.setColor(Color.rgb(225,232,245));
                     drawWrapped(canvas, paint, sceneDescription == null ? "" : sceneDescription, 12, 78, 48, 22);
                     paint.setColor(Color.rgb(139,183,255));
-                    canvas.drawRect(0, 355, 640 * progress / 3f, 360, paint);
+                    canvas.drawRect(0, 355, 640 * progress / NexoraScene.SHOT_COUNT, 360, paint);
                 } finally { surface.unlockCanvasAndPost(canvas); }
                 int result;
                 while ((result = codec.dequeueOutputBuffer(info, 0)) != MediaCodec.INFO_TRY_AGAIN_LATER) {
