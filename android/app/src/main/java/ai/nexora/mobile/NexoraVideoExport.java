@@ -11,7 +11,25 @@ import java.nio.ByteBuffer;
 /** Local abstract storyboard export, not AI-generated video. */
 public final class NexoraVideoExport {
     private NexoraVideoExport() {}
-    public static void export(Context context, Uri destination) throws Exception {
+    private static void drawWrapped(Canvas canvas, Paint paint, String text, float x, float y, int maxChars, int lineHeight) {
+        String clean = text.replace('\n', ' ').trim();
+        if (clean.isEmpty()) return;
+        String[] words = clean.split("\\s+");
+        StringBuilder line = new StringBuilder();
+        int lines = 0;
+        for (String word : words) {
+            if (line.length() > 0 && line.length() + word.length() + 1 > maxChars) {
+                if (lines >= 4) return;
+                canvas.drawText(line.toString(), x, y + lines * lineHeight, paint);
+                lines++;
+                line.setLength(0);
+            }
+            if (line.length() > 0) line.append(' ');
+            line.append(word);
+        }
+        if (line.length() > 0 && lines < 4) canvas.drawText(line.toString(), x, y + lines * lineHeight, paint);
+    }
+    public static void export(Context context, Uri destination, String sceneDescription) throws Exception {
         File temp = File.createTempFile("nexora-", ".mp4", context.getCacheDir());
         MediaCodec codec = null;
         MediaMuxer muxer = null;
@@ -47,6 +65,9 @@ public final class NexoraVideoExport {
                     canvas.drawCircle(640 * (0.12f + 0.60f * phase), 360 * 0.48f, 360 * 0.12f, paint);
                     paint.setColor(Color.WHITE); paint.setTextSize(22);
                     canvas.drawText(labels[index], 12, 42, paint);
+                    paint.setTextSize(16);
+                    paint.setColor(Color.rgb(225,232,245));
+                    drawWrapped(canvas, paint, sceneDescription == null ? "" : sceneDescription, 12, 78, 48, 22);
                     paint.setColor(Color.rgb(139,183,255));
                     canvas.drawRect(0, 355, 640 * progress / 3f, 360, paint);
                 } finally { surface.unlockCanvasAndPost(canvas); }
