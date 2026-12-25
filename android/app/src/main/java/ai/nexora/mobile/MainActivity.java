@@ -6,6 +6,7 @@ import android.widget.*;
 import android.graphics.Color;
 
 public class MainActivity extends Activity {
+    private String currentScene = "";
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -54,6 +55,7 @@ public class MainActivity extends Activity {
             String s = prompt.getText().toString().trim();
             if (s.isEmpty()) { prompt.setError("Décris une scène"); return; }
             preview.stop();
+            currentScene = s;
             output.setText(NexoraBrain.plan(s));
             play.setEnabled(true);
             export.setEnabled(true);
@@ -67,7 +69,7 @@ public class MainActivity extends Activity {
         Toast.makeText(this, "Export en cours…", Toast.LENGTH_LONG).show();
         new Thread(() -> {
             try {
-                NexoraVideoExport.export(getApplicationContext(), destination);
+                NexoraVideoExport.export(getApplicationContext(), destination, currentScene);
                 runOnUiThread(() -> Toast.makeText(this, "MP4 enregistré", Toast.LENGTH_LONG).show());
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, "Échec de l’export : " + e.getClass().getSimpleName(), Toast.LENGTH_LONG).show());
