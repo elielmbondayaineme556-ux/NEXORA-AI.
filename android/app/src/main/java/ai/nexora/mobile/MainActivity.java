@@ -7,6 +7,7 @@ import android.graphics.Color;
 
 public class MainActivity extends Activity {
     private String currentScene = "";
+    private String currentStoryboard = "";
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -31,6 +32,14 @@ public class MainActivity extends Activity {
         layout.addView(prompt);
         Button button = new Button(this); button.setText("Préparer un storyboard");
         layout.addView(button);
+        Button copy = new Button(this); copy.setText("Copier le storyboard");
+        copy.setEnabled(false);
+        layout.addView(copy);
+        copy.setOnClickListener(v -> {
+            android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("NEXORA AI storyboard", currentStoryboard));
+            Toast.makeText(this, "Storyboard copié", Toast.LENGTH_SHORT).show();
+        });
         TextView output = new TextView(this); output.setTextColor(Color.WHITE);
         output.setPadding(0,dp(16),0,0); layout.addView(output);
         NexoraAnimationView preview = new NexoraAnimationView(this);
@@ -56,7 +65,9 @@ public class MainActivity extends Activity {
             if (s.isEmpty()) { prompt.setError("Décris une scène"); return; }
             preview.stop();
             currentScene = s;
-            output.setText(NexoraBrain.plan(s));
+            currentStoryboard = NexoraBrain.plan(s);
+            output.setText(currentStoryboard);
+            copy.setEnabled(true);
             play.setEnabled(true);
             export.setEnabled(true);
         });
